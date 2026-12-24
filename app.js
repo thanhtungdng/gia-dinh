@@ -135,7 +135,9 @@ function sync() {
     .finally(function () { clearTimeout(t); });
 }
 function later(m) { err = m; bar(); clearTimeout(timer); timer = setTimeout(sync, 45000); }
-var api = function () { return C.apiUrl || ls.get('api') || ''; };
+var EXEC = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;   // chỉ nhận link gốc /exec, không nhận link googleusercontent sau khi chuyển hướng
+var conf = function () { var u = String(C.apiUrl || '').trim(); return EXEC.test(u) ? u : ''; };
+var api = function () { return conf() || ls.get('api') || ''; };
 
 /* ---------- Truy vấn ---------- */
 var mem1 = function (n) { return D.tv.find(function (p) { return p.ten === n; }); };
@@ -358,11 +360,11 @@ function doTick(t, r) {
 var genT = function (p) { return M.tiem.map(function (m) { var h = m.thang === null ? '' : addM(p.sinh, m.thang); return { t: 'ti', id: rid(), n: 1, d: { ai: p.ten, vacxin: m.vacxin, mui: m.mui, phong: m.phong, ghichu: m.ghichu, hen: h, ngay: '', trangthai: h && h < today() ? 'Chưa rõ' : 'Chưa tiêm' } }; }); };
 var genM = function (p) { return M.moc.map(function (m) { return { t: 'kn', id: rid(), n: 1, d: { ai: p.ten, thang: m.thang, muc: m.muc, linhvuc: m.linhvuc, ten: m.ten, ngay: '' } }; }); };
 function setup(m) {
-  box('Kết nối Google Sheet', '<form novalidate id="setupF">' + (C.apiUrl ? '' : '<label for="s_api">Link /exec của Apps Script</label><input id="s_api" autocapitalize="off" value="' + esc(ls.get('api') || '') + '">') + '<label for="s_key">Mã của điện thoại này</label><input id="s_key" autocapitalize="off" autocomplete="off" spellcheck="false"><p class="er" id="er">' + esc(m || '') + '</p><button class="btn main full">Kết nối</button></form>');
+  box('Kết nối Google Sheet', '<form novalidate id="setupF">' + (conf() ? '' : (C.apiUrl ? '<p>Link trong config.js chưa đúng. Cần link bắt đầu bằng https://script.google.com/macros/s/ và kết thúc bằng /exec.</p>' : '') + '<label for="s_api">Link /exec của Apps Script</label><input id="s_api" autocapitalize="off" value="' + esc(ls.get('api') || '') + '">') + '<label for="s_key">Mã của điện thoại này</label><input id="s_key" autocapitalize="off" autocomplete="off" spellcheck="false" value="' + esc(m ? '' : ls.get('key') || '') + '"><p class="er" id="er">' + esc(m || '') + '</p><button class="btn main full">Kết nối</button></form>');
 }
 function doSetup() {
   var a = $('s_api'), k = $('s_key').value.trim();
-  if (a) { if (!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(a.value.trim())) { $('er').textContent = 'Link phải có dạng https://script.google.com/macros/s/…/exec'; return; } ls.set('api', a.value.trim()); }
+  if (a) { if (!EXEC.test(a.value.trim())) { $('er').textContent = 'Link phải có dạng https://script.google.com/macros/s/…/exec'; return; } ls.set('api', a.value.trim()); }
   if (k.length < 20) { $('er').textContent = 'Mã chưa đủ ký tự.'; return; }
   if (!ls.set('key', k)) { $('er').textContent = 'Trình duyệt không cho lưu trên máy này.'; return; }
   err = ''; dlg.close(); render(); sync();
