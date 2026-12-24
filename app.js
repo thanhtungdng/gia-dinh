@@ -412,10 +412,39 @@ function gocThe(g) {
   });
   return h + '</div>';
 }
+/* Tìm người: không cần dấu, gõ một phần tên, đảo thứ tự, tên thường gọi, hoặc cách người nhà mình gọi ("o My", "cô Hai"). Không ra thì cho sai một chữ */
+var boDau = function (s) { return String(s || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd'); };
+var tachTu = function (s) { return String(s || '').toLowerCase().normalize('NFC').split(/[^\p{L}\p{N}]+/u).filter(Boolean); };
+function timMuc() {
+  var g = gpIdx(); if (g.tim) return g.tim;
+  var nha = D.gp.filter(function (p) { return p.ai; });
+  return g.tim = D.gp.filter(function (p) { return p.ten || p.goi || p.tg; }).map(function (p) {
+    var goi = []; nha.forEach(function (q) { var r = xhGoi(q.id, p.id); if (r && r.t && r.t.indexOf(' hoặc ') < 0 && goi.indexOf(r.t) < 0) goi.push(r.t); });
+    var tu = function (s, d) { return tachTu(s).map(function (w, i, a) { return { w: w, k: boDau(w), d: d + (i === a.length - 1 ? 1 : 0) }; }); };
+    return { p: p, goi: goi, tu: [].concat(tu(p.ten, 6), tu(p.tg, 7), tu(p.ai, 7), tu(p.goi, 5), goi.reduce(function (a, x) { return a.concat(tu(x, 3)); }, []), tu(String(p.ghichu || '').replace(/Giới tính tạm điền theo[^,.]*(, hỏi lại)?/g, ''), 0)) };
+  });
+}
+function lech1(a, b) {   // khác nhau nhiều nhất một chữ cái: thiếu, thừa, sai hoặc đảo hai chữ kề nhau
+  if (Math.abs(a.length - b.length) > 1) return false; var i = 0; while (i < a.length && a[i] === b[i]) i++;
+  return a.slice(i + 1) === b.slice(i + 1) || a.slice(i) === b.slice(i + 1) || a.slice(i + 1) === b.slice(i) || (a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2));
+}
+function timNguoi(q) {
+  var Q1 = tachTu(q).map(function (w) { return { w: w, k: boDau(w) }; }); if (!Q1.length) return [];
+  var tim = function (sai) {
+    return timMuc().map(function (m) {
+      var tong = 0, du = Q1.every(function (x) {
+        var max = 0; m.tu.forEach(function (t) { var d = t.k === x.k ? 30 : t.k.indexOf(x.k) === 0 ? 20 : x.k.length > 1 && t.k.indexOf(x.k) > 0 ? 10 : sai && x.k.length > 2 && lech1(x.k, t.k) ? 5 : 0; if (d) max = Math.max(max, d + t.d + (x.w !== x.k && t.w.indexOf(x.w) === 0 ? 15 : t.w === x.w ? 2 : 0)); });
+        tong += max; return max;
+      });
+      if (du && m.goi.concat(m.p.goi || '').some(function (c) { return boDau(c) === boDau(q).trim(); })) tong += 40 * Q1.length;   // gõ đúng cả cụm cách gọi
+      return du ? { p: m.p, d: tong } : null;
+    }).filter(Boolean).sort(function (a, b) { return b.d - a.d || gpTen(a.p).localeCompare(gpTen(b.p), 'vi'); }).map(function (x) { return x.p; });
+  };
+  var L = tim(0); return L.length ? L : tim(1);
+}
 function gpTimKq() {
   var o = $('gpKq'), q = (S.gpt || '').trim().toLowerCase(); if (!o) return;
-  var bo = function (s) { return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd'); }, k = bo(q);
-  var L = q ? D.gp.filter(function (p) { return bo((p.ten || '') + ' ' + (p.goi || '') + ' ' + (p.tg || '') + ' ' + (p.ghichu || '')).indexOf(k) >= 0; }) : [];
+  var L = q ? timNguoi(q) : [];
   o.innerHTML = q ? card(L.slice(0, 20).map(function (p) { return gpDong(p, [p.ten ? p.goi : '', gpNhanhCua(p)].filter(Boolean).join(' · ')); }), 'Không tìm thấy.') : '';
 }
 var gpMo = function (n, id) { return S.gpo[id] !== undefined ? S.gpo[id] : !!(S.gpa || n.duong[id]); };
@@ -650,12 +679,24 @@ function xhKhac(a, b, r) {
   if (!r || !r.t || r.bn === undefined) return ''; var k = xhGoi(a, b, 1), c = G.nhanh[r.bn ? 0 : 2]; if (!k || !k.t || !c || / hoặc /.test(k.t)) return '';
   return k.t.toLowerCase() === r.t.toLowerCase().replace(/\s(trai|gái)$/, '') ? '' : 'Kiểu bên ' + c.cua.ai.charAt(0).toLowerCase() + c.cua.ai.slice(1) + ': ' + k.t;
 }
+/* Danh sách chọn người: trống thì xếp nhà mình trước rồi từng nhánh, gõ thì lọc */
+function xhDs(k, q) {
+  var g = gpIdx(), kia = k === 'xa' ? S.xb : S.xa, da = {}, h = '';
+  var dong = function (p) {
+    da[p.id] = 1; var c = g.bm[p.id][0], v = (g.vc[p.id] || []).filter(function (i) { return g.by[i].ten || g.by[i].goi; })[0], m = p.ai ? p.ai : c ? 'con ' + gpTen(g.by[c]) : v ? (p.gioi === 'Nữ' ? 'vợ ' : p.gioi === 'Nam' ? 'chồng ' : 'vợ/chồng ') + gpTen(g.by[v]) : '';
+    return '<button type="button" class="row" data-xchn="' + k + ':' + esc(p.id) + '">' + gpHinh(p) + '<span class="g"><span class="t">' + esc(gpTen(p)) + '</span>' + (gpTg(p) ? ' ' + gpTg(p) : '') + '<br><span class="s">' + esc([p.ten && p.goi && !/của/.test(p.goi) ? p.goi : '', m].filter(Boolean).join(' · ')) + '</span></span></button>';
+  };
+  if (q.trim()) { var L = timNguoi(q).filter(function (p) { return p.id !== kia; }); return L.length ? L.slice(0, 30).map(dong).join('') : '<div class="empty">Không thấy ai khớp. Thử gõ một phần tên, hoặc cách gọi như “cô Hai”.</div>'; }
+  var nhom = function (t, L) { L = L.filter(function (p) { return p.id !== kia && !da[p.id] && (p.ten || p.goi || p.tg); }); if (L.length) h += '<div class="xhg">' + esc(t) + '</div>' + L.map(dong).join(''); };
+  nhom('Nhà mình', D.gp.filter(function (p) { return p.ai; }));
+  g.nhanh.forEach(function (n) { nhom(n.ten.replace('Bên n', 'N') + ' ' + thuong(n.cua.ai), D.gp.filter(function (p) { return n.bac[p.id]; }).sort(function (a, b) { return n.bac[a.id] - n.bac[b.id]; })); });
+  nhom('Người khác', D.gp); return h;
+}
 function vXh() {
   gpIdx(); var c = D.gp.filter(function (p) { return p.ai; }), con = c.filter(function (p) { return G.bm[p.id].some(function (b) { return G.by[b].ai; }); });
   S.xa = G.by[S.xa] || S.xmo === 'xa' ? S.xa : ((con[0] || c[0] || {}).id || ''); S.xb = G.by[S.xb] ? S.xb : ''; if (S.xa && S.xa === S.xb) S.xa = (c.find(function (p) { return p.id !== S.xb; }) || {}).id || '';
-  var o = function (k, l) { var p = G.by[S[k]]; return '<div class="lb">' + l + '</div>' + (p ? '<div class="xhn">' + gpHinh(p) + '<b class="g">' + esc(gpTen(p)) + ' ' + gpTg(p) + '</b><button class="link" data-xbo="' + k + '">Đổi</button></div>' : '<input data-xchon="' + k + '" list="xhDL" autocomplete="off" placeholder="Gõ tên để chọn" aria-label="' + l + '">'); };
-  var h = '<div class="card pad">' + o('xa', 'Người thứ nhất') + '<div class="chips nhanh">' + c.filter(function (p) { return p.id !== S.xa; }).map(function (p) { return '<button data-xa="' + esc(p.id) + '">' + esc(p.ai) + '</button>'; }).join('') + '</div>' + o('xb', 'Người thứ hai') + '</div>' +
-    '<datalist id="xhDL">' + D.gp.filter(function (p) { return p.ten || p.goi || p.tg; }).map(function (p) { return '<option value="' + esc(gpRef(p)) + '">'; }).join('') + '</datalist>';
+  var o = function (k, l) { var p = G.by[S[k]]; return '<div class="lb">' + l + '</div>' + (p ? '<div class="xhn">' + gpHinh(p) + '<b class="g">' + esc(gpTen(p)) + ' ' + gpTg(p) + '</b><button class="link" data-xbo="' + k + '">Đổi</button></div>' : '<div class="xhl"><input data-xchon="' + k + '" autocomplete="off" autocapitalize="words" enterkeyhint="done" placeholder="Gõ tên hoặc cách gọi" aria-label="' + l + '"><div class="xhds" id="ds_' + k + '">' + xhDs(k, '') + '</div></div>'); };
+  var h = '<div class="card pad">' + o('xa', 'Người thứ nhất') + '<div class="chips nhanh">' + c.filter(function (p) { return p.id !== S.xa; }).map(function (p) { return '<button data-xa="' + esc(p.id) + '">' + esc(p.ai) + '</button>'; }).join('') + '</div>' + o('xb', 'Người thứ hai') + '</div>';
   if (!S.xa || !S.xb) return h + '<p class="hint">Chọn hai người để xem cách gọi nhau. Cũng có thể mở hồ sơ một người, mục “Xưng hô”.</p>';
   if (S.xa === S.xb) return h + '<p class="hint">Hai ô đang chọn cùng một người.</p>';
   var A = G.by[S.xa], B = G.by[S.xb], u = xhGoi(A.id, B.id), v = xhGoi(B.id, A.id), T = function (p) { return esc(p.ai || tenGon(p) || gpTen(p)); };
@@ -988,11 +1029,15 @@ function napPlan(j) {
   return { items: out, dem: dem, bo: bo, note: note };
 }
 document.addEventListener('input', function (e) {
-  if (e.target.dataset && e.target.dataset.xchon) { var xi = e.target.value.indexOf('#') > 0 && gpIdx().ids(e.target.value)[0]; if (xi) { S[e.target.dataset.xchon] = xi; S.xmo = ''; render(); } return; }
+  if (e.target.dataset && e.target.dataset.xchon) { var xk = e.target.dataset.xchon, xd = $('ds_' + xk); xd.innerHTML = xhDs(xk, e.target.value); xd.scrollTop = 0; return; }
   if (e.target.id === 'gpTim') { S.gpt = e.target.value; gpTimKq(); return; }
   var k = e.target.dataset && e.target.dataset.rel; if (!k) return;
   var i = gpIdx().ids(e.target.value)[0]; if (!i || e.target.value.indexOf('#') < 0) return;
   ed.v[k] = G.ids(ed.v[k]).concat(i).map(function (y) { return gpRef(G.by[y]); }).filter(function (y, n, a) { return a.indexOf(y) === n; }).join(', '); relUI(k);
+});
+document.addEventListener('keydown', function (e) {   // Enter: chọn người đầu danh sách
+  var k = e.key === 'Enter' && !e.isComposing && e.target.dataset && e.target.dataset.xchon; if (!k || !e.target.value.trim()) return;
+  var b = $('ds_' + k).querySelector('button'); if (b) b.click();
 });
 document.addEventListener('change', function (e) {
   if (e.target.id === 'anhF' && e.target.files[0]) { anhMo(e.target.files[0]); return; }
@@ -1021,7 +1066,8 @@ document.addEventListener('click', function (e) {
   else if (x.gp) { (S.gps = S.gps || []).push([S.gpp || '', S.gpn || '', scrollY, S.gpm || '']); S.gpp = x.gp; render(); scrollTo(0, 0); }
   else if (x.gpm || x.xh) { (S.gps = S.gps || []).push([S.gpp || '', S.gpn || '', scrollY, S.gpm || '']); S.gpp = ''; S.gpn = ''; S.gpm = x.gpm || 'xh'; S.xmo = ''; if (x.xh) { S.xb = x.xh; if (S.xa === S.xb) S.xa = ''; } render(); scrollTo(0, 0); }
   else if (x.xa) { S.xa = x.xa; S.xmo = ''; render(); }
-  else if (x.xbo) { S[x.xbo] = ''; S.xmo = x.xbo; render(); f = document.querySelector('[data-xchon]'); if (f) f.focus(); }
+  else if (x.xbo) { S[x.xbo] = ''; S.xmo = x.xbo; render(); }
+  else if (x.xchn) { f = x.xchn.indexOf(':'); S[x.xchn.slice(0, f)] = x.xchn.slice(f + 1); S.xmo = ''; render(); }
   else if (x.nhom) form('gp', gpIdx().by[S.gpp], null, x.nhom);
   else if (x.anhsd) anhBox(x.anhsd === '1');
   else if (x.gpn) { S.gps = [['', '', scrollY]]; S.gpn = x.gpn; S.gpp = ''; S.gpo = {}; S.sd = null; render(); scrollTo(0, 0); }
