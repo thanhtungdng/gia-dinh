@@ -21,7 +21,6 @@ h1{font-size:22px;line-height:1.2;margin:0;letter-spacing:-.3px}
 .fam small{display:block;color:var(--tsub);font-size:13px}
 .av{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;margin:0 auto 5px;font-weight:700;font-size:22px;color:#14261f;background:var(--c);border:2px solid #fff}
 .fam .on .av{box-shadow:0 0 0 3px var(--top),0 0 0 6px var(--tink)}
-.fam .add .av{background:none;border:2px dashed var(--tsub);color:var(--tink)}
 main{max-width:600px;margin:0 auto;padding:10px 16px calc(96px + env(safe-area-inset-bottom))}
 h2{font-size:20px;margin:22px 0 8px;letter-spacing:-.2px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 h2:first-child{margin-top:4px}
