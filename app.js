@@ -77,13 +77,16 @@ var F = {
     ['noi', 'Nơi tiêm, số lô', 'text'], ['phanung', 'Phản ứng sau tiêm', 'area'], ['phong', 'Phòng bệnh', 'text'], ['ghichu', 'Ghi chú', 'area']] },
   be: { ten: 'đợt ốm, lần khám', f: [['ai', 'Của ai', 'who', 1], ['ten', 'Bệnh hoặc lý do khám', 'text', 1], ['tu', 'Từ ngày', 'date', 1, 'past'], ['den', 'Đến ngày (để trống nếu đang bệnh)', 'date', 0, 'past'], ['sot', 'Sốt cao nhất (°C)', 'num', 0, [34, 43]], ['chandoan', 'Chẩn đoán của bác sĩ', 'area'], ['noi', 'Nơi khám', 'text'], ['thuoc', 'Thuốc đã dùng', 'area'], ['ghichu', 'Ghi chú', 'area']] },
   kn: { ten: 'mốc kỹ năng', f: [['ai', 'Của ai', 'who', 1], ['ten', 'Kỹ năng', 'area', 1], ['thang', 'Mốc tháng tuổi', 'num', 1, [0, 216]], ['ngay', 'Ngày đạt', 'date', 0, 'past']] },
-  kh: { ten: 'việc, kế hoạch', f: [['ten', 'Việc cần làm', 'text', 1], ['loai', 'Loại', 'pick', 0, ['Việc nhà', 'Học tập', 'Du lịch', 'Sức khỏe', 'Mua sắm', 'Khác']], ['ai', 'Người phụ trách', 'whos'], ['han', 'Hạn', 'date'], ['trangthai', 'Trạng thái', 'pick', 1, ['Chưa làm', 'Đang làm', 'Xong']], ['ghichu', 'Ghi chú', 'area']] }
+  kh: { ten: 'việc, kế hoạch', f: [['ten', 'Việc cần làm', 'text', 1], ['loai', 'Loại', 'pick', 0, ['Việc nhà', 'Học tập', 'Du lịch', 'Sức khỏe', 'Mua sắm', 'Khác']], ['ai', 'Người phụ trách', 'whos'], ['han', 'Hạn', 'date'], ['trangthai', 'Trạng thái', 'pick', 1, ['Chưa làm', 'Đang làm', 'Xong']], ['ghichu', 'Ghi chú', 'area']] },
+  gp: { ten: 'người trong gia phả', f: [['ten', 'Họ tên', 'text'], ['goi', 'Cách gọi, tên thường gọi', 'text'], ['gioi', 'Giới tính', 'pick', 0, ['Nam', 'Nữ']], ['bm', 'Cha mẹ', 'rel'], ['vc', 'Vợ/chồng', 'rel'], ['thu', 'Con thứ mấy', 'num', 0, [1, 30]],
+    ['sinh', 'Năm sinh', 'text'], ['mat', 'Năm mất (không rõ thì ghi “Đã mất”)', 'text'], ['gio', 'Ngày giỗ âm lịch (ngày/tháng)', 'lunar'], ['antang', 'Nơi an táng', 'text'], ['ai', 'Là thành viên nào trong app', 'who'], ['ghichu', 'Ghi chú', 'area']] }
 };
 var TB = Object.keys(F);
 var IC = {
   home: '<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>', cal: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 2v5M16 2v5"/>',
   heart: '<path d="M12 21C5 15 3 12 3 8.500A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 9 1.500C21 12 19 15 12 21z"/>', list: '<path d="M9 6h12M9 12h12M9 18h12M3 6l1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2"/>',
   plus: '<path d="M12 5v14M5 12h14"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', left: '<path d="M15 5l-7 7 7 7"/>', right: '<path d="M9 5l7 7-7 7"/>',
+  cay: '<rect x="8" y="2.500" width="8" height="5" rx="1.500"/><rect x="2" y="16.500" width="8" height="5" rx="1.500"/><rect x="14" y="16.500" width="8" height="5" rx="1.500"/><path d="M12 7.500V12M6 16.500V12h12v4.500"/>',
   gear: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>', shot: '<path d="M18 2l4 4M17 7l3-3M19 9L9 19l-4 1 1-4L16 6zM5 20l-3 2M10 12l3 3"/>',
   ruler: '<path d="M3 17L17 3l4 4L7 21zM8 12l2 2M11 9l2 2M14 6l2 2"/>', star: '<path d="M12 3l3 6 6 1-4.500 4.500L17.500 21 12 18l-5.500 3 1-6.500L3 10l6-1z"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/>'
 };
@@ -92,7 +95,7 @@ var MAUSAC = ['#f2b824', '#f4a58a', '#8fd0b5', '#a9c8f0', '#e5b8dd', '#cbd67a', 
 
 /* ---------- Dữ liệu: bản từ Sheet + hàng chờ gửi ---------- */
 var base = ls.json('data', null), Q = ls.json('queue', []), D = {}, net = false, err = '', fatal = false, timer = 0;
-var S = { tab: 'home', who: '', sub: 'chung', y: 0, m: 0, day: '', all: false };
+var S = { tab: 'home', who: '', sub: 'chung', y: 0, m: 0, day: '', all: false, gpo: {} };
 function apply(dst, items) {
   items.forEach(function (it) {
     var L = dst[it.t], i = L.findIndex(function (r) { return r.id === it.id; });
@@ -155,7 +158,9 @@ var HINH = (function () {
   var nu = function (t, ao) { return '<path d="M15 30Q14 10.500 32 10.500T49 30q0 12 3 19-20 6-40 0 3-7 3-19z" fill="' + t + '"/>' + than(ao, 46) + dau(30, 13.500) + '<path d="M18 30q0-16 14-16.500Q46 14 46 30q-7-2-12-10-5 8-16 10z" fill="' + t + '"/>' + mat(32, 5.500); };
   /* Bé dưới 1 tuổi: đầu tròn to, tóc tơ thưa, chưa có cổ, mặc yếm */
   var be = function (ao, nhat, them) { return '<g transform="translate(32 36) scale(.9) translate(-32 -34)"><path d="M13 68q0-19 19-19t19 19z" fill="' + ao + '"/><path d="M23 49.500q9 13 18 0z" fill="' + nhat + '"/><circle cx="14.800" cy="35" r="3" fill="' + DA + '"/><circle cx="49.200" cy="35" r="3" fill="' + DA + '"/><path d="M32 15c11 0 18 7.500 18 18 0 11-8 18.500-18 18.500S14 44 14 33c0-10.500 7-18 18-18z" fill="' + DA + '"/><path d="M20.500 20.500Q25 14.500 32 14.500t11.500 6q-5-2.500-8.500-2-1.500 3.500-5 4 1.500-2 1-3.800-5 0-10.500 1.800z" fill="#6b4a3c"/><path d="M32 15q-1.500-4 2-5.500M33.500 15q1-2.500 3.500-2.500" fill="none" stroke="#6b4a3c" stroke-width="1.600" stroke-linecap="round"/><g fill="' + M + '"><circle cx="25" cy="36" r="2.300"/><circle cx="39" cy="36" r="2.300"/></g><circle cx="25.800" cy="35.200" r=".7" fill="#fff"/><circle cx="39.800" cy="35.200" r=".7" fill="#fff"/><path d="M29.500 41.500q2.500 2.800 5 0" fill="none" stroke="' + M + '" stroke-width="1.700" stroke-linecap="round"/><g fill="#f29a86" opacity=".6"><circle cx="20.500" cy="41" r="3"/><circle cx="43.500" cy="41" r="3"/></g>' + them + '</g>'; };
+  var tron = function (y, r, c) { return '<path d="M8 66q0-' + (66 - y - r) + ' 24-' + (66 - y - r) + 't24 ' + (66 - y - r) + 'z" fill="' + c + '"/><circle cx="32" cy="' + y + '" r="' + r + '" fill="' + c + '"/>'; };
   return {
+    ai: tron(27, 12, '#8aa8a4'), aibe: '<g transform="translate(7 12) scale(.78)">' + tron(27, 14, '#8aa8a4') + '</g>',
     ba: nam(TOC, '#2f6f8f'),
     me: nu(TOC, '#d9566b'),
     trai: than('#f08a3c', 49) + '<path d="M12.500 57q19.500-7 39 0M10 62q22-7 44 0" fill="none" stroke="#fff" stroke-width="2.200" opacity=".85"/>' + dau(32, 16) + '<path d="M15.500 32q-2-18.500 16.500-18.500T48.500 32q-2.500-2-3.500-6-6 1.500-13 1.500T19 26q-1 4-3.500 6z" fill="' + TOC + '"/><path d="M30 14q-1-5 4-6-1.500 3 1 6z" fill="' + TOC + '"/>' + mat(34.500, 6.800),
@@ -199,6 +204,7 @@ function occ(a, b) {
   });
   D.ti.forEach(function (r) { if (r.hen && (r.trangthai === 'Chưa tiêm' || r.trangthai === 'Hoãn')) add(r.hen, { t: 'ti', r: r, ten: tenMui(r), s: 'Tiêm chủng · ' + r.ai }); });
   D.kh.forEach(function (r) { if (r.han && r.trangthai !== 'Xong') add(r.han, { t: 'kh', r: r, ten: r.ten, s: [r.trangthai === 'Đang làm' ? 'Việc đang làm' : 'Việc cần làm', r.loai, r.ai].filter(Boolean).join(' · ') }); });
+  D.gp.forEach(function (r) { var l = amOf(r.gio); if (l) for (var y = ya - 1; y <= yb; y++) add(fromLunar(l[0], l[1], y), { t: 'gp', r: r, ten: 'Giỗ ' + gpTen(r), s: l[0] + '/' + l[1] + ' âm lịch' }); });
   return out.sort(by('d'));
 }
 /* So với chuẩn WHO, nội suy giữa hai mốc tháng */
@@ -223,11 +229,12 @@ var tick = function (t, r, on, a, b, c) { return '<div class="row ' + (on && t =
 function head() {
   var t = today(), l = toLunar(t), p = pt(t), h, sub = '';
   if (S.tab === 'home') { h = thu(t) + ', ' + p[2] + '/' + p[1]; sub = 'Âm lịch ' + l.d + '/' + l.m + (l.leap ? ' nhuận' : '') + (C.demo ? ' · dữ liệu giả để xem thử' : ''); }
-  else h = { cal: 'Lịch', health: 'Sức khỏe' }[S.tab];
-  $('top').innerHTML = '<div class="hrow"><div><h1>' + h + '</h1>' + (sub ? '<div class="hsub">' + sub + '</div>' : '') + '</div><button class="gear" data-act="settings" aria-label="Cài đặt">' + ic('gear') + '</button></div>' +
+  else h = { cal: 'Lịch', health: 'Sức khỏe', gp: 'Gia phả' }[S.tab];
+  var lui = S.tab === 'gp' && BAN3() && (S.gpp || S.gpn), n = lui && gpIdx().nhanh.find(function (x) { return x.k === S.gpn; }); if (lui) h = S.gpp ? 'Hồ sơ' : n ? n.ten.replace('Bên n', 'N') + ' ' + esc(n.cua.ai) : 'Gia phả';
+  $('top').innerHTML = '<div class="hrow">' + (lui ? '<button class="gear" data-act="gpLui" aria-label="Quay lại">' + ic('left') + '</button>' : '') + '<div class="g"><h1>' + h + '</h1>' + (sub ? '<div class="hsub">' + sub + '</div>' : '') + '</div><button class="gear" data-act="settings" aria-label="Cài đặt">' + ic('gear') + '</button></div>' +
     (S.tab === 'health' && base ? '<div class="fam">' + D.tv.map(function (p) { return '<button data-who="' + esc(p.ten) + '" class="' + ((mem1(S.who) || D.tv[0]) === p ? 'on' : '') + '">' + av(p.ten) + esc(p.ten) + '<small>' + age(p.sinh) + '</small></button>'; }).join('') + '<button class="add" data-new="tv"><span class="av">+</span>Thêm</button></div>' : '') +
     '<button class="sync" id="sync" data-act="sync" hidden></button>';
-  $('nav').innerHTML = '<div>' + [['home', 'Nhà'], ['cal', 'Lịch'], ['health', 'Sức khỏe'], 0].map(function (x) { return x ? '<button data-tab="' + x[0] + '" class="' + (S.tab === x[0] ? 'on' : '') + '">' + ic({ home: 'home', cal: 'cal', health: 'heart', plan: 'list' }[x[0]]) + x[1] + '</button>' : '<button class="plus" data-act="add" aria-label="Ghi mới">' + ic('plus') + '</button>'; }).join('') + '</div>';
+  $('nav').innerHTML = '<div>' + [['home', 'Nhà'], ['cal', 'Lịch'], 0, ['gp', 'Gia phả'], ['health', 'Sức khỏe']].map(function (x) { return x ? '<button data-tab="' + x[0] + '" class="' + (S.tab === x[0] ? 'on' : '') + '">' + ic({ home: 'home', cal: 'cal', health: 'heart', gp: 'cay' }[x[0]]) + x[1] + '</button>' : '<button class="plus" data-act="add" aria-label="Ghi mới">' + ic('plus') + '</button>'; }).join('') + '</div>';
   bar();
 }
 function bar() {
@@ -238,7 +245,7 @@ function bar() {
 /* Tab Nhà, mỗi hàm một mục */
 function nhaDem(t) {   // sinh nhật, giỗ, sự kiện, Tết: mọi ngày trong 30 ngày tới, ít nhất 4, nhiều nhất 8 ô
   var y = pt(t)[0], tet = fromLunar(1, 1, y), seen = {}; if (tet < t) tet = fromLunar(1, 1, ++y);
-  var L = occ(t, addM(t, 12)).filter(function (o) { var k = o.t + o.r.id; if ((o.t !== 'tv' && o.t !== 'sk') || seen[k]) return false; return seen[k] = 1; });
+  var L = occ(t, addM(t, 12)).filter(function (o) { var k = o.t + o.r.id; if ((o.t !== 'tv' && o.t !== 'sk' && o.t !== 'gp') || seen[k]) return false; return seen[k] = 1; });
   L.push({ d: tet, t: '', ten: 'Tết Nguyên đán ' + y, s: 'Mùng 1 tháng Giêng' }); L.sort(by('d'));
   L = L.filter(function (o, i) { return i < 4 || (i < 8 && dn(o.d) - dn(t) <= 30); });
   return '<h2>Đếm ngược<button data-tab="cal">Xem lịch</button></h2><div class="dem">' + L.map(function (o) {
@@ -315,6 +322,173 @@ function vCal() {
   return h;
 }
 function nut() { return '<div class="hai"><button class="btn main" data-new="sk">Thêm sự kiện</button><button class="btn" data-new="kh">Thêm việc</button></div>'; }
+/* ---------- Gia phả: cây dọc theo đời. Quan hệ lưu dạng "Tên #id" để vẫn đọc được trong Sheet ---------- */
+var BAN3 = function () { return C.demo || Number(ls.get('ban') || 1) >= 3; };
+var gpTen = function (p) { return p.ten || p.goi || 'Chưa rõ tên'; };
+var gpRef = function (p) { return gpTen(p).replace(/[,#]/g, ' ').trim() + ' #' + p.id; };
+var G = null;   // chỉ mục, dựng lại khi dữ liệu đổi
+function gpIdx() {
+  if (G && G.src === D.gp) return G;
+  var by = {}, ten = {}, kids = {}, vc = {}, bm = {};
+  D.gp.forEach(function (p) { by[p.id] = p; var k = gpTen(p).toLowerCase(); (ten[k] = ten[k] || []).push(p.id); });
+  var ids = function (s) { return names(s).map(function (x) { var i = x.lastIndexOf('#'), id = i >= 0 ? x.slice(i + 1).trim() : (ten[x.toLowerCase()] || []).length === 1 ? ten[x.toLowerCase()][0] : ''; return by[id] ? id : ''; }).filter(function (x, i, a) { return x && a.indexOf(x) === i; }); };
+  var noi = function (a, b) { if (a === b) return; vc[a] = vc[a] || []; if (vc[a].indexOf(b) < 0) vc[a].push(b); };
+  D.gp.forEach(function (p) {
+    var b = bm[p.id] = ids(p.bm).filter(function (x) { return x !== p.id; }).slice(0, 2);
+    b.forEach(function (x) { (kids[x] = kids[x] || []).push(p.id); }); if (b.length === 2) { noi(b[0], b[1]); noi(b[1], b[0]); }
+    ids(p.vc).forEach(function (x) { noi(p.id, x); noi(x, p.id); });
+  });
+  Object.keys(kids).forEach(function (k) { kids[k].sort(function (a, b) { return (Number(by[a].thu) || 99) - (Number(by[b].thu) || 99); }); });
+  G = { src: D.gp, by: by, kids: kids, vc: vc, bm: bm, ids: ids, doi: {}, nhanh: [] };
+  /* Cha mẹ của các con trong nhà: người có nối với thành viên và có con cũng nối với thành viên */
+  var goc = D.gp.filter(function (p) { return p.ai && (kids[p.id] || []).some(function (k) { return by[k].ai; }); }).sort(function (a, b) { return a.gioi === 'Nam' ? -1 : b.gioi === 'Nam' ? 1 : 0; });
+  /* Thế hệ so với ba mẹ: 0 cùng đời, 1 đời trên, -1 đời con. Dùng để đoán nhóm tuổi khi thiếu năm sinh */
+  var q = goc.map(function (p) { G.doi[p.id] = 0; return p.id; }), x, di = function (n, v) { if (G.doi[n] === undefined) { G.doi[n] = v; q.push(n); } };
+  while (q.length) { x = q.shift(); var v = G.doi[x]; (bm[x] || []).forEach(function (n) { di(n, v + 1); }); (vc[x] || []).forEach(function (n) { di(n, v); }); (kids[x] || []).forEach(function (n) { di(n, v - 1); }); }
+  goc.forEach(function (p) {
+    ['Nam', 'Nữ'].forEach(function (g, i) {
+      var c = (bm[p.id] || []).filter(function (n) { return by[n].gioi === g; })[0], duong = {}, seen = {}, r = c;
+      duong[p.id] = 1; (kids[p.id] || []).forEach(function (k) { if (by[k].ai) duong[k] = 1; });
+      while (r && !seen[r]) { seen[r] = duong[r] = 1; var u = bm[r] || [], n = u.filter(function (y) { return by[y].gioi === 'Nam'; })[0] || u[0]; if (!n) break; r = n; }
+      G.nhanh.push({ k: p.id + ':' + g, ten: i ? 'Bên ngoại' : 'Bên nội', cua: p, goc: r, duong: duong });
+    });
+  });
+  G.nhanh.forEach(function (n) { var s = {}, d = 0, di = function (id, k) { if (s[id]) return; s[id] = k; if (k > d) d = k; (vc[id] || []).forEach(function (x) { if (!s[x]) s[x] = k; }); (kids[id] || []).forEach(function (x) { di(x, k + 1); }); }; if (n.goc) di(n.goc, 1); n.bac = s; n.doi = d; n.so = Object.keys(s).length; });
+  return G;
+}
+/* Nhóm tuổi: theo năm sinh nếu có, không thì theo thế hệ và việc đã có vợ chồng, con */
+function gpHinh(p) {
+  var m = p.ai && mem1(p.ai); if (m) return veHinh(m, 'var(--soft)');
+  var y = /\d{4}/.exec(p.sinh || ''), t = y ? pt(today())[0] - y[0] : null, d = G.doi[p.id], lon = (G.vc[p.id] || []).length || (G.kids[p.id] || []).length, nho = /nhỏ/i.test(p.mat || '');
+  var nh = nho ? 'be' : t !== null ? (t < 1 ? 'sosinh' : t < 16 ? 'be' : t < 55 ? 'lon' : 'gia') : d >= 1 ? 'gia' : d === 0 || lon ? 'lon' : 'be';
+  var k = p.gioi ? { sosinh: ['betrai', 'begai'], be: ['trai', 'gai'], lon: ['ba', 'me'], gia: ['ong', 'baa'] }[nh][p.gioi === 'Nam' ? 0 : 1] : nh === 'be' || nh === 'sosinh' ? 'aibe' : 'ai';
+  return '<span class="av' + (p.mat ? ' mat' : '') + '" style="--c:var(--soft)"><svg viewBox="4 3 56 56" aria-hidden="true">' + HINH[k] + '</svg></span>';
+}
+var gpNam = function (p) { var m = p.ai && mem1(p.ai), s = p.sinh || (m && m.sinh ? m.sinh.slice(0, 4) : ''); return [s && p.mat ? s + ' – ' + (/\d/.test(p.mat) ? p.mat : p.mat.toLowerCase()) : s ? s : p.mat ? (/\d/.test(p.mat) ? 'Mất ' + p.mat : p.mat) : '', p.gio ? 'Giỗ ' + p.gio + ' âm' : ''].filter(Boolean).join(' · '); };
+var gpHoi = function () { return D.gp.filter(function (p) { return !p.ten || !p.gioi || /hỏi lại/i.test(p.ghichu + p.goi); }); };
+var gpDong = function (p, s) { return '<button class="row" data-gp="' + esc(p.id) + '">' + gpHinh(p) + '<span class="g"><span class="t">' + esc(gpTen(p)) + '</span><br><span class="s">' + esc(s) + '</span></span></button>'; };
+var gpNhanhCua = function (p) { return gpIdx().nhanh.filter(function (n) { return n.bac[p.id]; }).map(function (n) { return n.ten.replace('Bên ', '') + ' ' + n.cua.ai; }).join(', '); };
+function vGp() {
+  if (!BAN3()) return '<div class="card pad">Gia phả cần Apps Script bản 3. Sau khi cập nhật, mở lại app là dùng được.</div>';
+  var g = gpIdx(), t = today();
+  if (S.gpp && g.by[S.gpp]) return gpHoSo(g.by[S.gpp]);
+  var n = g.nhanh.find(function (x) { return x.k === S.gpn; }); if (n && n.goc) return gpCay(n);
+  if (!D.gp.length) return '<div class="card pad">Chưa có ai trong gia phả. Nạp file ở Cài đặt, hoặc thêm từng người. Người đầu tiên nên là ba hoặc mẹ, rồi thêm cha mẹ và con từ hồ sơ của họ.</div><button class="btn main full" data-new="gp">Thêm người</button>';
+  var h = '<input id="gpTim" type="search" placeholder="Tìm theo tên hoặc cách gọi" aria-label="Tìm người trong gia phả" value="' + esc(S.gpt || '') + '"><div id="gpKq"></div>', cua = '';
+  g.nhanh.forEach(function (x, i) {
+    if (x.cua.ai !== cua) { h += (cua ? '</div>' : '') + '<h2>Bên ' + esc(x.cua.ai) + '</h2><div class="nh">'; cua = x.cua.ai; }
+    h += '<button class="card" style="--c:' + MAUSAC[i % 4] + '" ' + (x.goc ? 'data-gpn="' + esc(x.k) + '"' : 'data-gp="' + esc(x.cua.id) + '"') + '><b>' + x.ten + '</b><span class="s">' + (x.goc ? x.so + ' người, ' + x.doi + ' đời' : 'Chưa có, bấm để thêm') + '</span></button>';
+  });
+  if (cua) h += '</div>'; else h += '<p class="hint">Để chia nhánh nội, ngoại: mở hồ sơ ba, mẹ và con, chọn mục Thành viên trong app.</p>' + card(D.gp.slice(0, 50).map(function (p) { return gpDong(p, gpNam(p)); }));
+  var gio = occ(t, addM(t, 12)).filter(function (o) { return o.t === 'gp'; }).slice(0, 5), hoi = gpHoi();
+  h += '<h2>Ngày giỗ sắp tới</h2>' + card(gio.map(evRow), 'Chưa ghi ngày giỗ nào. Mở hồ sơ từng người để điền, app sẽ tự nhắc ở Lịch và Đếm ngược.');
+  if (hoi.length) h += '<h2>Cần bổ sung<button data-act="gpHoi">' + (S.gph ? 'Thu gọn' : 'Xem ' + hoi.length + ' người') + '</button></h2>' + (S.gph ? card(hoi.map(function (p) { var c = g.bm[p.id][0], v = (g.vc[p.id] || [])[0]; return gpDong(p, [!p.ten ? 'chưa có tên' : '', !p.gioi ? 'chưa rõ giới tính' : '', /hỏi lại/i.test(p.ghichu + p.goi) ? 'hỏi lại' : ''].filter(Boolean).join(', ') + (c ? ' · con ' + gpTen(g.by[c]) : v ? ' · vợ/chồng ' + gpTen(g.by[v]) : '')); })) : '<p class="hint">Người chưa có tên, chưa rõ giới tính hoặc có ghi chú “hỏi lại”.</p>');
+  return h + '<button class="btn main full" data-new="gp">Thêm người</button>';
+}
+function gpTimKq() {
+  var o = $('gpKq'), q = (S.gpt || '').trim().toLowerCase(); if (!o) return;
+  var bo = function (s) { return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/g, 'd'); }, k = bo(q);
+  var L = q ? D.gp.filter(function (p) { return bo((p.ten || '') + ' ' + (p.goi || '') + ' ' + (p.ghichu || '')).indexOf(k) >= 0; }) : [];
+  o.innerHTML = q ? card(L.slice(0, 20).map(function (p) { return gpDong(p, [p.ten ? p.goi : '', gpNhanhCua(p)].filter(Boolean).join(' · ')); }), 'Không tìm thấy.') : '';
+}
+var gpMo = function (n, id) { return S.gpo[id] !== undefined ? S.gpo[id] : !!(S.gpa || n.duong[id]); };
+var gpDem = function (id) { var s = {}; (function di(i) { (G.kids[i] || []).forEach(function (k) { if (!s[k]) { s[k] = 1; (G.vc[k] || []).forEach(function (v) { s[v] = 1; }); di(k); } }); })(id); return Object.keys(s).length; };
+/* Sơ đồ cây: ông bà ở trên, con cháu ở dưới, anh chị em từ lớn đến nhỏ, trái sang phải. Vuốt để xem, chụm để phóng to */
+var SD = { o: 84, cao: 174, hop: 128, dau: 32, kh: 14, le: 46 };
+function gpSoDo(n) {
+  var g = G, seen = {}, O = [], N = [], doi = 0;
+  var lay = function (id, b) {
+    seen[id] = 1; (g.vc[id] || []).forEach(function (v) { seen[v] = 1; });
+    var V = g.vc[id] || [], K = g.kids[id] || [], t = { id: id, V: V, b: b, w: SD.o * (1 + V.length), mo: K.length && gpMo(n, id), co: K.length, con: [] }, x = 0;
+    if (t.mo) K.forEach(function (k) { if (!seen[k]) t.con.push(lay(k, b + 1)); });
+    t.con.forEach(function (c, i) { c.dx = x; x += c.tw + (i < t.con.length - 1 ? SD.kh : 0); });
+    var L = t.con.length, tr = t.con.filter(function (c) { return n.duong[c.id]; })[0], giua = tr && n.duong[id] && id !== n.cua.id ? tr.dx + tr.nut : L ? (t.con[0].dx + t.con[0].nut + t.con[L - 1].dx + t.con[L - 1].nut) / 2 : t.w / 2, trai = Math.max(0, t.w / 2 - giua);
+    t.con.forEach(function (c) { c.dx += trai; }); t.x = giua + trai - t.w / 2; t.nut = t.x + SD.o / 2; t.tw = Math.max(x + trai, t.x + t.w); return t;
+  };
+  var ng = function (id, vk) { var p = g.by[id], s = gpNam(p); return '<button class="sdn' + (id === n.cua.id ? ' ta' : '') + '" data-gp="' + esc(id) + '" aria-label="' + esc((vk ? (p.gioi === 'Nữ' ? 'Vợ: ' : p.gioi === 'Nam' ? 'Chồng: ' : 'Vợ/chồng: ') : '') + gpTen(p) + (s ? ', ' + s : '')) + '">' + gpHinh(p) + '<b>' + esc(gpTen(p)) + '</b>' + (s ? '<span class="s">' + esc(s) + '</span>' : '') + '</button>'; };
+  var ve = function (t, x) {
+    var y = SD.dau + t.b * SD.cao, X = x + t.x, giua = X + t.w / 2, day = y + SD.hop, bus = day + 27; doi = Math.max(doi, t.b + 1);
+    O.push('<div class="sdh' + (n.duong[t.id] ? ' tr' : '') + '" style="left:' + X + 'px;top:' + y + 'px;width:' + t.w + 'px;height:' + SD.hop + 'px" data-id="' + esc(t.id) + '">' + ng(t.id) + t.V.map(function (v) { return ng(v, 1); }).join('') + '</div>');
+    if (t.co) O.push('<button class="sdm" style="left:' + (giua - 24) + 'px;top:' + (day - 15) + 'px" data-gpo="' + esc(t.id) + '" data-mo="' + (t.mo ? 1 : '') + '" aria-expanded="' + !!t.mo + '" aria-label="' + (t.mo ? 'Thu gọn con cháu của ' : 'Mở con cháu của ') + esc(gpTen(g.by[t.id])) + '"><span>' + (t.mo ? '−' : '+' + gpDem(t.id)) + '</span></button>');
+    t.con.forEach(function (c) { var cx = x + c.dx + c.nut; N.push([n.duong[t.id] && n.duong[c.id], 'M' + giua + ' ' + day + 'V' + bus + 'H' + cx + 'V' + (SD.dau + c.b * SD.cao)]); ve(c, x + c.dx); });
+  };
+  var t = lay(n.goc, 0); ve(t, SD.le); var w = Math.ceil(t.tw + SD.le + 14), h = doi * SD.cao + 8, D1 = '';
+  for (var i = 0; i < doi; i++) D1 += '<span class="sdd" style="top:' + (SD.dau - 26 + i * SD.cao) + 'px">Đời ' + (i + 1) + '</span>';
+  N.sort(function (a, b) { return (a[0] ? 1 : 0) - (b[0] ? 1 : 0); });
+  return '<div class="sdk"><div class="sd" id="sd" data-w="' + w + '" data-h="' + h + '" data-k="' + esc(n.k) + '" data-ta="' + esc(n.cua.id) + '" tabindex="0" role="group" aria-label="Sơ đồ gia phả, vuốt để xem"><div class="sdv"><div class="sdt" style="width:' + w + 'px;height:' + h + 'px"><svg width="' + w + '" height="' + h + '" aria-hidden="true">' + N.map(function (x) { return '<path d="' + x[1] + '"' + (x[0] ? ' class="tr"' : '') + '/>'; }).join('') + '</svg>' + O.join('') + D1 + '</div></div></div><div class="sdb">' +
+    '<button class="btn sda" data-gpa="' + (S.gpa ? '0' : '1') + '">' + (S.gpa ? 'Chỉ dòng của mình' : 'Mở hết ' + n.so + ' người') + '</button>' +
+    '<button class="btn" data-sdz="0.77" aria-label="Thu nhỏ">−</button><button class="btn" data-sdz="1.3" aria-label="Phóng to">+</button><button class="btn" data-sdz="0" aria-label="Thu nhỏ xem bao quát">' + '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button></div></div>';
+}
+/* Đặt độ phóng, giữ nguyên điểm (px,py) trên khung nhìn */
+function sdZ(z, px, py) {
+  var o = $('sd'); if (!o) return; var v = o.firstChild, w = +o.dataset.w, h = +o.dataset.h, c = S.sd.z, X = (o.scrollLeft + px - v.offsetLeft) / c, Y = (o.scrollTop + py) / c;
+  z = S.sd.z = Math.min(2, Math.max(.25, z)); v.style.width = w * z + 'px'; v.style.height = h * z + 'px'; v.firstChild.style.transform = 'scale(' + z + ')';
+  o.scrollLeft = X * z + v.offsetLeft - px; o.scrollTop = Y * z - py; sdCuon();
+}
+var sdVua = function (o) { return Math.min(1, o.clientWidth / o.dataset.w, o.clientHeight / o.dataset.h); };
+function sdCuon() { var o = $('sd'); if (!o || !S.sd) return; S.sd.x = o.scrollLeft; S.sd.y = o.scrollTop; var x = Math.max(0, o.scrollLeft - o.firstChild.offsetLeft) / S.sd.z; o.querySelectorAll('.sdd').forEach(function (d) { d.style.transform = 'translateX(' + x + 'px)'; }); }
+function sdGan() {
+  var o = $('sd'); if (!o) return; var cu = S.sd && S.sd.k === o.dataset.k ? S.sd : null, giu = S.sdg, el;
+  o.style.height = Math.max(300, innerHeight - o.getBoundingClientRect().top - scrollY - document.querySelector('nav').offsetHeight - 64) + 'px';
+  S.sd = { k: o.dataset.k, z: 1, x: 0, y: 0 }; S.sdg = null; sdZ(cu ? cu.z : Math.min(1, Math.max(.8, o.clientHeight / o.dataset.h)), 0, 0);
+  if (cu) { o.scrollLeft = cu.x; o.scrollTop = cu.y; }
+  if (cu && giu && (el = o.querySelector('.sdh[data-id="' + CSS.escape(giu.id) + '"]'))) { var r = el.getBoundingClientRect(); o.scrollLeft += r.left - giu.x; o.scrollTop += r.top - giu.y; }
+  if (!cu) sdToi(o);
+  sdCuon(); o.addEventListener('scroll', sdCuon, { passive: true });
+  /* Hai ngón: phóng to, thu nhỏ quanh điểm giữa. Một ngón dùng cuộn sẵn có của máy */
+  var d0, z0, kc = function (t) { return Math.hypot(t[0].clientX - t[1].clientX, t[0].clientY - t[1].clientY); };
+  o.addEventListener('touchstart', function (e) { if (e.touches.length === 2) { e.preventDefault(); d0 = kc(e.touches); z0 = S.sd.z; } }, { passive: false });
+  o.addEventListener('touchmove', function (e) { if (e.touches.length !== 2 || !d0) return; if (e.cancelable) e.preventDefault(); var r = o.getBoundingClientRect(), t = e.touches; sdZ(z0 * kc(t) / d0, (t[0].clientX + t[1].clientX) / 2 - r.left, (t[0].clientY + t[1].clientY) / 2 - r.top); }, { passive: false });
+  o.addEventListener('touchend', function (e) { if (e.touches.length < 2) d0 = 0; });
+  o.addEventListener('wheel', function (e) { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); var r = o.getBoundingClientRect(); sdZ(S.sd.z * Math.exp(-e.deltaY / 300), e.clientX - r.left, e.clientY - r.top); }, { passive: false });
+  /* Chuột: nhấn giữ và kéo */
+  var k = null;
+  o.addEventListener('pointerdown', function (e) { if (e.pointerType === 'mouse' && e.button === 0) k = { x: e.clientX, y: e.clientY, l: o.scrollLeft, t: o.scrollTop, d: 0 }; });
+  o.addEventListener('pointermove', function (e) { if (!k) return; if (!(e.buttons & 1)) { k = null; return; } if (!k.d && Math.hypot(e.clientX - k.x, e.clientY - k.y) < 5) return; if (!k.d) { k.d = 1; o.setPointerCapture(e.pointerId); } o.scrollLeft = k.l - e.clientX + k.x; o.scrollTop = k.t - e.clientY + k.y; });
+  o.addEventListener('pointerup', function () { if (k && k.d) { o.dataset.keo = 1; setTimeout(function () { delete o.dataset.keo; }, 0); } k = null; });
+  o.addEventListener('click', function (e) { if (o.dataset.keo) { e.stopPropagation(); e.preventDefault(); } }, true);
+}
+/* Đưa người đứng tên nhánh vào giữa khung */
+function sdToi(o) { var e = o.querySelector('.ta'); if (!e) return; var a = e.getBoundingClientRect(), b = o.getBoundingClientRect(); o.scrollLeft += a.left + a.width / 2 - b.left - b.width / 2; o.scrollTop = 0; }
+function gpCay(n) {
+  var g = G, seen = {}, h = '<div class="seg two">' + [['', 'Sơ đồ'], ['ds', 'Danh sách']].map(function (x) { return '<button data-gpv="' + (x[0] || 'sd') + '" class="' + ((S.gpv || '') === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>';
+  if (!S.gpv) return h + gpSoDo(n);
+  h += '<div class="seg two">' + [['', 'Dòng của mình'], ['1', 'Tất cả ' + n.so + ' người']].map(function (x) { return '<button data-gpa="' + (x[0] || '0') + '" class="' + ((S.gpa || '') === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div><div class="cay">';
+  (function ve(id, b) {
+    if (seen[id]) return; seen[id] = 1;
+    var p = g.by[id], V = (g.vc[id] || []), K = g.kids[id] || [], mo = gpMo(n, id);
+    h += '<div class="nut' + (b ? '' : ' g0') + '" style="--b:' + Math.min(b, 5) + '"><div class="ng' + (n.duong[id] ? ' tr' : '') + '"><button class="nguoi" data-gp="' + esc(id) + '">' + gpHinh(p) + '<span class="g"><b>' + esc(gpTen(p)) + '</b><span class="s">' + esc(['Đời ' + (b + 1), p.ten ? p.goi : '', gpNam(p)].filter(Boolean).join(' · ')) + '</span></span></button>' +
+      V.map(function (v) { var q = g.by[v]; return '<button class="nguoi vk" data-gp="' + esc(v) + '">' + gpHinh(q) + '<span class="g"><span class="s">' + (q.gioi === 'Nữ' ? 'Vợ' : q.gioi === 'Nam' ? 'Chồng' : 'Vợ/chồng') + '</span> ' + esc(gpTen(q)) + (gpNam(q) ? '<br><span class="s">' + esc(gpNam(q)) + '</span>' : '') + '</span></button>'; }).join('') +
+      (K.length ? '<button class="moc" data-gpo="' + esc(id) + '" data-mo="' + (mo ? 1 : '') + '" aria-expanded="' + !!mo + '">' + (mo ? 'Thu gọn' : 'Mở con cháu, ' + gpDem(id) + ' người') + '</button>' : '') + '</div></div>';
+    if (mo) K.forEach(function (k) { ve(k, b + 1); });
+  })(n.goc, 0);
+  return h + '</div><p class="hint">Đời 1 là người cao nhất đã ghi trong nhánh này. Khung đậm là dòng trực hệ. Khi thiếu năm sinh, hình chọn theo thế hệ.</p>';
+}
+function gpHoSo(p) {
+  var g = G, con = g.kids[p.id] || [], bm = g.bm[p.id], vc = g.vc[p.id] || [], ae = [], m = p.ai && mem1(p.ai);
+  bm.forEach(function (b) { (g.kids[b] || []).forEach(function (k) { if (k !== p.id && ae.indexOf(k) < 0) ae.push(k); }); });
+  var I = [['Cách gọi', p.goi], ['Giới tính', p.gioi], ['Năm sinh', p.sinh || (m && m.sinh ? dmy(m.sinh) : '')], ['Năm mất', p.mat], ['Ngày giỗ', p.gio ? p.gio + ' âm lịch' : ''], ['An táng', p.antang], ['Ghi chú', p.ghichu]].filter(function (x) { return x[1] || (p.mat ? x[0] === 'Ngày giỗ' : 0) || x[0] === 'Năm sinh' || x[0] === 'Giới tính'; });
+  var qh = function (t, L) { return L.length ? '<h2>' + t + '</h2><div class="qh">' + L.map(function (i) { return '<button data-gp="' + esc(i) + '">' + gpHinh(g.by[i]) + '<span>' + esc(gpTen(g.by[i])) + '</span></button>'; }).join('') + '</div>' : ''; };
+  return '<div class="card pad gphs">' + gpHinh(p) + '<div class="g"><b>' + esc(gpTen(p)) + '</b><span class="s">' + esc([gpNhanhCua(p), p.thu ? 'Con thứ ' + p.thu : ''].filter(Boolean).join(' · ')) + '</span></div><button class="link" data-open="gp:' + esc(p.id) + '">Sửa</button></div>' +
+    '<div class="card"><dl>' + I.map(function (x) { return '<dt>' + x[0] + '</dt><dd>' + (esc(x[1]) || '<span class="s">Chưa ghi</span>') + '</dd>'; }).join('') + '</dl></div>' +
+    qh('Cha mẹ', bm) + qh(p.gioi === 'Nam' ? 'Vợ' : p.gioi === 'Nữ' ? 'Chồng' : 'Vợ/chồng', vc) + qh('Con', con) + qh('Anh chị em', ae) +
+    '<h2>Thêm người thân</h2><div class="hai">' + (bm.length < 2 ? '<button class="btn" data-gpt="bm">Cha hoặc mẹ</button>' : '') + '<button class="btn" data-gpt="vc">Vợ hoặc chồng</button><button class="btn" data-gpt="con">Con</button>' + (bm.length ? '<button class="btn" data-gpt="ae">Anh chị em</button>' : '') + '</div>';
+}
+/* Thêm người thân từ hồ sơ. Thêm cha mẹ thì phải ghi thêm quan hệ vào người con */
+function gpThem(k) {
+  var p = gpIdx().by[S.gpp], g = G, vc = g.vc[p.id] || [], bm = g.bm[p.id], ref = function (L) { return L.map(function (i) { return gpRef(g.by[i]); }).join(', '); };
+  var max = function (L) { return L.reduce(function (a, i) { return Math.max(a, Number(g.by[i].thu) || 0); }, 0) + 1; }, pre;
+  if (k === 'con') pre = { bm: ref([p.id].concat(vc.length === 1 ? vc : [])), thu: max(g.kids[p.id] || []) };
+  if (k === 'ae') pre = { bm: ref(bm), thu: max(g.kids[bm[0]] || []) };
+  if (k === 'vc') pre = { vc: ref([p.id]), gioi: p.gioi === 'Nam' ? 'Nữ' : p.gioi === 'Nữ' ? 'Nam' : '' };
+  if (k === 'bm') pre = { vc: ref(bm), gioi: bm.length ? { Nam: 'Nữ', 'Nữ': 'Nam' }[g.by[bm[0]].gioi] || '' : '' };
+  form('gp', null, pre); if (k === 'bm') ed.con = p;
+}
+/* Ô chọn cha mẹ, vợ chồng: bấm tên để gỡ, gõ để tìm và thêm */
+function relUI(k) {
+  var o = $('rel_' + k); if (!o) return; var g = gpIdx(), L = g.ids(ed.v[k]);
+  o.innerHTML = (L.length ? '<div class="qh">' + L.map(function (i) { return '<button type="button" data-gor="' + k + ':' + esc(i) + '" aria-label="Gỡ ' + esc(gpTen(g.by[i])) + '"><span>' + esc(gpTen(g.by[i])) + '</span> ✕</button>'; }).join('') + '</div>' : '') + (L.length < (k === 'bm' ? 2 : 6) ? '<input data-rel="' + k + '" list="gpDL" autocomplete="off" placeholder="Gõ tên để chọn">' : '');
+}
 function vHealth() {
   if (!D.tv.length) return vHome();
   var p = mem1(S.who) || D.tv[0]; S.who = p.ten;
@@ -433,11 +607,13 @@ function chart(svg) {
 var drawn = '';
 function render() {
   drawn = today(); head();
-  main.innerHTML = !base ? '<div class="card pad">' + (err ? esc(err) : 'Đang tải…') + '</div>' : { home: vHome, cal: vCal, health: vHealth }[S.tab]();
+  var tim = document.activeElement && document.activeElement.id === 'gpTim';
+  main.innerHTML = !base ? '<div class="card pad">' + (err ? esc(err) : 'Đang tải…') + '</div>' : { home: vHome, cal: vCal, health: vHealth, gp: vGp }[S.tab]();
+  sdGan(); gpTimKq(); if (tim && $('gpTim')) { var o = $('gpTim'); o.focus(); o.setSelectionRange(o.value.length, o.value.length); }
   main.querySelectorAll('.chart').forEach(chart);
   document.querySelectorAll('.fam .on, .seg .on').forEach(function (b) { var c = b.parentNode; c.scrollLeft = b.offsetLeft - c.offsetLeft - (c.clientWidth - b.offsetWidth) / 2; });
 }
-addEventListener('resize', function () { main.querySelectorAll('.chart').forEach(chart); });
+addEventListener('resize', function () { if ($('sd')) render(); main.querySelectorAll('.chart').forEach(chart); });
 
 /* ---------- Form ---------- */
 var box = function (title, html) { dlg.innerHTML = '<div class="dh">' + esc(title) + '<button type="button" data-act="close" aria-label="Đóng">' + ic('x') + '</button></div>' + html; if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; };
@@ -448,6 +624,7 @@ function form(t, r, pre) {
   var ppl = D.tv.map(function (p) { return p.ten; }), h = F[t].f.map(function (f) {
     var k = f[0], ty = f[2], id = 'f_' + k, lb = f[1] + (f[3] ? ' *' : ''), val = v[k] === undefined ? '' : v[k], c;
     if (ty === 'pick' || ty === 'who' || ty === 'whos') { var ls1 = ty === 'pick' ? f[4].slice() : ppl.slice(); names(ty === 'pick' ? '' : val).concat(ty === 'pick' && val ? [val] : []).forEach(function (x) { if (ls1.indexOf(x) < 0) ls1.push(x); }); return '<div data-f="' + k + '"><div class="lb">' + lb + '</div>' + opt(k, ls1, ty === 'whos') + '</div>'; }
+    if (ty === 'rel') return '<div data-f="' + k + '"><div class="lb">' + lb + '</div><div id="rel_' + k + '"></div></div>';
     if (ty === 'area') c = '<textarea id="' + id + '" maxlength="3000">' + esc(val) + '</textarea>';
     else if (ty === 'date') c = '<input id="' + id + '" type="date" value="' + esc(val) + '"' + (f[4] === 'past' ? ' max="' + today() + '"' : '') + '>';
     else c = '<input id="' + id + '" maxlength="200" autocomplete="off" ' + (ty === 'num' ? 'inputmode="decimal" value="' + esc(String(val).replace('.', ',')) + '"' : ty === 'tel' ? 'type="tel" value="' + esc(val) + '"' : ty === 'lunar' ? 'placeholder="Ví dụ 10/3" value="' + esc(val) + '"' : 'value="' + esc(val) + '"') + '>';
@@ -455,6 +632,7 @@ function form(t, r, pre) {
   }).join('');
   box((isNew ? 'Thêm ' : 'Sửa ') + F[t].ten, '<form novalidate>' + (t === 'tv' ? '<div id="hinhF"></div>' : '') + h + '<p class="er" id="er" role="alert"></p><div class="acts">' + (isNew ? '' : '<button type="button" class="btn del" data-act="del">Xóa</button>') + '<button class="btn main">Lưu</button></div></form>');
   chipsUI(); if (t === 'tv') hinhUI();
+  if (t === 'gp') { dlg.querySelector('form').insertAdjacentHTML('beforeend', '<datalist id="gpDL">' + D.gp.filter(function (p) { return p.id !== ed.id && (p.ten || p.goi); }).map(function (p) { return '<option value="' + esc(gpRef(p)) + '">'; }).join('') + '</datalist>'); relUI('bm'); relUI('vc'); }
 }
 /* Phần chọn hình trong hồ sơ. Cần Apps Script bản 2 vì bản 1 không có cột Hình */
 var HTEN = { ba: 'Ba', me: 'Mẹ', trai: 'Bé trai', gai: 'Bé gái', betrai: 'Em bé trai', begai: 'Em bé gái', ong: 'Ông', baa: 'Bà', chu: 'Chữ cái' }, cat = null;
@@ -514,12 +692,27 @@ function save() {
   if (t === 'cs' && !d.can && !d.cao && !d.tthu) return bad('Cần điền ít nhất một chỉ số.', 'can');
   if (t === 'cs' && !d.tthu !== !d.ttruong) return bad('Huyết áp cần cả số trên và số dưới.', 'tthu');
   if (t === 'tv') { if (/,/.test(d.ten)) return bad('Tên gọi không dùng dấu phẩy.', 'ten'); if (D.tv.some(function (p) { return p.id !== ed.id && p.ten.toLowerCase() === d.ten.toLowerCase(); })) return bad('Đã có người tên gọi này.', 'ten'); }
+  if (t === 'gp') {
+    if (!d.ten && !d.goi && !ed.r) return bad('Cần điền họ tên hoặc cách gọi.', 'ten');
+    if (d.ai && D.gp.some(function (p) { return p.id !== ed.id && p.ai === d.ai; })) return bad(d.ai + ' đã được nối với người khác trong gia phả.');
+    var tren = gpIdx().ids(d.bm), qua = {}, c = tren.slice(), z; while ((z = c.pop())) if (!qua[z]) { qua[z] = 1; if (z === ed.id) return bad('Cha mẹ không thể là con cháu của chính người này.'); c = c.concat(G.bm[z] || []); }
+  }
   if (t === 'kn' && !ed.r) d.muc = 'Nâng cao';
   if (t === 'tv') d.hinh = ed.v.hinh || '';
   if (ed.r) Object.keys(d).forEach(function (k) { if (String(ed.r[k] === undefined ? '' : ed.r[k]) === String(d[k])) delete d[k]; });
   if (ed.r && !Object.keys(d).length) { dlg.close(); return; }
   if (t === 'tv' && ed.r && S.who === ed.r.ten && d.ten) S.who = d.ten;
-  if (!push([{ t: t, id: ed.id, d: d, n: ed.r ? 0 : 1 }])) return bad('Máy hết chỗ lưu tạm, chưa lưu được.');
+  var them = [{ t: t, id: ed.id, d: d, n: ed.r ? 0 : 1 }];
+  if (t === 'gp') {
+    var moi = Object.assign({}, ed.v, d, { id: ed.id }), ref = gpRef(moi);
+    if (ed.con) them.push({ t: 'gp', id: ed.con.id, d: { bm: G.bm[ed.con.id].map(function (i) { return gpRef(G.by[i]); }).concat(ref).join(', ') } });
+    if (ed.r && (d.ten !== undefined || d.goi !== undefined)) D.gp.forEach(function (p) {   // đổi tên thì sửa tên trong các ô quan hệ
+      var o = {}; ['bm', 'vc'].forEach(function (k) { if (names(p[k]).some(function (x) { return x.slice(x.lastIndexOf('#') + 1) === ed.id && x !== ref; })) o[k] = names(p[k]).map(function (x) { return x.slice(x.lastIndexOf('#') + 1) === ed.id ? ref : x; }).join(', '); });
+      if (Object.keys(o).length && p.id !== ed.id) them.push({ t: 'gp', id: p.id, d: o });
+    });
+    if (!ed.r) { S.gpp = ed.id; S.tab = 'gp'; }
+  }
+  if (!push(them)) return bad('Máy hết chỗ lưu tạm, chưa lưu được.');
   dlg.close();
 }
 function del(b) {
@@ -568,23 +761,31 @@ function napPlan(j) {
     var d = clean(r.t, r.d), k = day[r.t]; d.ai = names(d.ai).map(function (x) { return ten[x] || x; }).join(', ');
     var dup = D[r.t].some(function (q) { return q.id === r.id || (k && d[k] && q[k] === d[k] && q.ai === d.ai && (r.t !== 'ti' || q.vacxin === d.vacxin)); });
     if (dup) { bo++; return; }
-    out.push({ t: r.t, id: r.id, n: 1, d: d }); var c = r.t + '|' + d.ai; dem[c] = (dem[c] || 0) + 1;
+    out.push({ t: r.t, id: r.id, n: 1, d: d }); var c = r.t + '|' + (r.t === 'gp' ? 'Gia phả' : d.ai); dem[c] = (dem[c] || 0) + 1;
   });
   return { items: out, dem: dem, bo: bo, note: note };
 }
+document.addEventListener('input', function (e) {
+  if (e.target.id === 'gpTim') { S.gpt = e.target.value; gpTimKq(); return; }
+  var k = e.target.dataset && e.target.dataset.rel; if (!k) return;
+  var i = gpIdx().ids(e.target.value)[0]; if (!i || e.target.value.indexOf('#') < 0) return;
+  ed.v[k] = G.ids(ed.v[k]).concat(i).map(function (y) { return gpRef(G.by[y]); }).filter(function (y, n, a) { return a.indexOf(y) === n; }).join(', '); relUI(k);
+});
 document.addEventListener('change', function (e) {
   if (e.target.id === 'anhF' && e.target.files[0]) { anhMo(e.target.files[0]); return; }
   if (e.target.id !== 'napF' || !e.target.files[0]) return;
   e.target.files[0].text().then(function (x) {
-    var p = napPlan(JSON.parse(x)), TEN = { cs: 'lần đo', ti: 'mũi, đợt tiêm', be: 'đợt bệnh, lần khám', sk: 'sự kiện', kn: 'mốc kỹ năng', kh: 'việc' }; napL = p.items;
+    var j = JSON.parse(x); if (!BAN3() && (j.dong || []).some(function (r) { return r.t === 'gp'; })) throw new Error('File gia phả cần Apps Script bản 3. Cập nhật Apps Script, mở lại app rồi nạp.');
+    var p = napPlan(j), TEN = { gp: 'người', cs: 'lần đo', ti: 'mũi, đợt tiêm', be: 'đợt bệnh, lần khám', sk: 'sự kiện', kn: 'mốc kỹ năng', kh: 'việc' }; napL = p.items;
     box('Nạp dữ liệu', '<div class="in"><div class="card">' + p.note.map(function (n) { return '<div class="row">' + esc(n) + '</div>'; }).join('') + Object.keys(p.dem).map(function (k) { var a = k.split('|'); return '<div class="row"><span class="g">' + esc(a[1]) + '</span><b>' + p.dem[k] + ' ' + TEN[a[0]] + '</b></div>'; }).join('') + '</div>' + (p.bo ? '<p>Bỏ qua ' + p.bo + ' dòng đã có.</p>' : '') + '<p class="er" id="er"></p>' + (napL.length ? '<button class="btn main full" data-act="napOk">Nạp vào app và Google Sheet</button>' : '<p>Không có gì mới để nạp.</p>') + '<p class="hint">Chỉ thêm dòng mới và điền ô hồ sơ còn trống, không sửa ghi chép đang có.</p></div>');
   }).catch(function (er) { $('er').textContent = er instanceof SyntaxError ? 'Không đọc được file này.' : er.message; });
 });
 function addMenu() {
-  box('Ghi mới', '<div class="in menu">' + [['be', 'heart', 'Đợt ốm, lần khám'], ['cs', 'ruler', 'Cân nặng, chiều cao, huyết áp'], ['ti', 'shot', 'Mũi tiêm'], ['sk', 'cal', 'Sự kiện, ngày giỗ'], ['kh', 'list', 'Việc, kế hoạch'], ['tv', 'user', 'Thành viên']].map(function (x) { return '<button data-new="' + x[0] + '">' + ic(x[1]) + x[2] + '</button>'; }).join('') + '</div>');
+  box('Ghi mới', '<div class="in menu">' + [['be', 'heart', 'Đợt ốm, lần khám'], ['cs', 'ruler', 'Cân nặng, chiều cao, huyết áp'], ['ti', 'shot', 'Mũi tiêm'], ['sk', 'cal', 'Sự kiện, ngày giỗ'], ['kh', 'list', 'Việc, kế hoạch'], ['tv', 'user', 'Thành viên']].concat(BAN3() ? [['gp', 'cay', 'Người trong gia phả']] : []).map(function (x) { return '<button data-new="' + x[0] + '">' + ic(x[1]) + x[2] + '</button>'; }).join('') + '</div>');
 }
 function start(t, ai) {
   if (t !== 'tv' && !D.tv.length) t = 'tv';
+  if (t === 'gp') { form('gp', null, {}); return; }
   var one = ai ? ai : S.tab === 'health' ? S.who : D.tv.length === 1 ? D.tv[0].ten : '', d = today();
   form(t, null, { tv: {}, sk: { lap: 'Không', ngay: S.tab === 'cal' && S.day || d }, cs: { ai: one, ngay: d }, ti: { ai: one, trangthai: 'Đã tiêm', ngay: d }, be: { ai: one, tu: d }, kn: { ai: one }, kh: { trangthai: 'Chưa làm', han: S.tab === 'cal' && S.day || '' } }[t]);
 }
@@ -593,7 +794,15 @@ function start(t, ai) {
 document.addEventListener('click', function (e) {
   var b = e.target.closest('button'); if (!b) return; var x = b.dataset, f;
   var find = function (s) { var i = s.indexOf(':'), t = s.slice(0, i), id = s.slice(i + 1); return [t, D[t].find(function (r) { return r.id === id; })]; };
-  if (x.tab) { S.tab = x.tab; S.all = false; S.y = 0; render(); scrollTo(0, 0); }
+  if (x.tab) { if (x.tab === S.tab || x.tab !== 'gp') { S.gpp = ''; S.gpn = ''; S.gps = []; } S.tab = x.tab; S.all = false; S.y = 0; render(); scrollTo(0, 0); }
+  else if (x.gp) { (S.gps = S.gps || []).push([S.gpp || '', S.gpn || '', scrollY]); S.gpp = x.gp; render(); scrollTo(0, 0); }
+  else if (x.gpn) { S.gps = [['', '', scrollY]]; S.gpn = x.gpn; S.gpp = ''; S.gpo = {}; S.sd = null; render(); scrollTo(0, 0); }
+  else if (x.gpa) { S.gpa = x.gpa === '1' ? '1' : ''; S.gpo = {}; S.sd = null; render(); }
+  else if (x.gpv) { S.gpv = x.gpv === 'ds' ? 'ds' : ''; render(); scrollTo(0, 0); }
+  else if (x.sdz) { f = $('sd'); if (x.sdz === '0') { sdZ(sdVua(f), 0, 0); sdToi(f); } else sdZ(S.sd.z * x.sdz, f.clientWidth / 2, f.clientHeight / 2); }
+  else if (x.gpo) { S.gpo[x.gpo] = !x.mo; f = document.querySelector('.sdh[data-id="' + CSS.escape(x.gpo) + '"]'); if (f) { f = f.getBoundingClientRect(); S.sdg = { id: x.gpo, x: f.left, y: f.top }; } render(); }
+  else if (x.gpt) gpThem(x.gpt);
+  else if (x.gor) { f = x.gor.split(':'); ed.v[f[0]] = gpIdx().ids(ed.v[f[0]]).filter(function (i) { return i !== f[1]; }).map(function (i) { return gpRef(G.by[i]); }).join(', '); relUI(f[0]); }
   else if (x.who) { S.who = x.who; S.all = false; render(); }
   else if (x.go) { f = x.go.lastIndexOf(':'); S.who = x.go.slice(0, f); S.sub = x.go.slice(f + 1); S.tab = 'health'; render(); scrollTo(0, 0); }
   else if (x.vx) { S.vx = x.vx === 'dot' ? '' : x.vx; render(); }
@@ -602,7 +811,7 @@ document.addEventListener('click', function (e) {
   else if (x.sub) { S.sub = x.sub; S.all = false; render(); }
   else if (x.mon) { S.m += Number(x.mon); if (S.m < 1) { S.m = 12; S.y--; } if (S.m > 12) { S.m = 1; S.y++; } S.day = ''; render(); }
   else if (x.day) { S.day = S.day === x.day ? '' : x.day; if (S.day) { f = pt(S.day); S.y = f[0]; S.m = f[1]; } render(); }
-  else if (x.open) { f = find(x.open); if (f[1]) form(f[0], f[1]); }
+  else if (x.open) { f = find(x.open); if (f[1] && f[0] === 'gp' && !(S.tab === 'gp' && S.gpp === f[1].id)) { S.tab = 'gp'; S.gps = []; S.gpn = ''; S.gpp = f[1].id; render(); scrollTo(0, 0); } else if (f[1]) form(f[0], f[1]); }
   else if (x.tick) { f = find(x.tick); if (f[1]) doTick(f[0], f[1]); }
   else if (x.new) start(x.new, x.ai);
   else if (x.hinh !== undefined) { ed.v.hinh = x.hinh; cat = null; hinhUI(); }
@@ -610,6 +819,7 @@ document.addEventListener('click', function (e) {
   else if (x.act) ({
     close: function () { dlg.close(); }, add: addMenu, settings: settings, all: function () { S.all = !S.all; render(); }, allmonth: function () { S.day = ''; render(); },
     sync: function () { fatal = false; err = ''; if (dlg.open) dlg.close(); sync(); }, del: function () { del(b); }, rekey: function () { setup(); }, nap: function () { $('napF').click(); }, anh: function () { $('anhF').click(); }, napOk: function () { if (push(napL)) { napL = []; dlg.close(); } else $('er').textContent = 'Máy hết chỗ lưu tạm, chưa nạp được.'; },
+    gpLui: function () { var a = (S.gps || []).pop() || ['', '', 0]; S.gpp = a[0]; S.gpn = a[1]; render(); scrollTo(0, a[2]); }, gpHoi: function () { S.gph = !S.gph; render(); },
     mauTiem: function () { mau(genT); }, mauMoc: function () { mau(genM); },
     drop: function () { Q = []; ls.set('queue', '[]'); fatal = false; err = ''; rebuild(); render(); dlg.close(); sync(); },
     out: function () { if (Q.length && !x.sure) { x.sure = 1; $('er').textContent = 'Còn ' + Q.length + ' thay đổi chưa gửi sẽ mất. Bấm lần nữa để gỡ.'; return; } ['data', 'queue', 'key'].forEach(ls.del); base = null; Q = []; rebuild(); render(); setup(); }
