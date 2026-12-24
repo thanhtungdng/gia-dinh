@@ -95,3 +95,6 @@ textarea{min-height:76px;resize:vertical}
 .dem{display:grid;grid-template-columns:1fr 1fr;gap:10px}.dem .card{margin:0;padding:12px 14px;text-align:left;font:inherit;color:inherit;display:flex;flex-direction:column;justify-content:flex-start;min-width:0;overflow-wrap:anywhere}.dem .card>*{display:block}.dem .so{color:var(--mute);margin-bottom:2px}.dem .so b{font-size:28px;line-height:1.2;color:var(--acc)}.dem .gan{border-color:var(--acc);border-width:2px}
 .nhac{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:10px}.nhac .btn{margin:0}
 .dot .nums:not(:empty){grid-template-columns:1fr 1fr}
+.av img{display:block;width:52px;height:52px;border-radius:50%;object-fit:cover}
+.hs{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 8px}.hs button{flex:none;width:76px;border:2px solid transparent;border-radius:12px;background:none;padding:6px 2px;font-size:13px;text-align:center}.hs .on{border-color:var(--acc);font-weight:600}
+.cat{display:flex;gap:14px;align-items:center;margin-bottom:8px}.cat canvas{flex:none;width:130px;height:130px;border-radius:50%;border:2px solid var(--acc);touch-action:none;cursor:grab}.cat .g{min-width:0}.cat input{width:100%;padding:0;margin:0;min-height:44px;border:0;background:none;accent-color:var(--acc)}

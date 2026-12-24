@@ -119,7 +119,7 @@ function sync() {
   fetch(api(), { method: 'POST', redirect: 'follow', signal: ctl.signal, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ key: ls.get('key'), action: send ? 'save' : 'all', items: send ? batch : [] }) })
     .then(function (r) { if (!r.ok) throw new Error('Google trả lỗi ' + r.status); return r.json(); })
     .then(function (r) {
-      net = false;
+      net = false; if (r.version) ls.set('ban', r.version);
       if (!r.ok) {
         if (r.auth) { ls.del('key'); ls.del('data'); base = null; rebuild(); render(); setup(r.error); return; }
         if (r.wait) { later(r.error); return; }
@@ -173,7 +173,14 @@ var hinh = function (p) {
   if (!p.gioi || (m === null && v !== 'Con')) return '';
   return m !== null && m < 12 ? (trai ? 'betrai' : 'begai') : m === null || m < 192 ? (trai ? 'trai' : 'gai') : trai ? 'ba' : 'me';
 };
-var av = function (n) { var w = n.trim().split(/\s+/), g = HINH[hinh(mem1(n) || {})]; return '<span class="av" style="--c:' + col(n) + '">' + (g ? '<svg viewBox="4 3 56 56" aria-hidden="true">' + g + '</svg>' : esc(w[w.length - 1].charAt(0).toUpperCase())) + '</span>'; };
+/* p.hinh: trống = tự động, icon:tên, hoặc ảnh JPEG đã thu nhỏ */
+var ANH = /^data:image\/jpeg;base64,[A-Za-z0-9+\/=]+$/;
+var veHinh = function (p, mau) {
+  var h = String(p.hinh || ''), w = String(p.ten || '?').trim().split(/\s+/), g = HINH[h.indexOf('icon:') === 0 ? h.slice(5) : hinh(p)];
+  if (ANH.test(h)) return '<span class="av" style="--c:' + mau + '"><img src="' + h + '" alt=""></span>';
+  return '<span class="av" style="--c:' + mau + '">' + (g ? '<svg viewBox="4 3 56 56" aria-hidden="true">' + g + '</svg>' : esc(w[w.length - 1].charAt(0).toUpperCase())) + '</span>';
+};
+var av = function (n) { return veHinh(mem1(n) || { ten: n }, col(n)); };
 function amOf(s) { var m = /^\s*(\d{1,2})\s*[\/.-]\s*(\d{1,2})\s*$/.exec(s || ''); return m && m[1] >= 1 && m[1] <= 30 && m[2] >= 1 && m[2] <= 12 ? [Number(m[1]), Number(m[2])] : null; }
 /* Mọi ngày xảy ra trong khoảng [a, b] */
 function occ(a, b) {
@@ -430,7 +437,7 @@ addEventListener('resize', function () { main.querySelectorAll('.chart').forEach
 var box = function (title, html) { dlg.innerHTML = '<div class="dh">' + esc(title) + '<button type="button" data-act="close" aria-label="Đóng">' + ic('x') + '</button></div>' + html; if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; };
 var ed = null;
 function form(t, r, pre) {
-  var isNew = !r, v = Object.assign({}, r || pre || {}); ed = { t: t, r: r, v: v, del: false, id: r ? r.id : rid() };
+  var isNew = !r, v = Object.assign({}, r || pre || {}); ed = { t: t, r: r, v: v, del: false, id: r ? r.id : rid() }; cat = null;
   var opt = function (k, list, multi) { return '<div class="chips" role="group" data-k="' + k + '"' + (multi ? ' data-multi="1"' : '') + '>' + list.map(function (o) { return '<button type="button" data-v="' + esc(o) + '">' + esc(o) + '</button>'; }).join('') + '</div>'; };
   var ppl = D.tv.map(function (p) { return p.ten; }), h = F[t].f.map(function (f) {
     var k = f[0], ty = f[2], id = 'f_' + k, lb = f[1] + (f[3] ? ' *' : ''), val = v[k] === undefined ? '' : v[k], c;
@@ -440,9 +447,45 @@ function form(t, r, pre) {
     else c = '<input id="' + id + '" maxlength="200" autocomplete="off" ' + (ty === 'num' ? 'inputmode="decimal" value="' + esc(String(val).replace('.', ',')) + '"' : ty === 'tel' ? 'type="tel" value="' + esc(val) + '"' : ty === 'lunar' ? 'placeholder="Ví dụ 10/3" value="' + esc(val) + '"' : 'value="' + esc(val) + '"') + '>';
     return '<div data-f="' + k + '"><label for="' + id + '">' + lb + '</label>' + c + '</div>';
   }).join('');
-  box((isNew ? 'Thêm ' : 'Sửa ') + F[t].ten, '<form novalidate>' + h + '<p class="er" id="er" role="alert"></p><div class="acts">' + (isNew ? '' : '<button type="button" class="btn del" data-act="del">Xóa</button>') + '<button class="btn main">Lưu</button></div></form>');
-  chipsUI();
+  box((isNew ? 'Thêm ' : 'Sửa ') + F[t].ten, '<form novalidate>' + (t === 'tv' ? '<div id="hinhF"></div>' : '') + h + '<p class="er" id="er" role="alert"></p><div class="acts">' + (isNew ? '' : '<button type="button" class="btn del" data-act="del">Xóa</button>') + '<button class="btn main">Lưu</button></div></form>');
+  chipsUI(); if (t === 'tv') hinhUI();
 }
+/* Phần chọn hình trong hồ sơ. Cần Apps Script bản 2 vì bản 1 không có cột Hình */
+var HTEN = { ba: 'Ba', me: 'Mẹ', trai: 'Bé trai', gai: 'Bé gái', betrai: 'Em bé trai', begai: 'Em bé gái', ong: 'Ông', baa: 'Bà', chu: 'Chữ cái' }, cat = null;
+function hinhUI() {
+  var o = $('hinhF'), v = String(ed.v.hinh || ''), mau = ed.r ? col(ed.r.ten) : MAUSAC[D.tv.length % MAUSAC.length]; if (!o) return;
+  var ten = $('f_ten') ? $('f_ten').value : '', thu = function (h) { return veHinh(Object.assign({}, ed.v, { ten: ten || '?', hinh: h }), mau); };
+  if (!C.demo && Number(ls.get('ban') || 1) < 2) { o.innerHTML = '<div class="lb">Hình</div><p class="hint">Cần cập nhật Apps Script lên bản 2 để chọn icon hoặc tải ảnh. Hiện app tự chọn hình theo vai trò, giới tính và tuổi.</p>'; return; }
+  o.innerHTML = '<div class="lb">Hình</div>' + (cat ? '<div class="cat"><canvas id="catC" width="160" height="160" aria-label="Kéo ảnh để chỉnh vị trí"></canvas><div class="g"><label for="catZ">Phóng to</label><input id="catZ" type="range" min="1" max="4" step="0.02" value="' + cat.z + '"><p class="hint">Kéo ảnh để chỉnh vị trí khuôn mặt.</p></div></div>' : '') +
+    '<div class="hs" role="group" aria-label="Chọn hình">' + (ANH.test(v) && !cat ? '<button type="button" class="on" aria-pressed="true">' + thu(v) + 'Ảnh</button>' : '') +
+    [['', 'Tự động']].concat(Object.keys(HTEN).map(function (k) { return ['icon:' + k, HTEN[k]]; })).map(function (x) { return '<button type="button" data-hinh="' + x[0] + '" class="' + (v === x[0] ? 'on' : '') + '" aria-pressed="' + (v === x[0]) + '">' + thu(x[0]) + x[1] + '</button>'; }).join('') +
+    '</div><button type="button" class="btn full" data-act="anh">' + (ANH.test(v) ? 'Đổi ảnh khác' : 'Tải ảnh lên') + '</button><input type="file" id="anhF" accept="image/*" hidden>';
+  if (cat) catVe();
+}
+function catVe() {   // vẽ phần ảnh trong khung vuông, giữ ảnh luôn phủ kín khung
+  var c = $('catC'), i = cat.i, k = Math.max(160 / i.naturalWidth, 160 / i.naturalHeight) * cat.z, w = i.naturalWidth * k, h = i.naturalHeight * k, g = c.getContext('2d');
+  cat.x = Math.min(0, Math.max(160 - w, cat.x)); cat.y = Math.min(0, Math.max(160 - h, cat.y));
+  g.fillStyle = '#fff'; g.fillRect(0, 0, 160, 160); g.imageSmoothingQuality = 'high'; g.drawImage(i, cat.x, cat.y, w, h);
+}
+function catLay() {   // JPEG 160x160, giảm chất lượng tới khi dưới 24.000 ký tự
+  var q = 0.85, s; do { s = $('catC').toDataURL('image/jpeg', q); q -= 0.1; } while (s.length > 24000 && q > 0.2);
+  ed.v.hinh = s;
+}
+function anhMo(f) {
+  var u = URL.createObjectURL(f), i = new Image();
+  i.onload = function () { URL.revokeObjectURL(u); if (!$('hinhF')) return; var k = Math.max(160 / i.naturalWidth, 160 / i.naturalHeight); cat = { i: i, z: 1, x: (160 - i.naturalWidth * k) / 2, y: (160 - i.naturalHeight * k) / 3 }; hinhUI(); catLay(); hinhUI(); $('er').textContent = ''; };
+  i.onerror = function () { URL.revokeObjectURL(u); if ($('er')) $('er').textContent = 'Không đọc được ảnh này. Hãy thử ảnh JPG hoặc PNG.'; };
+  i.src = u;
+}
+dlg.addEventListener('input', function (e) {
+  if (e.target.id !== 'catZ') return;
+  var z = Number(e.target.value), t = z / cat.z; cat.x = 80 - (80 - cat.x) * t; cat.y = 80 - (80 - cat.y) * t; cat.z = z; catVe(); catLay();
+});
+dlg.addEventListener('pointerdown', function (e) {
+  if (e.target.id !== 'catC') return; var c = e.target, X = e.clientX, Y = e.clientY, k = 160 / c.getBoundingClientRect().width; c.setPointerCapture(e.pointerId);
+  c.onpointermove = function (m) { cat.x += (m.clientX - X) * k; cat.y += (m.clientY - Y) * k; X = m.clientX; Y = m.clientY; catVe(); };
+  c.onpointerup = c.onpointercancel = function () { c.onpointermove = null; catLay(); };
+});
 function chipsUI() {
   dlg.querySelectorAll('.chips').forEach(function (g) { var on = g.dataset.multi ? names(ed.v[g.dataset.k]) : [ed.v[g.dataset.k]]; g.querySelectorAll('button').forEach(function (b) { var s = on.indexOf(b.dataset.v) >= 0; b.className = s ? 'on' : ''; b.setAttribute('aria-pressed', s); }); });
   var show = function (k, on) { var e = dlg.querySelector('[data-f="' + k + '"]'); if (e) e.hidden = !on; };
@@ -466,6 +509,7 @@ function save() {
   if (t === 'cs' && !d.tthu !== !d.ttruong) return bad('Huyết áp cần cả số trên và số dưới.', 'tthu');
   if (t === 'tv') { if (/,/.test(d.ten)) return bad('Tên gọi không dùng dấu phẩy.', 'ten'); if (D.tv.some(function (p) { return p.id !== ed.id && p.ten.toLowerCase() === d.ten.toLowerCase(); })) return bad('Đã có người tên gọi này.', 'ten'); }
   if (t === 'kn' && !ed.r) d.muc = 'Nâng cao';
+  if (t === 'tv') d.hinh = ed.v.hinh || '';
   if (ed.r) Object.keys(d).forEach(function (k) { if (String(ed.r[k] === undefined ? '' : ed.r[k]) === String(d[k])) delete d[k]; });
   if (ed.r && !Object.keys(d).length) { dlg.close(); return; }
   if (t === 'tv' && ed.r && S.who === ed.r.ten && d.ten) S.who = d.ten;
@@ -523,6 +567,7 @@ function napPlan(j) {
   return { items: out, dem: dem, bo: bo, note: note };
 }
 document.addEventListener('change', function (e) {
+  if (e.target.id === 'anhF' && e.target.files[0]) { anhMo(e.target.files[0]); return; }
   if (e.target.id !== 'napF' || !e.target.files[0]) return;
   e.target.files[0].text().then(function (x) {
     var p = napPlan(JSON.parse(x)), TEN = { cs: 'lần đo', ti: 'mũi, đợt tiêm', be: 'đợt bệnh, lần khám', sk: 'sự kiện', kn: 'mốc kỹ năng', kh: 'việc' }; napL = p.items;
@@ -554,10 +599,11 @@ document.addEventListener('click', function (e) {
   else if (x.open) { f = find(x.open); if (f[1]) form(f[0], f[1]); }
   else if (x.tick) { f = find(x.tick); if (f[1]) doTick(f[0], f[1]); }
   else if (x.new) start(x.new, x.ai);
-  else if (x.v !== undefined) { var g = b.parentNode, k = g.dataset.k; if (g.dataset.multi) { f = names(ed.v[k]); var i = f.indexOf(x.v); if (i < 0) f.push(x.v); else f.splice(i, 1); ed.v[k] = f.join(', '); } else ed.v[k] = ed.v[k] === x.v ? '' : x.v; chipsUI(); }
+  else if (x.hinh !== undefined) { ed.v.hinh = x.hinh; cat = null; hinhUI(); }
+  else if (x.v !== undefined) { var g = b.parentNode, k = g.dataset.k; if (g.dataset.multi) { f = names(ed.v[k]); var i = f.indexOf(x.v); if (i < 0) f.push(x.v); else f.splice(i, 1); ed.v[k] = f.join(', '); } else ed.v[k] = ed.v[k] === x.v ? '' : x.v; chipsUI(); if (ed.t === 'tv') hinhUI(); }
   else if (x.act) ({
     close: function () { dlg.close(); }, add: addMenu, settings: settings, all: function () { S.all = !S.all; render(); }, allmonth: function () { S.day = ''; render(); },
-    sync: function () { fatal = false; err = ''; if (dlg.open) dlg.close(); sync(); }, del: function () { del(b); }, rekey: function () { setup(); }, nap: function () { $('napF').click(); }, napOk: function () { if (push(napL)) { napL = []; dlg.close(); } else $('er').textContent = 'Máy hết chỗ lưu tạm, chưa nạp được.'; },
+    sync: function () { fatal = false; err = ''; if (dlg.open) dlg.close(); sync(); }, del: function () { del(b); }, rekey: function () { setup(); }, nap: function () { $('napF').click(); }, anh: function () { $('anhF').click(); }, napOk: function () { if (push(napL)) { napL = []; dlg.close(); } else $('er').textContent = 'Máy hết chỗ lưu tạm, chưa nạp được.'; },
     mauTiem: function () { mau(genT); }, mauMoc: function () { mau(genM); },
     drop: function () { Q = []; ls.set('queue', '[]'); fatal = false; err = ''; rebuild(); render(); dlg.close(); sync(); },
     out: function () { if (Q.length && !x.sure) { x.sure = 1; $('er').textContent = 'Còn ' + Q.length + ' thay đổi chưa gửi sẽ mất. Bấm lần nữa để gỡ.'; return; } ['data', 'queue', 'key'].forEach(ls.del); base = null; Q = []; rebuild(); render(); setup(); }
