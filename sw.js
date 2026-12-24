@@ -1,6 +1,6 @@
 // Giữ giao diện trên máy để mất mạng vẫn mở được app. Số liệu không đi qua đây.
 var CACHE = 'gia-dinh-giao-dien', WAIT = 4000;
-var FILES = ['./', 'config.js', 'mau.js', 'app.js', 'app.css', 'manifest.webmanifest', 'apple-touch-icon.png'];
+var FILES = ['./', 'config.js', 'mau.js', 'cam-nang.js', 'app.js', 'app.css', 'manifest.webmanifest', 'apple-touch-icon.png'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) {
     return c.addAll(FILES.map(function (u) { return new Request(u, { cache: 'reload' }); }));
