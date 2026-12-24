@@ -14,6 +14,14 @@ var ls = {
   json: function (k, d) { try { return JSON.parse(ls.get(k)) || d; } catch (e) { return d; } }
 };
 
+/* ---------- Giao diện: '' = theo máy, light, dark. Lưu riêng từng máy ---------- */
+var NEN0 = document.documentElement.getAttribute('data-theme');
+var nen = function () { var v = ls.get('nen'); return v === 'light' || v === 'dark' ? v : ''; };
+var datNen = function () { var v = nen() || NEN0, e = document.documentElement; if (v) e.setAttribute('data-theme', v); else e.removeAttribute('data-theme'); };
+var TENNEN = { '': 'Theo máy', light: 'Sáng', dark: 'Tối' };
+var nenMo = function () { var o = $('nenDs'); o.hidden = !o.hidden; document.querySelector('[data-act=nenMo]').setAttribute('aria-expanded', !o.hidden); };
+datNen();
+
 /* ---------- Ngày ---------- */
 var z2 = function (n) { return (n < 10 ? '0' : '') + n; };
 var iso = function (y, m, d) { return y + '-' + z2(m) + '-' + z2(d); };
@@ -85,6 +93,7 @@ var F = {
 };
 var TB = Object.keys(F);
 var IC = {
+  xuong: '<path d="M6 9l6 6 6-6"/>', dau: '<path d="M5 12.5l4.500 4.500L19 7.500"/>',
   home: '<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>', cal: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 2v5M16 2v5"/>',
   heart: '<path d="M12 21C5 15 3 12 3 8.500A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 9 1.500C21 12 19 15 12 21z"/>', list: '<path d="M9 6h12M9 12h12M9 18h12M3 6l1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2"/>',
   plus: '<path d="M12 5v14M5 12h14"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', left: '<path d="M15 5l-7 7 7 7"/>', right: '<path d="M9 5l7 7-7 7"/>',
@@ -1027,7 +1036,8 @@ function doSetup() {
   err = ''; dlg.close(); render(); sync();
 }
 function settings() {
-  box('Cài đặt', '<div class="in">' + (C.demo ? '<p>Đây là bản chạy thử với gia đình giả. Mọi thay đổi mất khi tải lại trang và không gửi đi đâu.</p>' : '<p>' + (Q.length ? Q.length + ' thay đổi chưa gửi.' : 'Mọi thay đổi đã nằm trong Google Sheet.') + '</p><button class="btn full" data-act="sync">Tải lại từ Google Sheet</button><button class="btn full" data-act="nap">Nạp dữ liệu từ file</button><input type="file" id="napF" accept=".json,application/json" hidden><button class="btn full" data-act="rekey">Đổi mã</button>' + (fatal ? '<button class="btn del full" data-act="drop">Bỏ ' + Q.length + ' thay đổi bị lỗi</button>' : '') + '<button class="btn del full" data-act="out">Gỡ dữ liệu khỏi máy này</button><p class="er" id="er"></p><p class="hint">Máy giữ một bản sao để mở nhanh và dùng khi mất mạng.</p>') + '</div>');
+  var gd = '<div class="nend"><button class="btn full" data-act="nenMo" aria-expanded="false" aria-controls="nenDs">Giao diện: <span id="nenT">' + TENNEN[nen()] + '</span>' + ic('xuong') + '</button><div id="nenDs" role="group" aria-label="Giao diện" hidden>' + ['light', 'dark', ''].map(function (v) { return '<button data-nen="' + v + '" class="' + (nen() === v ? 'on' : '') + '" aria-pressed="' + (nen() === v) + '">' + TENNEN[v] + ic('dau') + '</button>'; }).join('') + '</div></div>';
+  box('Cài đặt', '<div class="in">' + (C.demo ? '<p>Đây là bản chạy thử với gia đình giả. Mọi thay đổi mất khi tải lại trang và không gửi đi đâu.</p>' + gd : '<p>' + (Q.length ? Q.length + ' thay đổi chưa gửi.' : 'Mọi thay đổi đã nằm trong Google Sheet.') + '</p><button class="btn full" data-act="sync">Tải lại từ Google Sheet</button><button class="btn full" data-act="nap">Nạp dữ liệu từ file</button><input type="file" id="napF" accept=".json,application/json" hidden><button class="btn full" data-act="rekey">Đổi mã</button>' + gd + (fatal ? '<button class="btn del full" data-act="drop">Bỏ ' + Q.length + ' thay đổi bị lỗi</button>' : '') + '<button class="btn del full" data-act="out">Gỡ dữ liệu khỏi máy này</button><p class="er" id="er"></p><p class="hint">Máy giữ một bản sao để mở nhanh và dùng khi mất mạng.</p>') + '</div>');
 }
 /* ---------- Nạp file dữ liệu: {loai:'gia-dinh-nap', nguoi:[...], dong:[{t,id,d}]}. Chỉ thêm, không sửa ghi chép đang có ---------- */
 var napL = [];
@@ -1086,6 +1096,11 @@ function start(t, ai) {
 /* ---------- Sự kiện bấm ---------- */
 document.addEventListener('click', function (e) {
   var b = e.target.closest('button'); if (!b) return; var x = b.dataset, f;
+  if (x.nen !== undefined) {   // chọn xong thì thu lại
+    if (x.nen) ls.set('nen', x.nen); else ls.del('nen'); datNen(); $('nenT').textContent = TENNEN[x.nen];
+    b.parentNode.querySelectorAll('button').forEach(function (c) { c.classList.toggle('on', c === b); c.setAttribute('aria-pressed', c === b); });
+    nenMo(); document.querySelector('[data-act=nenMo]').focus({ preventScroll: true }); return;
+  }
   var find = function (s) { var i = s.indexOf(':'), t = s.slice(0, i), id = s.slice(i + 1); return [t, D[t].find(function (r) { return r.id === id; })]; };
   if (x.tab) { if (x.tab === S.tab || x.tab !== 'gp') { S.gpp = ''; S.gpn = ''; S.gpm = ''; S.gps = []; } S.tab = x.tab; S.all = false; S.y = 0; render(); scrollTo(0, 0); }
   else if (x.gp) { (S.gps = S.gps || []).push([S.gpp || '', S.gpn || '', scrollY, S.gpm || '']); S.gpp = x.gp; render(); scrollTo(0, 0); }
@@ -1117,7 +1132,7 @@ document.addEventListener('click', function (e) {
   else if (x.v !== undefined) { var g = b.parentNode, k = g.dataset.k; if (g.dataset.multi) { f = names(ed.v[k]); var i = f.indexOf(x.v); if (i < 0) f.push(x.v); else f.splice(i, 1); ed.v[k] = f.join(', '); } else ed.v[k] = ed.v[k] === x.v ? '' : x.v; chipsUI(); if (ed.t === 'tv') hinhUI(); }
   else if (x.act) ({
     close: function () { dlg.close(); }, add: addMenu, settings: settings, all: function () { S.all = !S.all; render(); }, allmonth: function () { S.day = ''; render(); },
-    sync: function () { fatal = false; err = ''; if (dlg.open) dlg.close(); sync(); }, del: function () { del(b); }, rekey: function () { setup(); }, nap: function () { $('napF').click(); }, anh: function () { $('anhF').click(); }, napOk: function () { if (push(napL)) { napL = []; dlg.close(); } else $('er').textContent = 'Máy hết chỗ lưu tạm, chưa nạp được.'; },
+    sync: function () { fatal = false; err = ''; if (dlg.open) dlg.close(); sync(); }, del: function () { del(b); }, rekey: function () { setup(); }, nenMo: nenMo, nap: function () { $('napF').click(); }, anh: function () { $('anhF').click(); }, napOk: function () { if (push(napL)) { napL = []; dlg.close(); } else $('er').textContent = 'Máy hết chỗ lưu tạm, chưa nạp được.'; },
     gpLui: function () { var a = (S.gps || []).pop() || ['', '', 0]; S.gpp = a[0]; S.gpn = a[1]; S.gpm = a[3] || ''; render(); scrollTo(0, a[2]); }, gpHoi: function () { S.gph = !S.gph; render(); },
     anhSD: function () { anhBox(true); }, anhLuu: anhLuu, mauTiem: function () { mau(genT); }, mauMoc: function () { mau(genM); },
     drop: function () { Q = []; ls.set('queue', '[]'); fatal = false; err = ''; rebuild(); render(); dlg.close(); sync(); },
