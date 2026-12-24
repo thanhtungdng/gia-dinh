@@ -88,6 +88,8 @@ var IC = {
   home: '<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>', cal: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 2v5M16 2v5"/>',
   heart: '<path d="M12 21C5 15 3 12 3 8.500A4.500 4.500 0 0 1 12 7a4.500 4.500 0 0 1 9 1.500C21 12 19 15 12 21z"/>', list: '<path d="M9 6h12M9 12h12M9 18h12M3 6l1 1 2-2M3 12l1 1 2-2M3 18l1 1 2-2"/>',
   plus: '<path d="M12 5v14M5 12h14"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>', left: '<path d="M15 5l-7 7 7 7"/>', right: '<path d="M9 5l7 7-7 7"/>',
+  noi: '<path d="M4 5h11a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H9l-4 3v-3H4a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z"/><path d="M20 9.500a2 2 0 0 1 2 2V16a2 2 0 0 1-2 2v3l-4-3h-4"/>', nen: '<rect x="8" y="11" width="8" height="10" rx="1.500"/><path d="M12 11V9M12 8.500c-2.200-1.700-1.200-3.700 0-6 1.200 2.300 2.200 4.300 0 6zM5 21h14"/>',
+  goi: '<path d="M6 3h3l2 5-2.500 1.500a12 12 0 0 0 6 6L16 13l5 2v3a3 3 0 0 1-3 3A15 15 0 0 1 3 6a3 3 0 0 1 3-3z"/>', gio: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/>', tim: '<circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L21 21"/>',
   cay: '<rect x="8" y="2.500" width="8" height="5" rx="1.500"/><rect x="2" y="16.500" width="8" height="5" rx="1.500"/><rect x="14" y="16.500" width="8" height="5" rx="1.500"/><path d="M12 7.500V12M6 16.500V12h12v4.500"/>',
   gear: '<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/>', shot: '<path d="M18 2l4 4M17 7l3-3M19 9L9 19l-4 1 1-4L16 6zM5 20l-3 2M10 12l3 3"/>',
   ruler: '<path d="M3 17L17 3l4 4L7 21zM8 12l2 2M11 9l2 2M14 6l2 2"/>', star: '<path d="M12 3l3 6 6 1-4.500 4.500L17.500 21 12 18l-5.500 3 1-6.500L3 10l6-1z"/>', user: '<circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/>'
@@ -380,17 +382,35 @@ function vGp() {
   if (S.gpm) return vGpTrang(S.gpm);
   var n = g.nhanh.find(function (x) { return x.k === S.gpn; }); if (n && n.goc) return gpCay(n);
   if (!D.gp.length) return '<div class="card pad">Chưa có ai trong Cội nguồn. Nạp file ở Cài đặt, hoặc thêm từng người. Người đầu tiên nên là ba hoặc mẹ, rồi thêm cha mẹ và con từ hồ sơ của họ.</div><button class="btn main full" data-new="gp">Thêm người</button>';
-  var h = '<input id="gpTim" type="search" placeholder="Tìm theo tên hoặc cách gọi" aria-label="Tìm người trong Cội nguồn" value="' + esc(S.gpt || '') + '"><div id="gpKq"></div>', cua = '';
+  var h = '<div class="timk">' + ic('tim') + '<input id="gpTim" type="search" placeholder="Tìm trong ' + D.gp.length + ' người" aria-label="Tìm người trong Cội nguồn" value="' + esc(S.gpt || '') + '"><button class="btn main" data-new="gp" aria-label="Thêm người">' + ic('plus') + '</button></div><div id="gpKq"></div>';
+  h += g.nhanh.length === 4 ? gocCay(g) : g.nhanh.length ? gocThe(g) : '<p class="hint">Để chia nhánh nội, ngoại: mở hồ sơ ba, mẹ và con, chọn mục Thành viên trong app.</p>' + card(D.gp.slice(0, 50).map(function (p) { return gpDong(p, gpNam(p)); }));
+  h += '<div class="cc4">' + Object.keys(TRANG).map(function (k) { return '<button data-gpm="' + k + '"><i style="--c:' + TRANG[k][3] + '">' + ic(TRANG[k][2]) + '</i>' + TRANG[k][0] + '</button>'; }).join('') + '</div>';
+  var gio = occ(t, addM(t, 12)).filter(function (o) { return o.t === 'gp'; }).slice(0, 3), hoi = gpHoi(), xong = D.gp.length - hoi.length, mat = D.gp.filter(function (p) { return p.mat && !p.gio; }).length;
+  if (gio.length) h += '<h2>Ngày giỗ sắp tới</h2>' + card(gio.map(evRow)); else if (mat) h += '<div class="card"><button class="row" data-gpm="gio"><span class="g"><span class="t">Chưa ghi ngày giỗ nào</span><br><span class="s">' + mat + ' người đã mất, bấm để điền. App sẽ tự nhắc trước ngày giỗ.</span></span>' + ic('right') + '</button></div>';
+  if (hoi.length) h += '<div class="card"><button class="row" data-act="gpHoi" aria-expanded="' + !!S.gph + '"><span class="g"><span class="t">Đủ thông tin ' + xong + '/' + D.gp.length + ' người</span><span class="tdo"><i style="width:' + Math.round(xong / D.gp.length * 100) + '%"></i></span><span class="s">' + (S.gph ? 'Thu gọn' : 'Còn ' + hoi.length + ' người thiếu tên, giới tính hoặc cần hỏi lại') + '</span></span>' + ic('right') + '</button></div>' + (S.gph ? card(hoi.map(function (p) { var c = g.bm[p.id][0], v = (g.vc[p.id] || [])[0]; return gpDong(p, [!p.ten ? 'chưa có tên' : '', !p.gioi ? 'chưa rõ giới tính' : '', /hỏi lại/i.test(p.ghichu + p.goi) ? 'hỏi lại' : ''].filter(Boolean).join(', ') + (c ? ' · con ' + gpTen(g.by[c]) : v ? ' · vợ/chồng ' + gpTen(g.by[v]) : '')); })) : '');
+  return h;
+}
+/* Cặp ông bà đứng đầu một nhánh */
+var gocDoi = function (x) { return x.goc ? [x.goc].concat((G.vc[x.goc] || []).slice(0, 1)).map(function (i) { return gpHinh(G.by[i]); }).join('') : '<span class="av">+</span>'; };
+var gocNut = function (x) { return x.goc ? 'data-gpn="' + esc(x.k) + '"' : 'data-gp="' + esc(x.cua.id) + '"'; };
+var thuong = function (s) { return s.charAt(0).toLowerCase() + s.slice(1); };
+/* Bốn nhánh ông bà, xuống ba mẹ, xuống các con. Bấm ông bà mở nhánh, bấm người mở hồ sơ */
+function gocCay(g) {
+  var N = g.nhanh, con = (g.kids[N[0].cua.id] || []).filter(function (k) { return g.by[k].ai; }), n = con.length, vt = function (i) { return 50 + (i - (n - 1) / 2) * Math.min(26, 90 / n); };
+  var ng = function (p, x) { return '<button class="gn" style="left:' + x + '%" data-gp="' + esc(p.id) + '">' + gpHinh(p) + '<b>' + esc(p.ai) + '</b></button>'; };
+  var ve = function (h, d) { return '<svg class="gd" style="height:' + h + 'px" viewBox="0 0 100 ' + h + '" preserveAspectRatio="none" aria-hidden="true"><path d="' + d + '"/></svg>'; };
+  return '<div class="card goc"><div class="gb"><span>Bên ' + esc(thuong(N[0].cua.ai)) + '</span><span>Bên ' + esc(thuong(N[2].cua.ai)) + '</span></div><div class="g4">' + N.map(function (x, i) { return '<button ' + gocNut(x) + ' style="--c:' + MAUSAC[i] + '"><span class="doi">' + gocDoi(x) + '</span><b>' + x.ten.replace('Bên n', 'N') + '</b><span class="s">' + (x.goc ? x.so + ' người<br>' + x.doi + ' đời' : 'Bấm để thêm') + '</span></button>'; }).join('') + '</div>' +
+    ve(24, 'M12.500 0V12H37.500V0M25 12V24M62.500 0V12H87.500V0M75 12V24') + '<div class="gh gh2"><i></i>' + ng(N[0].cua, 25) + ng(N[2].cua, 75) + (n ? '<u></u>' : '') + '</div>' +
+    (n ? ve(20, 'M50 0V10' + con.map(function (k, i) { return 'M50 10H' + vt(i) + 'V20'; }).join('')) + '<div class="gh">' + con.map(function (k, i) { return ng(g.by[k], vt(i)); }).join('') + '</div>' : '') + '</div>';
+}
+/* Chưa đủ bốn nhánh thì hiện thẻ lớn cho từng nhánh */
+function gocThe(g) {
+  var h = '', cua = '';
   g.nhanh.forEach(function (x, i) {
-    if (x.cua.ai !== cua) { h += (cua ? '</div>' : '') + '<h2>Bên ' + esc(x.cua.ai) + '</h2><div class="nh">'; cua = x.cua.ai; }
-    h += '<button class="card" style="--c:' + MAUSAC[i % 4] + '" ' + (x.goc ? 'data-gpn="' + esc(x.k) + '"' : 'data-gp="' + esc(x.cua.id) + '"') + '><b>' + x.ten + '</b><span class="s">' + (x.goc ? x.so + ' người, ' + x.doi + ' đời' : 'Chưa có, bấm để thêm') + '</span></button>';
+    if (x.cua.ai !== cua) { h += (cua ? '</div>' : '') + '<h2>Bên ' + esc(thuong(x.cua.ai)) + '</h2><div class="gt">'; cua = x.cua.ai; }
+    h += '<button ' + gocNut(x) + ' style="--c:' + MAUSAC[i % 4] + '"><span class="doi">' + gocDoi(x) + '</span><b>' + x.ten + '</b><span class="s">' + (x.goc ? x.so + ' người, ' + x.doi + ' đời' : 'Bấm để thêm') + '</span></button>';
   });
-  if (cua) h += '</div>'; else h += '<p class="hint">Để chia nhánh nội, ngoại: mở hồ sơ ba, mẹ và con, chọn mục Thành viên trong app.</p>' + card(D.gp.slice(0, 50).map(function (p) { return gpDong(p, gpNam(p)); }));
-  h += '<h2>Xem thêm</h2><div class="nh cc">' + Object.keys(TRANG).map(function (k) { return '<button class="card" data-gpm="' + k + '"><b>' + TRANG[k][0] + '</b><span class="s">' + TRANG[k][1] + '</span></button>'; }).join('') + '</div>';
-  var gio = occ(t, addM(t, 12)).filter(function (o) { return o.t === 'gp'; }).slice(0, 5), hoi = gpHoi();
-  h += '<h2>Ngày giỗ sắp tới</h2>' + card(gio.map(evRow), 'Chưa ghi ngày giỗ nào. Mở hồ sơ từng người để điền, app sẽ tự nhắc ở Lịch và Đếm ngược.');
-  if (hoi.length) h += '<h2>Cần bổ sung<button data-act="gpHoi">' + (S.gph ? 'Thu gọn' : 'Xem ' + hoi.length + ' người') + '</button></h2>' + (S.gph ? card(hoi.map(function (p) { var c = g.bm[p.id][0], v = (g.vc[p.id] || [])[0]; return gpDong(p, [!p.ten ? 'chưa có tên' : '', !p.gioi ? 'chưa rõ giới tính' : '', /hỏi lại/i.test(p.ghichu + p.goi) ? 'hỏi lại' : ''].filter(Boolean).join(', ') + (c ? ' · con ' + gpTen(g.by[c]) : v ? ' · vợ/chồng ' + gpTen(g.by[v]) : '')); })) : '<p class="hint">Người chưa có tên, chưa rõ giới tính hoặc có ghi chú “hỏi lại”.</p>');
-  return h + '<button class="btn main full" data-new="gp">Thêm người</button>';
+  return h + '</div>';
 }
 function gpTimKq() {
   var o = $('gpKq'), q = (S.gpt || '').trim().toLowerCase(); if (!o) return;
@@ -506,7 +526,7 @@ var BAN4 = function () { return C.demo || Number(ls.get('ban') || 1) >= 4; };
 /* Cột app cần thêm ngoài bộ cột gốc của Apps Script. Từ bản 4, Apps Script tự thêm cột theo khai báo này */
 var COT = { gp: ['Gia phả', { dt: ['Điện thoại', 's'], noio: ['Nơi ở', 's'], nghe: ['Nghề nghiệp', 's'], chuyen: ['Chuyện gia đình', 's'], moc: ['Các mốc đời', 's'], gionoi: ['Nơi làm giỗ', 's'], gioai: ['Ai lo giỗ', 's'], giomon: ['Món cúng', 's'] }] };
 var NHOM = { gio: ['Ngày giỗ', ['mat', 'gio', 'gionoi', 'gioai', 'giomon', 'antang']], lienlac: ['Liên lạc', ['dt', 'noio']], chuyen: ['Chuyện gia đình', ['nghe', 'chuyen', 'moc']] };
-var TRANG = { xh: ['Xưng hô', 'Hai người gọi nhau là gì', 'user'], gio: ['Sổ giỗ', 'Ngày giỗ cả năm', 'cal'], ll: ['Liên lạc', 'Số điện thoại, nơi ở', 'list'], tg: ['Dòng thời gian', 'Sinh, cưới, mất, chuyển nhà', 'cay'] };
+var TRANG = { xh: ['Xưng hô', 'Hai người gọi nhau là gì', 'noi', '#ffd9cf'], gio: ['Sổ giỗ', 'Ngày giỗ cả năm', 'nen', '#fbe7b5'], ll: ['Liên lạc', 'Số điện thoại, nơi ở', 'goi', '#cfe9dc'], tg: ['Dòng thời gian', 'Sinh, cưới, mất, chuyển nhà', 'gio', '#d6e4f8'] };
 var CAN4 = '<div class="card pad">Mục này cần Apps Script bản 4. Sau khi cập nhật, mở lại app là dùng được.</div>';
 /* Mỗi dòng một mốc: "1990: Cưới", "12/1990: Cưới" */
 var mocDoc = function (s) { return String(s || '').split('\n').map(function (x) { return x.trim(); }).filter(Boolean).map(function (x) { var m = /^((?:\d{1,2}\/){0,2}(\d{4}))(?:\s*[:,–-]\s*|\s+)(\S.*)$/.exec(x), q = m && m[1].split('/'); return m ? { y: Number(m[2]), th: q.length > 1 ? Number(q[q.length - 2]) : 0, luc: m[1], v: m[3] } : { loi: x }; }); };
