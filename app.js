@@ -203,6 +203,17 @@ var veHinh = function (p, mau) {
   return '<span class="av" style="--c:' + mau + '">' + (g ? '<svg viewBox="4 3 56 56" aria-hidden="true">' + g + '</svg>' : esc(w[w.length - 1].charAt(0).toUpperCase())) + '</span>';
 };
 var av = function (n) { return veHinh(mem1(n) || { ten: n }, col(n)); };
+/* Hình cả nhà: người lớn đứng sau, các con đứng trước, chung một nền */
+var AO = { ba: '#2f6f8f', me: '#d9566b', ong: '#5f7d6a', baa: '#8a6bb0', ai: '#8aa8a4' };
+function caNha() {
+  var con = function (p) { return p.vaitro === 'Con' || kid(p); };
+  var sau = D.tv.filter(function (p) { return !con(p); }).slice(0, 2), truoc = D.tv.filter(con).slice(0, 3);
+  var hang = function (L, k, y, xa) { return L.map(function (p, i) {
+    var h = String(p.hinh || ''), n = h.indexOf('icon:') === 0 && HINH[h.slice(5)] ? h.slice(5) : hinh(p) || (con(p) ? 'aibe' : 'ai'), x = 32 + (i - (L.length - 1) / 2) * xa;
+    return '<g transform="translate(' + (x - 32 * k) + ' ' + y + ') scale(' + k + ')">' + (AO[n] ? '<path d="M8 65.500h48v60H8z" fill="' + AO[n] + '"/>' : '') + HINH[n] + '</g>'; }).join(''); };
+  var hai = sau.length && truoc.length;
+  return '<span class="av nhom"><svg viewBox="0 0 64 64" aria-hidden="true">' + (hai ? hang(sau, .62, 0, 25) + hang(truoc, truoc.length > 2 ? .42 : .52, truoc.length > 2 ? 36 : 29.500, truoc.length > 2 ? 17 : 23) : hang(sau.concat(truoc).slice(0, 3), .62, 20, 22)) + '</svg></span>';
+}
 function amOf(s) { var m = /^\s*(\d{1,2})\s*[\/.-]\s*(\d{1,2})\s*$/.exec(s || ''); return m && m[1] >= 1 && m[1] <= 30 && m[2] >= 1 && m[2] <= 12 ? [Number(m[1]), Number(m[2])] : null; }
 /* Mọi ngày xảy ra trong khoảng [a, b] */
 function occ(a, b) {
@@ -249,7 +260,7 @@ function head() {
   else h = { cal: 'Lịch', health: 'Sức khỏe', gp: 'Cội nguồn' }[S.tab];
   var lui = S.tab === 'gp' && BAN3() && (S.gpp || S.gpn || S.gpm), n = lui && gpIdx().nhanh.find(function (x) { return x.k === S.gpn; }); if (lui) h = S.gpp ? 'Hồ sơ' : S.gpm ? TRANG[S.gpm][0] : n ? n.ten.replace('Bên n', 'N') + ' ' + esc(n.cua.ai) : 'Cội nguồn';
   $('top').innerHTML = '<div class="hrow">' + (lui ? '<button class="gear" data-act="gpLui" aria-label="Quay lại">' + ic('left') + '</button>' : '') + '<div class="g"><h1>' + h + '</h1>' + (sub ? '<div class="hsub">' + sub + '</div>' : '') + '</div><button class="gear" data-act="settings" aria-label="Cài đặt">' + ic('gear') + '</button></div>' +
-    (S.tab === 'health' && base && D.tv.length ? '<div class="fam">' + D.tv.map(function (p) { return '<button data-who="' + esc(p.ten) + '" class="' + (S.mo && S.who === p.ten ? 'on' : '') + '" aria-pressed="' + !!(S.mo && S.who === p.ten) + '">' + av(p.ten) + esc(p.ten) + '<small>' + age(p.sinh) + '</small></button>'; }).join('') + '</div>' : '') +
+    (S.tab === 'health' && base && D.tv.length ? '<div class="fam">' + (D.tv.length > 1 ? '<button data-ca="1" class="' + (S.mo ? '' : 'on') + '" aria-pressed="' + !S.mo + '">' + caNha() + 'Cả nhà<small>' + D.tv.length + ' người</small></button>' : '') + D.tv.map(function (p) { return '<button data-who="' + esc(p.ten) + '" class="' + (S.mo && S.who === p.ten ? 'on' : '') + '" aria-pressed="' + !!(S.mo && S.who === p.ten) + '">' + av(p.ten) + esc(p.ten) + '<small>' + age(p.sinh) + '</small></button>'; }).join('') + '</div>' : '') +
     '<button class="sync" id="sync" data-act="sync" hidden></button>';
   $('nav').innerHTML = '<div>' + [['home', 'Nhà'], ['cal', 'Lịch'], 0, ['gp', 'Cội nguồn'], ['health', 'Sức khỏe']].map(function (x) { return x ? '<button data-tab="' + x[0] + '" class="' + (S.tab === x[0] ? 'on' : '') + '">' + ic({ home: 'home', cal: 'cal', health: 'heart', gp: 'cay' }[x[0]]) + x[1] + '</button>' : '<button class="plus" data-act="add" aria-label="Ghi mới">' + ic('plus') + '</button>'; }).join('') + '</div>';
   bar();
@@ -1222,6 +1233,7 @@ document.addEventListener('click', function (e) {
   else if (x.gpo) { S.gpo[x.gpo] = !x.mo; f = document.querySelector('.sdh[data-id="' + CSS.escape(x.gpo) + '"]'); if (f) { f = f.getBoundingClientRect(); S.sdg = { id: x.gpo, x: f.left, y: f.top }; } render(); }
   else if (x.gpt) gpThem(x.gpt);
   else if (x.gor) { f = x.gor.split(':'); ed.v[f[0]] = gpIdx().ids(ed.v[f[0]]).filter(function (i) { return i !== f[1]; }).map(function (i) { return gpRef(G.by[i]); }).join(', '); relUI(f[0]); }
+  else if (x.ca) { S.mo = false; S.all = false; render(); }
   else if (x.who) { S.mo = !(S.mo && S.who === x.who); S.who = x.who; S.all = false; render(); }   // bấm lại thì thu về
   else if (x.tvn) form('tv', D.tv.find(function (p) { return p.id === x.tvn; }), null, 'sinh');
   else if (x.ss) { S.ss = x.ss; render(); }
