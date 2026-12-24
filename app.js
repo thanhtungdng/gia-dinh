@@ -200,7 +200,7 @@ function bar() {
 function vHome() {
   var t = today(), n = dn(t), h = '';
   if (!D.tv.length) return '<h2>Bắt đầu</h2><div class="card pad">Thêm từng người trong nhà trước. Ngày sinh dùng để tính tuổi, sinh nhật và lịch tiêm của bé.<button class="btn main full" data-new="tv">Thêm thành viên</button></div>';
-  var ill = D.be.filter(function (r) { return !r.den && r.tu && n - dn(r.tu) < 60; });
+  var ill = D.be.filter(sick);
   if (ill.length) h += '<h2>Đang bệnh</h2><div class="card warn">' + ill.map(function (r) { return line('be', r, r.ai + ': ' + r.ten, [r.sot ? 'Sốt cao nhất ' + vn(r.sot) + '°C' : '', r.thuoc].filter(Boolean).join(' · '), 'Ngày thứ ' + (n - dn(r.tu) + 1)); }).join('') + '</div>';
   var late = occ(fromDn(n - 3650), fromDn(n - 1)).filter(function (o) { return o.t === 'ti' || o.t === 'kh'; });
   if (late.length) h += '<h2>Quá hạn</h2>' + card(late.slice(0, 5).map(evRow)) + (late.length > 5 ? '<p class="hint">Còn ' + (late.length - 5) + ' mục nữa ở Sức khỏe và Kế hoạch.</p>' : '');
@@ -245,7 +245,9 @@ function hChung(p) {
     '<h2>Hồ sơ<button data-open="tv:' + esc(p.id) + '">Sửa</button></h2><div class="card"><dl>' + I.map(function (x) { return '<dt>' + x[0] + '</dt><dd class="' + (x[0] === 'Dị ứng' && x[1] ? 'bad' : '') + '">' + (esc(x[1]) || '<span class="s">Chưa ghi</span>') + '</dd>'; }).join('') + '</dl></div>' +
     (L.length ? '<h2>Bệnh gần đây</h2>' + card(L.map(ill)) : '');
 }
-var ill = function (r) { return line('be', r, r.ten, [r.chandoan, r.noi].filter(Boolean).join(' · '), r.den ? dmy(r.tu) + '<br>' + (dn(r.den) - dn(r.tu) + 1) + ' ngày' : dmy(r.tu) + '<br><span class="late">Đang bệnh</span>'); };
+/* Quá 60 ngày mà chưa ghi ngày khỏi thì coi là không rõ, không báo đang bệnh */
+var sick = function (r) { return !r.den && r.tu && dn(today()) - dn(r.tu) < 60; };
+var ill = function (r) { return line('be', r, r.ten, [r.chandoan, r.noi].filter(Boolean).join(' · '), r.den ? dmy(r.tu) + '<br>' + (dn(r.den) - dn(r.tu) + 1) + ' ngày' : dmy(r.tu) + (sick(r) ? '<br><span class="late">Đang bệnh</span>' : '')); };
 function hBenh(p) { return card(of('be', p.ten).sort(by('tu', true)).map(ill), 'Chưa ghi đợt bệnh hay lần khám nào.') + '<button class="btn main full" data-new="be">Ghi đợt ốm, lần khám</button>'; }
 function hSo(p, K) {
   var L = of('cs', p.ten).sort(by('ngay', true)), h = '';
@@ -286,7 +288,7 @@ function chart(svg) {
   if (T.length) h += '<path d="M' + pl(j).concat(pl(j + 2).reverse()).join('L') + 'Z" fill="var(--band)"/><path d="M' + pl(j + 1).join('L') + '" fill="none" stroke="var(--mute)" stroke-dasharray="4 4"/>';
   if (K) [0, x1 / 2, x1].forEach(function (m, i) { h += '<text x="' + X(m) + '" y="' + (H - 6) + '" text-anchor="' + ['start', 'middle', 'end'][i] + '">' + vn(m) + (i === 2 ? ' tháng' : '') + '</text>'; });
   else { h += '<text x="' + L + '" y="' + (H - 6) + '">' + dmy(P[0].ngay) + '</text>'; if (P.length > 1) h += '<text x="' + (W - R) + '" y="' + (H - 6) + '" text-anchor="end">' + dmy(P[P.length - 1].ngay) + '</text>'; }
-  h += '<path d="M' + P.map(function (r) { return X(mx(r)) + ' ' + Y(r[k]); }).join('L') + '" fill="none" stroke="var(--acc)" stroke-width="2"/>' + P.map(function (r) { return '<circle cx="' + X(mx(r)) + '" cy="' + Y(r[k]) + '" r="4.500" fill="var(--acc)" stroke="var(--card)" stroke-width="2"/>'; }).join('');
+  h += '<path d="M' + P.map(function (r) { return X(mx(r)) + ' ' + Y(r[k]); }).join('L') + '" fill="none" stroke="var(--acc)" stroke-width="2"/>' + P.map(function (r) { return '<circle cx="' + X(mx(r)) + '" cy="' + Y(r[k]) + '" r="' + (P.length > 25 ? 2.5 : 4.5) + '" fill="var(--acc)" stroke="var(--card)" stroke-width="' + (P.length > 25 ? 0.5 : 2) + '"/>'; }).join('');
   svg.innerHTML = h;
   var tip = svg.nextElementSibling; tip.textContent = 'Chạm vào biểu đồ để xem từng lần đo.';
   svg.onpointermove = svg.onpointerdown = function (e) { var q = e.clientX - svg.getBoundingClientRect().left, r = P.reduce(function (m, r) { return Math.abs(X(mx(r)) - q) < Math.abs(X(mx(m)) - q) ? r : m; }); tip.textContent = dmy(r.ngay) + (p.sinh ? ' (' + age(p.sinh, r.ngay) + ')' : '') + ': ' + vn(r[k]) + ' ' + a[2]; };
@@ -370,8 +372,39 @@ function doSetup() {
   err = ''; dlg.close(); render(); sync();
 }
 function settings() {
-  box('Cài đặt', '<div class="in">' + (C.demo ? '<p>Đây là bản chạy thử với gia đình giả. Mọi thay đổi mất khi tải lại trang và không gửi đi đâu.</p>' : '<p>' + (Q.length ? Q.length + ' thay đổi chưa gửi.' : 'Mọi thay đổi đã nằm trong Google Sheet.') + '</p><button class="btn full" data-act="sync">Tải lại từ Google Sheet</button><button class="btn full" data-act="rekey">Đổi mã</button>' + (fatal ? '<button class="btn del full" data-act="drop">Bỏ ' + Q.length + ' thay đổi bị lỗi</button>' : '') + '<button class="btn del full" data-act="out">Gỡ dữ liệu khỏi máy này</button><p class="er" id="er"></p><p class="hint">Máy giữ một bản sao để mở nhanh và dùng khi mất mạng.</p>') + '</div>');
+  box('Cài đặt', '<div class="in">' + (C.demo ? '<p>Đây là bản chạy thử với gia đình giả. Mọi thay đổi mất khi tải lại trang và không gửi đi đâu.</p>' : '<p>' + (Q.length ? Q.length + ' thay đổi chưa gửi.' : 'Mọi thay đổi đã nằm trong Google Sheet.') + '</p><button class="btn full" data-act="sync">Tải lại từ Google Sheet</button><button class="btn full" data-act="nap">Nạp dữ liệu từ file</button><input type="file" id="napF" accept=".json,application/json" hidden><button class="btn full" data-act="rekey">Đổi mã</button>' + (fatal ? '<button class="btn del full" data-act="drop">Bỏ ' + Q.length + ' thay đổi bị lỗi</button>' : '') + '<button class="btn del full" data-act="out">Gỡ dữ liệu khỏi máy này</button><p class="er" id="er"></p><p class="hint">Máy giữ một bản sao để mở nhanh và dùng khi mất mạng.</p>') + '</div>');
 }
+/* ---------- Nạp file dữ liệu: {loai:'gia-dinh-nap', nguoi:[...], dong:[{t,id,d}]}. Chỉ thêm, không sửa ghi chép đang có ---------- */
+var napL = [];
+function napPlan(j) {
+  if (!j || j.loai !== 'gia-dinh-nap' || !Array.isArray(j.nguoi) || !Array.isArray(j.dong)) throw new Error('File này không phải file nạp của app Gia Đình.');
+  var out = [], ten = {}, dem = {}, bo = 0, note = [], day = { cs: 'ngay', be: 'tu', ti: 'ngay' };
+  var clean = function (t, d) { var o = {}; F[t].f.concat(t === 'kn' ? [['muc'], ['linhvuc']] : []).forEach(function (f) { if (d[f[0]] !== undefined && d[f[0]] !== '') o[f[0]] = d[f[0]]; }); return o; };
+  j.nguoi.forEach(function (p) {
+    var same = D.tv.find(function (q) { return q.sinh && q.sinh === p.sinh; }) || D.tv.find(function (q) { return q.ten.toLowerCase() === p.ten.toLowerCase(); }), d = clean('tv', p);
+    if (!same) { ten[p.ten] = p.ten; out.push({ t: 'tv', id: rid(), n: 1, d: d }); note.push('Thêm thành viên ' + p.ten); return; }
+    ten[p.ten] = same.ten; Object.keys(d).forEach(function (k) { if (same[k]) delete d[k]; });
+    if (Object.keys(d).length) out.push({ t: 'tv', id: same.id, d: d });
+    note.push(p.ten + (same.ten !== p.ten ? ' ghi vào ' + same.ten + ' đang có' : ' đã có, chỉ điền ô còn trống'));
+    var c = of('ti', same.ten).filter(function (r) { return r.trangthai !== 'Đã tiêm' && r.id.indexOf('nap-') !== 0; }).length;
+    if (c && j.dong.some(function (r) { return r.t === 'ti' && r.d.ai === p.ten; })) note.push(same.ten + ' đang có ' + c + ' mũi chưa tiêm từ trước, có thể trùng với file. Kiểm tra lại ở mục Tiêm sau khi nạp');
+  });
+  j.dong.forEach(function (r) {
+    if (!F[r.t] || r.t === 'tv' || !/^[\w-]{4,40}$/.test(r.id)) throw new Error('File có dòng không hợp lệ.');
+    var d = clean(r.t, r.d), k = day[r.t]; d.ai = names(d.ai).map(function (x) { return ten[x] || x; }).join(', ');
+    var dup = D[r.t].some(function (q) { return q.id === r.id || (k && d[k] && q[k] === d[k] && q.ai === d.ai && (r.t !== 'ti' || q.vacxin === d.vacxin)); });
+    if (dup) { bo++; return; }
+    out.push({ t: r.t, id: r.id, n: 1, d: d }); var c = r.t + '|' + d.ai; dem[c] = (dem[c] || 0) + 1;
+  });
+  return { items: out, dem: dem, bo: bo, note: note };
+}
+document.addEventListener('change', function (e) {
+  if (e.target.id !== 'napF' || !e.target.files[0]) return;
+  e.target.files[0].text().then(function (x) {
+    var p = napPlan(JSON.parse(x)), TEN = { cs: 'lần đo', ti: 'mũi, đợt tiêm', be: 'đợt bệnh, lần khám', sk: 'sự kiện', kn: 'mốc kỹ năng', kh: 'việc' }; napL = p.items;
+    box('Nạp dữ liệu', '<div class="in"><div class="card">' + p.note.map(function (n) { return '<div class="row">' + esc(n) + '</div>'; }).join('') + Object.keys(p.dem).map(function (k) { var a = k.split('|'); return '<div class="row"><span class="g">' + esc(a[1]) + '</span><b>' + p.dem[k] + ' ' + TEN[a[0]] + '</b></div>'; }).join('') + '</div>' + (p.bo ? '<p>Bỏ qua ' + p.bo + ' dòng đã có.</p>' : '') + '<p class="er" id="er"></p>' + (napL.length ? '<button class="btn main full" data-act="napOk">Nạp vào app và Google Sheet</button>' : '<p>Không có gì mới để nạp.</p>') + '<p class="hint">Chỉ thêm dòng mới và điền ô hồ sơ còn trống, không sửa ghi chép đang có.</p></div>');
+  }).catch(function (er) { $('er').textContent = er instanceof SyntaxError ? 'Không đọc được file này.' : er.message; });
+});
 function addMenu() {
   box('Ghi mới', '<div class="in menu">' + [['be', 'heart', 'Đợt ốm, lần khám'], ['cs', 'ruler', 'Cân nặng, chiều cao, huyết áp'], ['ti', 'shot', 'Mũi tiêm'], ['sk', 'cal', 'Sự kiện, ngày giỗ'], ['kh', 'list', 'Việc, kế hoạch'], ['tv', 'user', 'Thành viên']].map(function (x) { return '<button data-new="' + x[0] + '">' + ic(x[1]) + x[2] + '</button>'; }).join('') + '</div>');
 }
@@ -397,7 +430,7 @@ document.addEventListener('click', function (e) {
   else if (x.v !== undefined) { var g = b.parentNode, k = g.dataset.k; if (g.dataset.multi) { f = names(ed.v[k]); var i = f.indexOf(x.v); if (i < 0) f.push(x.v); else f.splice(i, 1); ed.v[k] = f.join(', '); } else ed.v[k] = ed.v[k] === x.v ? '' : x.v; chipsUI(); }
   else if (x.act) ({
     close: function () { dlg.close(); }, add: addMenu, settings: settings, all: function () { S.all = !S.all; render(); }, allmonth: function () { S.day = ''; render(); },
-    sync: function () { fatal = false; err = ''; if (dlg.open) dlg.close(); sync(); }, del: function () { del(b); }, rekey: function () { setup(); },
+    sync: function () { fatal = false; err = ''; if (dlg.open) dlg.close(); sync(); }, del: function () { del(b); }, rekey: function () { setup(); }, nap: function () { $('napF').click(); }, napOk: function () { if (push(napL)) { napL = []; dlg.close(); } else $('er').textContent = 'Máy hết chỗ lưu tạm, chưa nạp được.'; },
     mauTiem: function () { mau(genT); }, mauMoc: function () { mau(genM); },
     drop: function () { Q = []; ls.set('queue', '[]'); fatal = false; err = ''; rebuild(); render(); dlg.close(); sync(); },
     out: function () { if (Q.length && !x.sure) { x.sure = 1; $('er').textContent = 'Còn ' + Q.length + ' thay đổi chưa gửi sẽ mất. Bấm lần nữa để gỡ.'; return; } ['data', 'queue', 'key'].forEach(ls.del); base = null; Q = []; rebuild(); render(); setup(); }
