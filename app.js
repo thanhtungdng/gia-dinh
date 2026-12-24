@@ -247,7 +247,7 @@ function head() {
   else h = { cal: 'Lịch', health: 'Sức khỏe', gp: 'Cội nguồn' }[S.tab];
   var lui = S.tab === 'gp' && BAN3() && (S.gpp || S.gpn || S.gpm), n = lui && gpIdx().nhanh.find(function (x) { return x.k === S.gpn; }); if (lui) h = S.gpp ? 'Hồ sơ' : S.gpm ? TRANG[S.gpm][0] : n ? n.ten.replace('Bên n', 'N') + ' ' + esc(n.cua.ai) : 'Cội nguồn';
   $('top').innerHTML = '<div class="hrow">' + (lui ? '<button class="gear" data-act="gpLui" aria-label="Quay lại">' + ic('left') + '</button>' : '') + '<div class="g"><h1>' + h + '</h1>' + (sub ? '<div class="hsub">' + sub + '</div>' : '') + '</div><button class="gear" data-act="settings" aria-label="Cài đặt">' + ic('gear') + '</button></div>' +
-    (S.tab === 'health' && base ? '<div class="fam">' + D.tv.map(function (p) { return '<button data-who="' + esc(p.ten) + '" class="' + ((mem1(S.who) || D.tv[0]) === p ? 'on' : '') + '">' + av(p.ten) + esc(p.ten) + '<small>' + age(p.sinh) + '</small></button>'; }).join('') + '<button class="add" data-new="tv"><span class="av">+</span>Thêm</button></div>' : '') +
+    (S.tab === 'health' && base ? '<div class="fam">' + D.tv.map(function (p) { return '<button data-who="' + esc(p.ten) + '" class="' + (S.mo && S.who === p.ten ? 'on' : '') + '" aria-pressed="' + !!(S.mo && S.who === p.ten) + '">' + av(p.ten) + esc(p.ten) + '<small>' + age(p.sinh) + '</small></button>'; }).join('') + '<button class="add" data-new="tv"><span class="av">+</span>Thêm</button></div>' : '') +
     '<button class="sync" id="sync" data-act="sync" hidden></button>';
   $('nav').innerHTML = '<div>' + [['home', 'Nhà'], ['cal', 'Lịch'], 0, ['gp', 'Cội nguồn'], ['health', 'Sức khỏe']].map(function (x) { return x ? '<button data-tab="' + x[0] + '" class="' + (S.tab === x[0] ? 'on' : '') + '">' + ic({ home: 'home', cal: 'cal', health: 'heart', gp: 'cay' }[x[0]]) + x[1] + '</button>' : '<button class="plus" data-act="add" aria-label="Ghi mới">' + ic('plus') + '</button>'; }).join('') + '</div>';
   bar();
@@ -783,13 +783,72 @@ function anhLuu() {
   var tai = function () { var l = document.createElement('a'); l.href = a.u; l.download = a.f.name; document.body.appendChild(l); l.click(); l.remove(); };
   if (matchMedia('(pointer:coarse)').matches && navigator.canShare && navigator.canShare({ files: [a.f] })) navigator.share({ files: [a.f] }).catch(function (e) { if (e.name !== 'AbortError') tai(); }); else tai();
 }
+/* ---------- Sức khỏe: chưa chọn ai thì xem chung cả nhà ---------- */
+var lauDo = function (p, t) {   // số ngày chưa đo, nếu đã quá lâu so với tuổi
+  var L = of('cs', p.ten).filter(function (r) { return (r.can || r.cao) && r.ngay; }).sort(by('ngay', true)), m = months(p.sinh, t), c = L.length ? dn(t) - dn(L[0].ngay) : 0;
+  return { co: L.length > 0, c: c, qua: c > (m < 12 ? 35 : m < 60 ? 95 : 190) };
+};
+var skDong = function (ten, nut, a, b, c) { return '<button class="row mcd" ' + nut + '>' + av(ten) + '<span class="g"><span class="t">' + esc(a) + '</span>' + (b ? '<br><span class="s">' + esc(b) + '</span>' : '') + '</span>' + (c || '') + '</button>'; };
+function skChuY(t) {   // đang bệnh, mũi quá hạn hoặc trong 30 ngày, mũi chưa rõ, lâu chưa đo, lịch khám
+  var n = dn(t), A = [], go = function (p, s) { return 'data-go="' + esc(p.ten) + ':' + s + '"'; };
+  D.tv.forEach(function (p) {
+    of('be', p.ten).filter(sick).forEach(function (r) { A.push([-1e6 + dn(r.tu) / 1e3, skDong(p.ten, 'data-open="be:' + esc(r.id) + '"', p.ten + ' đang bệnh: ' + r.ten, [r.sot ? 'Sốt cao nhất ' + vn(r.sot) + '°C' : '', r.thuoc].filter(Boolean).join(' · '), '<span class="cn late">Ngày thứ <b>' + (n - dn(r.tu) + 1) + '</b></span>')]); });
+    var q = of('ti', p.ten).filter(function (r) { return r.trangthai === 'Chưa rõ'; }).length; if (q) A.push([500, skDong(p.ten, go(p, 'tiem'), p.ten + ' có ' + q + ' mũi chưa rõ đã tiêm chưa', 'Đối chiếu với sổ tiêm')]);
+    if (kid(p)) { var d = lauDo(p, t); if (d.qua || !d.co) A.push([400, skDong(p.ten, 'data-new="cs" data-ai="' + esc(p.ten) + '"', p.ten + (d.co ? ' đã ' + d.c + ' ngày chưa cân đo' : ' chưa có lần cân đo nào'), 'Bấm để ghi lần đo mới')]); }
+  });
+  dotToi(t).forEach(function (x) { var c = dn(x.d) - n; if (c <= 30) A.push([c, skDong(x.p.ten, go(x.p, 'tiem'), x.p.ten + (c < 0 ? ' trễ đợt tiêm ' : ' tới đợt tiêm ') + x.L.length + ' mũi', dmy(x.d) + ' · ' + x.L.map(tenMui).join('; '), conNg(x.d, t))]); });
+  occ(t, fromDn(n + 30)).forEach(function (o) { if (o.t === 'sk' && o.r.loai === 'Lịch khám') A.push([dn(o.d) - n, skDong(names(o.r.ai)[0] || '?', 'data-open="sk:' + esc(o.r.id) + '"', o.ten, dmy(o.d) + (o.r.ai ? ' · ' + o.r.ai : ''), conNg(o.d, t))]); });
+  A.sort(function (a, b) { return a[0] - b[0]; });
+  return '<h2>Cần chú ý</h2>' + (A.length ? '<div class="card">' + A.map(function (x) { return x[1]; }).join('') + '</div>' : '<div class="card pad">Không có gì cần chú ý trong 30 ngày tới.</div>');
+}
+var SS = { can: ['Cân nặng', 'kg'], cao: ['Chiều cao', 'cm'] };
+var ssBe = function (k) {   // hai bé nhỏ nhất có số đo, bé lớn trước
+  return D.tv.filter(function (p) { return kid(p) && p.sinh; }).map(function (p) { return { p: p, L: of('cs', p.ten).filter(function (r) { return r[k] && r.ngay && r.ngay >= p.sinh; }).sort(by('ngay')).map(function (r) { return { r: r, m: (dn(r.ngay) - dn(p.sinh)) / 30.4375, v: Number(r[k]) }; }) }; })
+    .filter(function (x) { return x.L.length; }).sort(function (a, b) { return a.p.sinh < b.p.sinh ? -1 : 1; }).slice(-2);
+};
+function skSoSanh() {
+  if (D.tv.filter(function (p) { return kid(p) && p.sinh && of('cs', p.ten).length; }).length < 2) return '';
+  var k = S.ss === 'cao' ? 'cao' : 'can', B = ssBe(k), h = '<h2>So sánh hai bé</h2><div class="card pad"><div class="seg two">' + ['can', 'cao'].map(function (x) { return '<button data-ss="' + x + '" class="' + (k === x ? 'on' : '') + '" aria-pressed="' + (k === x) + '">' + SS[x][0] + '</button>'; }).join('') + '</div>';
+  if (B.length < 2) return h + '<p class="s">Cần số đo ' + SS[k][0].toLowerCase() + ' của cả hai bé.</p></div>';
+  /* Bé lớn lúc bằng tháng tuổi bé nhỏ ở lần đo gần nhất: lấy theo hai lần đo kề nhau, cách nhau không quá 45 ngày */
+  var a = B[0], b = B[1], z = b.L[b.L.length - 1], i = a.L.findIndex(function (x) { return x.m >= z.m; }), u = a.L[i - 1], w = a.L[i], v = w && w.m === z.m ? w.v : u && w && (w.m - u.m) * 30.4375 <= 45 ? u.v + (w.v - u.v) * (z.m - u.m) / (w.m - u.m) : null;
+  h += '<p class="ssc">Lúc ' + age(b.p.sinh, z.r.ngay) + ', <b>' + esc(b.p.ten) + ' ' + vn(z.v) + ' ' + SS[k][1] + '</b>' + (v === null ? '. ' + esc(a.p.ten) + ' không có lần đo gần tháng tuổi này.' : ', <b>' + esc(a.p.ten) + ' khoảng ' + vn(v) + ' ' + SS[k][1] + '</b>.') + '</p>';
+  return h + '<div class="chug">' + B.map(function (x, i) { return '<span><i class="c' + i + '"></i>' + esc(x.p.ten) + '</span>'; }).join('') + '</div><svg class="ssv" data-k="' + k + '" role="img" aria-label="' + SS[k][0] + ' của ' + esc(a.p.ten) + ' và ' + esc(b.p.ten) + ' theo tháng tuổi"></svg><div class="tip"></div></div><p class="hint">' + (v !== null && w.m !== z.m ? 'Số “khoảng” ước tính từ hai lần đo gần nhất trước và sau tháng tuổi đó. ' : '') + (a.p.gioi !== b.p.gioi ? 'Bé trai và bé gái có chuẩn WHO khác nhau, xem chuẩn trong phần từng bé.' : 'Mỗi bé lớn một nhịp, chỉ để tham khảo.') + '</p>';
+}
+function ssVe(svg) {
+  var k = svg.dataset.k, B = ssBe(k), W = svg.clientWidth, H = 210; if (B.length < 2 || !W) return;
+  var z = B[1].L[B[1].L.length - 1].m, x1 = [3, 6, 9, 12, 18, 24, 36, 48, 60, 84, 120, 168, 216].find(function (m) { return m > z + .3; }) || 216;
+  var N = B.map(function (b) {   // cắt đường tại mép phải biểu đồ
+    var P = b.L.filter(function (q) { return q.m <= x1; }), s = b.L[P.length], c = P[P.length - 1], Q = P.slice(); if (s && c) Q.push({ m: x1, v: c.v + (s.v - c.v) * (x1 - c.m) / (s.m - c.m) }); return { p: b.p, P: P, Q: Q };
+  });
+  var ys = [].concat.apply([], N.map(function (b) { return b.Q.map(function (q) { return q.v; }); })), lo = Math.min.apply(0, ys), hi = Math.max.apply(0, ys), pad = (hi - lo) * .1 || 1; lo = Math.max(0, lo - pad); hi += pad;
+  var L = 34, R = 10, X = function (m) { return L + m / x1 * (W - L - R); }, Y = function (v) { return 8 + (hi - v) / (hi - lo) * (H - 34); }, raw = (hi - lo) / 4, mag = Math.pow(10, Math.floor(Math.log10(raw))), stp = [1, 2, 5, 10].map(function (q) { return q * mag; }).find(function (q) { return q >= raw; }), h = '';
+  for (var v = Math.ceil(lo / stp) * stp; v <= hi; v += stp) h += '<path d="M' + L + ' ' + Y(v) + 'H' + (W - R) + '" stroke="var(--line)"/><text x="' + (L - 6) + '" y="' + (Y(v) + 4) + '" text-anchor="end">' + vn(v) + '</text>';
+  [0, x1 / 3, x1 * 2 / 3, x1].forEach(function (m, i) { h += '<text x="' + X(m) + '" y="' + (H - 4) + '" text-anchor="' + ['start', 'middle', 'middle', 'end'][i] + '">' + vn(m) + (i === 3 ? ' tháng' : '') + '</text>'; });
+  N.forEach(function (b, i) { h += '<path d="M' + b.Q.map(function (q) { return X(q.m) + ' ' + Y(q.v); }).join('L') + '" fill="none" stroke="var(--c' + i + ')" stroke-width="2" stroke-linejoin="round"/>' + b.P.map(function (q) { return '<circle cx="' + X(q.m) + '" cy="' + Y(q.v) + '" r="4.500" fill="var(--c' + i + ')" stroke="var(--card)" stroke-width="2"/>'; }).join(''); });
+  svg.innerHTML = h; var tip = svg.nextElementSibling; tip.textContent = 'Chạm vào biểu đồ để xem từng lần đo.';
+  var tat = [].concat.apply([], N.map(function (b) { return b.P.map(function (q) { return { b: b, q: q }; }); }));
+  svg.onpointermove = svg.onpointerdown = function (e) { var o = svg.getBoundingClientRect(), px = e.clientX - o.left, py = e.clientY - o.top, d = function (x) { return Math.hypot(X(x.q.m) - px, Y(x.q.v) - py); }, r = tat.reduce(function (m, x) { return d(x) < d(m) ? x : m; }); tip.textContent = r.b.p.ten + ', ' + dmy(r.q.r.ngay) + ' (' + age(r.b.p.sinh, r.q.r.ngay) + '): ' + vn(r.q.v) + ' ' + SS[k][1]; };
+}
+function skNhatKy(t) {   // ốm, khám, tiêm, cân đo của mọi người, mới nhất trước
+  var A = [], g = {}, luc = function (n, d) { var p = mem1(n); return kid(p) ? 'Lúc ' + age(p.sinh, d) : ''; }, gom = function (a) { return a.filter(Boolean).join(' · '); };
+  D.be.forEach(function (r) { if (r.tu && mem1(r.ai)) A.push([r.tu, skDong(r.ai, 'data-open="be:' + esc(r.id) + '"', r.ai + ': ' + r.ten, gom([r.den ? (dn(r.den) - dn(r.tu) + 1) + ' ngày' : sick(r) ? 'Đang bệnh' : '', r.chandoan, r.noi]), '<span class="when">' + dmy(r.tu) + '</span>')]); });
+  D.cs.forEach(function (r) { if (r.ngay && mem1(r.ai)) A.push([r.ngay, skDong(r.ai, 'data-open="cs:' + esc(r.id) + '"', r.ai + ': ' + [r.can ? vn(r.can) + ' kg' : '', r.cao ? vn(r.cao) + ' cm' : '', r.tthu ? 'HA ' + r.tthu + '/' + (r.ttruong || '?') : ''].filter(Boolean).join(', '), gom([r.can || r.cao ? 'Cân đo' : 'Huyết áp', luc(r.ai, r.ngay)]), '<span class="when">' + dmy(r.ngay) + '</span>')]); });
+  D.ti.forEach(function (r) { if (r.trangthai === 'Đã tiêm' && r.ngay && mem1(r.ai)) { var k = r.ngay + '|' + r.ai; (g[k] = g[k] || []).push(r); } });
+  Object.keys(g).forEach(function (k) { var r = g[k][0]; A.push([r.ngay, skDong(r.ai, 'data-go="' + esc(r.ai) + ':tiem"', r.ai + ': tiêm ' + g[k].length + ' mũi', gom([g[k].map(function (x) { return x.vacxin; }).join(', '), luc(r.ai, r.ngay)]), '<span class="when">' + dmy(r.ngay) + '</span>')]); });
+  A.sort(function (a, b) { return a[0] < b[0] ? 1 : a[0] > b[0] ? -1 : 0; }); var L = S.all ? A : A.slice(0, 6);
+  return '<h2>Nhật ký cả nhà' + (L.length < A.length ? '<button data-act="all">Xem cả ' + A.length + '</button>' : '') + '</h2>' + card(L.map(function (x) { return x[1]; }), 'Chưa có lần ốm, khám, tiêm hay cân đo nào.');
+}
 function vHealth() {
   if (!D.tv.length) return vHome();
-  var p = mem1(S.who) || D.tv[0]; S.who = p.ten;
+  if (S.mo && mem1(S.who)) return vNguoi(mem1(S.who));
+  var t = today(); return '<p class="hint nhacmo">Bấm vào một người ở trên để xem sức khỏe riêng.</p>' + skChuY(t) + skSoSanh() + skNhatKy(t);
+}
+function vNguoi(p) {
   var K = kid(p), tabs = [['chung', 'Chung'], ['so', K ? 'Phát triển' : 'Chỉ số'], ['tiem', 'Tiêm'], ['benh', 'Bệnh']];
   if (of('kn', p.ten).length || (p.sinh && months(p.sinh, today()) < 84)) tabs.push(['moc', 'Kỹ năng']);
   if (!tabs.some(function (x) { return x[0] === S.sub; })) S.sub = 'chung';
-  return '<div class="seg">' + tabs.map(function (x) { return '<button data-sub="' + x[0] + '" class="' + (S.sub === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>' + { chung: hChung, so: hSo, tiem: hTiem, benh: hBenh, moc: hMoc }[S.sub](p, K);
+  return '<h2 class="tenng">' + esc(p.ten) + '<button data-act="thuLai">Thu lại</button></h2><div class="seg">' + tabs.map(function (x) { return '<button data-sub="' + x[0] + '" class="' + (S.sub === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>' + { chung: hChung, so: hSo, tiem: hTiem, benh: hBenh, moc: hMoc }[S.sub](p, K);
 }
 function latest(p, k) { return of('cs', p.ten).filter(function (r) { return r[k] !== '' && r[k] !== undefined && r.ngay; }).sort(by('ngay', true))[0]; }
 function hChung(p) {
@@ -904,10 +963,10 @@ function render() {
   var tim = document.activeElement && document.activeElement.id === 'gpTim';
   main.innerHTML = !base ? '<div class="card pad">' + (err ? esc(err) : 'Đang tải…') + '</div>' : { home: vHome, cal: vCal, health: vHealth, gp: vGp }[S.tab]();
   sdGan(); gpTimKq(); if (tim && $('gpTim')) { var o = $('gpTim'); o.focus(); o.setSelectionRange(o.value.length, o.value.length); }
-  main.querySelectorAll('.chart').forEach(chart);
+  main.querySelectorAll('.chart').forEach(chart); main.querySelectorAll('.ssv').forEach(ssVe);
   document.querySelectorAll('.fam .on, .seg .on').forEach(function (b) { var c = b.parentNode; c.scrollLeft = b.offsetLeft - c.offsetLeft - (c.clientWidth - b.offsetWidth) / 2; });
 }
-addEventListener('resize', function () { if ($('sd')) render(); main.querySelectorAll('.chart').forEach(chart); });
+addEventListener('resize', function () { if ($('sd')) render(); main.querySelectorAll('.chart').forEach(chart); main.querySelectorAll('.ssv').forEach(ssVe); });
 
 /* ---------- Form ---------- */
 var box = function (title, html) { dlg.innerHTML = '<div class="dh">' + esc(title) + '<button type="button" data-act="close" aria-label="Đóng">' + ic('x') + '</button></div>' + html; if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; };
@@ -1089,7 +1148,7 @@ function addMenu() {
 function start(t, ai) {
   if (t !== 'tv' && !D.tv.length) t = 'tv';
   if (t === 'gp') { form('gp', null, {}); return; }
-  var one = ai ? ai : S.tab === 'health' ? S.who : D.tv.length === 1 ? D.tv[0].ten : '', d = today();
+  var one = ai ? ai : S.tab === 'health' && S.mo ? S.who : D.tv.length === 1 ? D.tv[0].ten : '', d = today();
   form(t, null, { tv: {}, sk: { lap: 'Không', ngay: S.tab === 'cal' && S.day || d }, cs: { ai: one, ngay: d }, ti: { ai: one, trangthai: 'Đã tiêm', ngay: d }, be: { ai: one, tu: d }, kn: { ai: one }, kh: { trangthai: 'Chưa làm', han: S.tab === 'cal' && S.day || '' } }[t]);
 }
 
@@ -1102,7 +1161,7 @@ document.addEventListener('click', function (e) {
     nenMo(); document.querySelector('[data-act=nenMo]').focus({ preventScroll: true }); return;
   }
   var find = function (s) { var i = s.indexOf(':'), t = s.slice(0, i), id = s.slice(i + 1); return [t, D[t].find(function (r) { return r.id === id; })]; };
-  if (x.tab) { if (x.tab === S.tab || x.tab !== 'gp') { S.gpp = ''; S.gpn = ''; S.gpm = ''; S.gps = []; } S.tab = x.tab; S.all = false; S.y = 0; render(); scrollTo(0, 0); }
+  if (x.tab) { if (x.tab === S.tab || x.tab !== 'gp') { S.gpp = ''; S.gpn = ''; S.gpm = ''; S.gps = []; } S.tab = x.tab; S.mo = false; S.all = false; S.y = 0; render(); scrollTo(0, 0); }
   else if (x.gp) { (S.gps = S.gps || []).push([S.gpp || '', S.gpn || '', scrollY, S.gpm || '']); S.gpp = x.gp; render(); scrollTo(0, 0); }
   else if (x.gpm || x.xh) { (S.gps = S.gps || []).push([S.gpp || '', S.gpn || '', scrollY, S.gpm || '']); S.gpp = ''; S.gpn = ''; S.gpm = x.gpm || 'xh'; S.xmo = ''; if (x.xh) { S.xb = x.xh; if (S.xa === S.xb) S.xa = ''; } render(); scrollTo(0, 0); }
   else if (x.xa) { S.xa = x.xa; S.xmo = ''; render(); }
@@ -1117,8 +1176,9 @@ document.addEventListener('click', function (e) {
   else if (x.gpo) { S.gpo[x.gpo] = !x.mo; f = document.querySelector('.sdh[data-id="' + CSS.escape(x.gpo) + '"]'); if (f) { f = f.getBoundingClientRect(); S.sdg = { id: x.gpo, x: f.left, y: f.top }; } render(); }
   else if (x.gpt) gpThem(x.gpt);
   else if (x.gor) { f = x.gor.split(':'); ed.v[f[0]] = gpIdx().ids(ed.v[f[0]]).filter(function (i) { return i !== f[1]; }).map(function (i) { return gpRef(G.by[i]); }).join(', '); relUI(f[0]); }
-  else if (x.who) { S.who = x.who; S.all = false; render(); }
-  else if (x.go) { f = x.go.lastIndexOf(':'); S.who = x.go.slice(0, f); S.sub = x.go.slice(f + 1); S.tab = 'health'; render(); scrollTo(0, 0); }
+  else if (x.who) { S.mo = !(S.mo && S.who === x.who); S.who = x.who; S.all = false; render(); }   // bấm lại thì thu về
+  else if (x.ss) { S.ss = x.ss; render(); }
+  else if (x.go) { f = x.go.lastIndexOf(':'); S.who = x.go.slice(0, f); S.sub = x.go.slice(f + 1); S.mo = true; S.all = false; S.tab = 'health'; render(); scrollTo(0, 0); }
   else if (x.vx) { S.vx = x.vx === 'dot' ? '' : x.vx; render(); }
   else if (x.dot) { if (x.ai) S.who = x.ai; dotForm(x.dot); }
   else if (x.ngay) ngayForm(x.ngay.split(':')[0], x.ngay.split(':')[1]);
@@ -1132,7 +1192,7 @@ document.addEventListener('click', function (e) {
   else if (x.v !== undefined) { var g = b.parentNode, k = g.dataset.k; if (g.dataset.multi) { f = names(ed.v[k]); var i = f.indexOf(x.v); if (i < 0) f.push(x.v); else f.splice(i, 1); ed.v[k] = f.join(', '); } else ed.v[k] = ed.v[k] === x.v ? '' : x.v; chipsUI(); if (ed.t === 'tv') hinhUI(); }
   else if (x.act) ({
     close: function () { dlg.close(); }, add: addMenu, settings: settings, all: function () { S.all = !S.all; render(); }, allmonth: function () { S.day = ''; render(); },
-    sync: function () { fatal = false; err = ''; if (dlg.open) dlg.close(); sync(); }, del: function () { del(b); }, rekey: function () { setup(); }, nenMo: nenMo, nap: function () { $('napF').click(); }, anh: function () { $('anhF').click(); }, napOk: function () { if (push(napL)) { napL = []; dlg.close(); } else $('er').textContent = 'Máy hết chỗ lưu tạm, chưa nạp được.'; },
+    sync: function () { fatal = false; err = ''; if (dlg.open) dlg.close(); sync(); }, del: function () { del(b); }, rekey: function () { setup(); }, nenMo: nenMo, thuLai: function () { S.mo = false; S.all = false; render(); scrollTo(0, 0); }, nap: function () { $('napF').click(); }, anh: function () { $('anhF').click(); }, napOk: function () { if (push(napL)) { napL = []; dlg.close(); } else $('er').textContent = 'Máy hết chỗ lưu tạm, chưa nạp được.'; },
     gpLui: function () { var a = (S.gps || []).pop() || ['', '', 0]; S.gpp = a[0]; S.gpn = a[1]; S.gpm = a[3] || ''; render(); scrollTo(0, a[2]); }, gpHoi: function () { S.gph = !S.gph; render(); },
     anhSD: function () { anhBox(true); }, anhLuu: anhLuu, mauTiem: function () { mau(genT); }, mauMoc: function () { mau(genM); },
     drop: function () { Q = []; ls.set('queue', '[]'); fatal = false; err = ''; rebuild(); render(); dlg.close(); sync(); },
