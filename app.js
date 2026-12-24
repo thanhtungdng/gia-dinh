@@ -224,14 +224,62 @@ function bar() {
   var n = Q.length, t = err ? err + (n ? ' ' + n + ' thay đổi còn giữ trên máy.' : '') + ' Bấm để thử lại.' : n && !net ? n + ' thay đổi chưa gửi.' : !base && net ? 'Đang tải từ Google Sheet…' : '';
   b.hidden = !t; b.textContent = t;
 }
+/* Tab Nhà, mỗi hàm một mục */
+function nhaDem(t) {   // sinh nhật, giỗ, sự kiện, Tết: mọi ngày trong 30 ngày tới, ít nhất 4, nhiều nhất 8 ô
+  var y = pt(t)[0], tet = fromLunar(1, 1, y), seen = {}; if (tet < t) tet = fromLunar(1, 1, ++y);
+  var L = occ(t, addM(t, 12)).filter(function (o) { var k = o.t + o.r.id; if ((o.t !== 'tv' && o.t !== 'sk') || seen[k]) return false; return seen[k] = 1; });
+  L.push({ d: tet, t: '', ten: 'Tết Nguyên đán ' + y, s: 'Mùng 1 tháng Giêng' }); L.sort(by('d'));
+  L = L.filter(function (o, i) { return i < 4 || (i < 8 && dn(o.d) - dn(t) <= 30); });
+  return '<h2>Đếm ngược<button data-tab="cal">Xem lịch</button></h2><div class="dem">' + L.map(function (o) {
+    var c = dn(o.d) - dn(t), tag = o.t ? 'button' : 'div';
+    return '<' + tag + ' class="card' + (c <= 7 ? ' gan' : '') + '"' + (o.t ? ' data-open="' + o.t + ':' + esc(o.r.id) + '"' : '') + '><span class="so">' + (c ? '<b>' + c + '</b> ngày' : '<b>Hôm nay</b>') + '</span><span class="t">' + esc(o.ten) + '</span><span class="s">' + dmy(o.d) + (o.s ? '<br>' + esc(o.s) : '') + '</span></' + tag + '>';
+  }).join('') + '</div>';
+}
+function nhaTiem(t) {   // mỗi người một thẻ: đợt hẹn sớm nhất chưa tiêm
+  var h = D.tv.map(function (p) {
+    var w = of('ti', p.ten).filter(function (r) { return r.hen && (r.trangthai === 'Chưa tiêm' || r.trangthai === 'Hoãn'); }).sort(by('hen')); if (!w.length) return '';
+    var d = w[0].hen, L = w.filter(function (r) { return r.hen === d; }), c = dn(d) - dn(t);
+    return '<div class="card dot"><div class="dt"><span><b>' + esc(p.ten) + ', ' + dmy(d) + '</b>' + (p.sinh ? '<span class="s">Lúc ' + age(p.sinh, d) + '</span>' : '') + '</span><span class="when' + (c < 0 ? ' late' : '') + '">' + rel(d) + '</span></div><button class="vx" data-go="' + esc(p.ten) + ':tiem">' + L.map(function (r) { return '<b>' + esc(tenMui(r)) + '</b>'; }).join('') + '</button>' + (c <= 7 ? '<button class="btn full" data-dot="' + d + '" data-ai="' + esc(p.ten) + '">Ghi đã tiêm đợt này</button>' : '') + '</div>';
+  }).join('');
+  return h ? '<h2>Đợt tiêm tới</h2>' + h : '';
+}
+function nhaViec(t) {   // quá hạn, đến hạn trong 30 ngày, đang làm; không có thì lấy 3 việc đầu
+  var A = D.kh.filter(function (r) { return r.trangthai !== 'Xong'; }).sort(by('han')), m = fromDn(dn(t) + 30);
+  var L = A.filter(function (r) { return r.han ? r.han <= m : r.trangthai === 'Đang làm'; }); if (!L.length) L = A.slice(0, 3);
+  return '<h2>Việc cần làm' + (A.length ? '<button data-tab="plan">Tất cả ' + A.length + '</button>' : '<button data-new="kh">Thêm việc</button>') + '</h2>' +
+    card(L.slice(0, 5).map(function (r) { return tick('kh', r, false, r.ten, [r.trangthai === 'Đang làm' ? 'Đang làm' : '', r.loai, r.ai].filter(Boolean).join(' · '), r.han ? '<span class="' + (r.han < t ? 'late' : '') + '">' + rel(r.han) + '</span>' : ''); }), 'Chưa có việc nào.');
+}
+function nhaCon(t) {   // số đo gần nhất, thay đổi so với lần trước, nhắc khi lâu chưa đo
+  var h = D.tv.filter(kid).map(function (p) {
+    var L = of('cs', p.ten).filter(function (r) { return (r.can || r.cao) && r.ngay; }).sort(by('ngay', true)), m = months(p.sinh, t);
+    var so = [['can', 'kg', 'Cân nặng'], ['cao', 'cm', 'Chiều cao']].map(function (k) {
+      var A = L.filter(function (r) { return r[k[0]]; }), a = A[0], b = A[1]; if (!a) return '';
+      var x = b ? Math.round((a[k[0]] - b[k[0]]) * 100) / 100 : 0;
+      return '<div><b>' + vn(a[k[0]]) + ' ' + k[1] + '</b><span>' + k[2] + ', ' + dmy(a.ngay) + (b ? '<br>' + (x > 0 ? 'Tăng ' + vn(x) + ' ' + k[1] : x < 0 ? 'Giảm ' + vn(-x) + ' ' + k[1] : 'Không đổi') + ' từ ' + dmy(b.ngay) : '') + '</span></div>';
+    }).join('');
+    var c = L.length ? dn(t) - dn(L[0].ngay) : 0, qua = c > (m < 12 ? 35 : m < 60 ? 95 : 190);
+    return '<div class="card dot"><div class="dt"><span><b>' + esc(p.ten) + '</b><span class="s">' + age(p.sinh) + '</span></span><button class="link" data-go="' + esc(p.ten) + ':so">Xem biểu đồ</button></div>' + (so ? '<div class="nums">' + so + '</div>' : '<p class="s">Chưa có lần đo nào.</p>') +
+      (qua || !L.length ? '<div class="nhac">' + (L.length ? '<span>Đã ' + c + ' ngày chưa đo.</span>' : '') + '<button class="btn" data-new="cs" data-ai="' + esc(p.ten) + '">Ghi lần đo mới</button></div>' : '') + '</div>';
+  }).join('');
+  return h ? '<h2>Con dạo này</h2>' + h : '';
+}
+function nhaXua(t) {   // đúng ngày này các năm trước; không có thì tìm trong 3 ngày quanh đó
+  var y = pt(t)[0], A = [], add = function (k, r, ten, s) {
+    if (!r.ngay || pt(r.ngay)[0] >= y) return; var q = pt(r.ngay), v = iso(y, q[1], Math.min(q[2], last(y, q[1]))), c = Math.abs(dn(v) - dn(t));
+    if (c <= 3) A.push({ c: c, d: r.ngay, h: line(k, r, ten, s, dmy(r.ngay) + '<br>' + (y - q[0]) + ' năm trước') });
+  };
+  D.sk.forEach(function (r) { if (r.lap === 'Không' || !r.lap) add('sk', r, r.ten, [r.loai, r.ai].filter(Boolean).join(' · ')); });
+  D.kn.forEach(function (r) { add('kn', r, r.ai + ': ' + r.ten, 'Mốc kỹ năng'); });
+  D.cs.forEach(function (r) { var p = mem1(r.ai); if ((r.can || r.cao) && kid(p)) add('cs', r, r.ai + ': ' + [r.can ? vn(r.can) + ' kg' : '', r.cao ? vn(r.cao) + ' cm' : ''].filter(Boolean).join(', '), 'Lúc ' + age(p.sinh, r.ngay)); });
+  var E = A.filter(function (x) { return !x.c; }), L = (E.length ? E : A).sort(by('d', true)).slice(0, 5);
+  return L.length ? '<h2>' + (E.length ? 'Ngày này năm trước' : 'Dịp này năm trước') + '</h2>' + card(L.map(function (x) { return x.h; })) : '';
+}
 function vHome() {
   var t = today(), n = dn(t), h = '';
   if (!D.tv.length) return '<h2>Bắt đầu</h2><div class="card pad">Thêm từng người trong nhà trước. Ngày sinh dùng để tính tuổi, sinh nhật và lịch tiêm của bé.<button class="btn main full" data-new="tv">Thêm thành viên</button></div>';
   var ill = D.be.filter(sick);
   if (ill.length) h += '<h2>Đang bệnh</h2><div class="card warn">' + ill.map(function (r) { return line('be', r, r.ai + ': ' + r.ten, [r.sot ? 'Sốt cao nhất ' + vn(r.sot) + '°C' : '', r.thuoc].filter(Boolean).join(' · '), 'Ngày thứ ' + (n - dn(r.tu) + 1)); }).join('') + '</div>';
-  var late = occ(fromDn(n - 3650), fromDn(n - 1)).filter(function (o) { return o.t === 'ti' || o.t === 'kh'; });
-  if (late.length) h += '<h2>Quá hạn</h2>' + card(late.slice(0, 5).map(evRow)) + (late.length > 5 ? '<p class="hint">Còn ' + (late.length - 5) + ' mục nữa ở Sức khỏe và Kế hoạch.</p>' : '');
-  h += '<h2>30 ngày tới</h2>' + card(occ(t, fromDn(n + 30)).map(evRow), 'Chưa có gì trong 30 ngày tới.');
+  h += nhaDem(t) + nhaTiem(t) + nhaViec(t) + nhaCon(t) + nhaXua(t);
   D.tv.forEach(function (p) { var c = of('ti', p.ten).filter(function (r) { return r.trangthai === 'Chưa rõ'; }).length; if (c) h += '<div class="card pad">' + esc(p.ten) + ' có ' + c + ' mũi trước đây chưa xác nhận đã tiêm hay chưa.<br><button class="link" data-go="' + esc(p.ten) + ':tiem">Đối chiếu với sổ tiêm</button></div>'; });
   return h;
 }
@@ -484,9 +532,9 @@ document.addEventListener('change', function (e) {
 function addMenu() {
   box('Ghi mới', '<div class="in menu">' + [['be', 'heart', 'Đợt ốm, lần khám'], ['cs', 'ruler', 'Cân nặng, chiều cao, huyết áp'], ['ti', 'shot', 'Mũi tiêm'], ['sk', 'cal', 'Sự kiện, ngày giỗ'], ['kh', 'list', 'Việc, kế hoạch'], ['tv', 'user', 'Thành viên']].map(function (x) { return '<button data-new="' + x[0] + '">' + ic(x[1]) + x[2] + '</button>'; }).join('') + '</div>');
 }
-function start(t) {
+function start(t, ai) {
   if (t !== 'tv' && !D.tv.length) t = 'tv';
-  var one = S.tab === 'health' ? S.who : D.tv.length === 1 ? D.tv[0].ten : '', d = today();
+  var one = ai ? ai : S.tab === 'health' ? S.who : D.tv.length === 1 ? D.tv[0].ten : '', d = today();
   form(t, null, { tv: {}, sk: { lap: 'Không', ngay: S.tab === 'cal' && S.day || d }, cs: { ai: one, ngay: d }, ti: { ai: one, trangthai: 'Đã tiêm', ngay: d }, be: { ai: one, tu: d }, kn: { ai: one }, kh: { trangthai: 'Chưa làm' } }[t]);
 }
 
@@ -498,14 +546,14 @@ document.addEventListener('click', function (e) {
   else if (x.who) { S.who = x.who; S.all = false; render(); }
   else if (x.go) { f = x.go.lastIndexOf(':'); S.who = x.go.slice(0, f); S.sub = x.go.slice(f + 1); S.tab = 'health'; render(); scrollTo(0, 0); }
   else if (x.vx) { S.vx = x.vx === 'dot' ? '' : x.vx; render(); }
-  else if (x.dot) dotForm(x.dot);
+  else if (x.dot) { if (x.ai) S.who = x.ai; dotForm(x.dot); }
   else if (x.ngay) ngayForm(x.ngay.split(':')[0], x.ngay.split(':')[1]);
   else if (x.sub) { S.sub = x.sub; S.all = false; render(); }
   else if (x.mon) { S.m += Number(x.mon); if (S.m < 1) { S.m = 12; S.y--; } if (S.m > 12) { S.m = 1; S.y++; } S.day = ''; render(); }
   else if (x.day) { S.day = S.day === x.day ? '' : x.day; if (S.day) { f = pt(S.day); S.y = f[0]; S.m = f[1]; } render(); }
   else if (x.open) { f = find(x.open); if (f[1]) form(f[0], f[1]); }
   else if (x.tick) { f = find(x.tick); if (f[1]) doTick(f[0], f[1]); }
-  else if (x.new) start(x.new);
+  else if (x.new) start(x.new, x.ai);
   else if (x.v !== undefined) { var g = b.parentNode, k = g.dataset.k; if (g.dataset.multi) { f = names(ed.v[k]); var i = f.indexOf(x.v); if (i < 0) f.push(x.v); else f.splice(i, 1); ed.v[k] = f.join(', '); } else ed.v[k] = ed.v[k] === x.v ? '' : x.v; chipsUI(); }
   else if (x.act) ({
     close: function () { dlg.close(); }, add: addMenu, settings: settings, all: function () { S.all = !S.all; render(); }, allmonth: function () { S.day = ''; render(); },
