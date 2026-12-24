@@ -90,3 +90,4 @@ textarea{min-height:76px;resize:vertical}
 .ps{flex:1;display:flex;flex-wrap:wrap;gap:4px}.pl{width:43px;min-height:44px;padding:0;border:1.5px dashed var(--mute);border-radius:10px;background:none;font-size:13px;line-height:1.25}.pl b{display:block;font-size:14px}
 .pl.on{background:var(--acc);border:1.5px solid var(--acc);color:var(--on)}.pl.lt{border-color:var(--err);color:var(--err)}
 .cb{margin:0;font-size:16px;font-weight:400}.cb input{width:24px;height:24px;min-height:0;flex:none;appearance:auto;-webkit-appearance:checkbox;accent-color:var(--acc)}
+.dt>:first-child{flex:1;min-width:0}.dt .link{white-space:nowrap;min-height:44px}
