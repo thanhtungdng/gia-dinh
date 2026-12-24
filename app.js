@@ -145,7 +145,35 @@ var of = function (t, n) { return D[t].filter(function (r) { return names(r.ai).
 var by = function (k, desc) { return function (a, b) { return (String(a[k] || '9999') < String(b[k] || '9999') ? -1 : 1) * (desc ? -1 : 1); }; };
 var kid = function (p) { return p && p.sinh && months(p.sinh, today()) < 216; };
 var col = function (n) { return MAUSAC[Math.max(0, D.tv.findIndex(function (p) { return p.ten === n; })) % MAUSAC.length]; };
-var av = function (n) { var w = n.trim().split(/\s+/); return '<span class="av" style="--c:' + col(n) + '">' + esc(w[w.length - 1].charAt(0).toUpperCase()) + '</span>'; };
+/* Hình thành viên vẽ bằng SVG, khung 64x64 */
+var HINH = (function () {
+  var DA = '#fbd9bd', TOC = '#3b2a26', BAC = '#b9bdc2', M = '#14261f';
+  var mat = function (y, r) { return '<circle cx="' + (32 - r) + '" cy="' + y + '" r="2" fill="' + M + '"/><circle cx="' + (32 + r) + '" cy="' + y + '" r="2" fill="' + M + '"/><path d="M27.5 ' + (y + 6) + 'q4.5 4 9 0" fill="none" stroke="' + M + '" stroke-width="1.8" stroke-linecap="round"/><g fill="#f29a86" opacity=".55"><circle cx="' + (32 - r - 4) + '" cy="' + (y + 4.5) + '" r="2.4"/><circle cx="' + (32 + r + 4) + '" cy="' + (y + 4.5) + '" r="2.4"/></g>'; };
+  var than = function (c, y) { return '<path d="M8 66q0-' + (66 - y) + ' 24-' + (66 - y) + 't24 ' + (66 - y) + 'z" fill="' + c + '"/>'; };
+  var dau = function (y, r) { return '<path d="M27 ' + (y + 8) + 'h10v9q-5 5-10 0z" fill="#f0c3a2"/><circle cx="' + (32 - r) + '" cy="' + (y + 1) + '" r="3" fill="' + DA + '"/><circle cx="' + (32 + r) + '" cy="' + (y + 1) + '" r="3" fill="' + DA + '"/><circle cx="32" cy="' + y + '" r="' + r + '" fill="' + DA + '"/>'; };
+  var nam = function (t, ao, them) { return than(ao, 44) + dau(29, 14) + '<path d="M26 44.5l6 6 6-6 3 2-5 8-4-4-4 4-5-8z" fill="#fff"/><path d="M17.5 28q-2-15 13-16.5Q46 10 46.500 28q-2.500-3-3.500-7-9 1-15-3-3 6-7 6.500-2 1-3.500 3.500z" fill="' + t + '"/>' + mat(30, 6) + (them || ''); };
+  var nu = function (t, ao) { return '<path d="M15 30Q14 10.500 32 10.500T49 30q0 12 3 19-20 6-40 0 3-7 3-19z" fill="' + t + '"/>' + than(ao, 46) + dau(30, 13.500) + '<path d="M18 30q0-16 14-16.500Q46 14 46 30q-7-2-12-10-5 8-16 10z" fill="' + t + '"/>' + mat(32, 5.500); };
+  /* Bé dưới 1 tuổi: đầu tròn to, tóc tơ thưa, chưa có cổ, mặc yếm */
+  var be = function (ao, nhat, them) { return '<g transform="translate(32 36) scale(.9) translate(-32 -34)"><path d="M13 68q0-19 19-19t19 19z" fill="' + ao + '"/><path d="M23 49.500q9 13 18 0z" fill="' + nhat + '"/><circle cx="14.800" cy="35" r="3" fill="' + DA + '"/><circle cx="49.200" cy="35" r="3" fill="' + DA + '"/><path d="M32 15c11 0 18 7.500 18 18 0 11-8 18.500-18 18.500S14 44 14 33c0-10.500 7-18 18-18z" fill="' + DA + '"/><path d="M20.500 20.500Q25 14.500 32 14.500t11.500 6q-5-2.500-8.500-2-1.500 3.500-5 4 1.500-2 1-3.800-5 0-10.500 1.800z" fill="#6b4a3c"/><path d="M32 15q-1.500-4 2-5.500M33.500 15q1-2.500 3.500-2.500" fill="none" stroke="#6b4a3c" stroke-width="1.600" stroke-linecap="round"/><g fill="' + M + '"><circle cx="25" cy="36" r="2.300"/><circle cx="39" cy="36" r="2.300"/></g><circle cx="25.800" cy="35.200" r=".7" fill="#fff"/><circle cx="39.800" cy="35.200" r=".7" fill="#fff"/><path d="M29.500 41.500q2.500 2.800 5 0" fill="none" stroke="' + M + '" stroke-width="1.700" stroke-linecap="round"/><g fill="#f29a86" opacity=".6"><circle cx="20.500" cy="41" r="3"/><circle cx="43.500" cy="41" r="3"/></g>' + them + '</g>'; };
+  return {
+    ba: nam(TOC, '#2f6f8f'),
+    me: nu(TOC, '#d9566b'),
+    trai: than('#f08a3c', 49) + '<path d="M12.500 57q19.500-7 39 0M10 62q22-7 44 0" fill="none" stroke="#fff" stroke-width="2.200" opacity=".85"/>' + dau(32, 16) + '<path d="M15.500 32q-2-18.500 16.500-18.500T48.500 32q-2.500-2-3.500-6-6 1.500-13 1.500T19 26q-1 4-3.500 6z" fill="' + TOC + '"/><path d="M30 14q-1-5 4-6-1.500 3 1 6z" fill="' + TOC + '"/>' + mat(34.500, 6.800),
+    gai: '<path d="M14 26q-10-2-9 9 1 7 6 8 5-5 5-13zM50 26q10-2 9 9-1 7-6 8-5-5-5-13z" fill="' + TOC + '"/>' + than('#f27fa0', 50) + dau(33, 15.500) + '<path d="M16 33q-1-18 16-18.500Q49 15 48 33q-3-5-4-8-12 1-24 0-1 3-4 8z" fill="' + TOC + '"/><g fill="#e6426d"><path d="M15 25l-6-4v8zM15 25l3-6 3 5zM49 25l6-4v8zM49 25l-3-6-3 5z"/></g>' + mat(35, 6.500),
+    begai: be('#f27fa0', '#fff', '<g fill="#e6426d"><path d="M42 20.500l-6.500-3.500v7.500zM42 20.500l6-4.500.5 7.500z"/><circle cx="42" cy="20.500" r="1.800"/></g>'),
+    betrai: be('#5b9bd5', '#fff', ''),
+    ong: nam(BAC, '#5f7d6a', '<path d="M25 35.500q3.500-2.500 7 0 3.500-2.500 7 0-3.500 2.500-7 .5-3.500 2-7-.5z" fill="' + BAC + '"/>'),
+    baa: '<circle cx="32" cy="10" r="6.500" fill="' + BAC + '"/>' + than('#8a6bb0', 46) + dau(30, 13.500) + '<path d="M17.500 31q-1-19 14.500-19T46.500 31q-4-3-6-9-8 3-17 0-2 6-6 9z" fill="' + BAC + '"/>' + mat(32, 5.500)
+  };
+})();
+/* Chọn hình theo vai trò, giới tính, tuổi; thiếu thông tin thì hiện chữ cái */
+var hinh = function (p) {
+  var v = p.vaitro, trai = p.gioi === 'Nam', m = p.sinh ? months(p.sinh, today()) : null;
+  if (v === 'Ba' || v === 'Mẹ' || v === 'Ông' || v === 'Bà') return ({ 'Ba': 'ba', 'Mẹ': 'me', 'Ông': 'ong', 'Bà': 'baa' })[v];
+  if (!p.gioi || (m === null && v !== 'Con')) return '';
+  return m !== null && m < 12 ? (trai ? 'betrai' : 'begai') : m === null || m < 192 ? (trai ? 'trai' : 'gai') : trai ? 'ba' : 'me';
+};
+var av = function (n) { var w = n.trim().split(/\s+/), g = HINH[hinh(mem1(n) || {})]; return '<span class="av" style="--c:' + col(n) + '">' + (g ? '<svg viewBox="4 3 56 56" aria-hidden="true">' + g + '</svg>' : esc(w[w.length - 1].charAt(0).toUpperCase())) + '</span>'; };
 function amOf(s) { var m = /^\s*(\d{1,2})\s*[\/.-]\s*(\d{1,2})\s*$/.exec(s || ''); return m && m[1] >= 1 && m[1] <= 30 && m[2] >= 1 && m[2] <= 12 ? [Number(m[1]), Number(m[2])] : null; }
 /* Mọi ngày xảy ra trong khoảng [a, b] */
 function occ(a, b) {
@@ -186,7 +214,7 @@ function head() {
   if (S.tab === 'home') { h = thu(t) + ', ' + p[2] + '/' + p[1]; sub = 'Âm lịch ' + l.d + '/' + l.m + (l.leap ? ' nhuận' : '') + (C.demo ? ' · dữ liệu giả để xem thử' : ''); }
   else h = { cal: 'Lịch', health: 'Sức khỏe', plan: 'Kế hoạch' }[S.tab];
   $('top').innerHTML = '<div class="hrow"><div><h1>' + h + '</h1>' + (sub ? '<div class="hsub">' + sub + '</div>' : '') + '</div><button class="gear" data-act="settings" aria-label="Cài đặt">' + ic('gear') + '</button></div>' +
-    (S.tab === 'health' && base ? '<div class="fam">' + D.tv.map(function (p) { return '<button data-who="' + esc(p.ten) + '" class="' + (S.who === p.ten ? 'on' : '') + '">' + av(p.ten) + esc(p.ten) + '<small>' + age(p.sinh) + '</small></button>'; }).join('') + '<button class="add" data-new="tv"><span class="av">+</span>Thêm</button></div>' : '') +
+    (S.tab === 'health' && base ? '<div class="fam">' + D.tv.map(function (p) { return '<button data-who="' + esc(p.ten) + '" class="' + ((mem1(S.who) || D.tv[0]) === p ? 'on' : '') + '">' + av(p.ten) + esc(p.ten) + '<small>' + age(p.sinh) + '</small></button>'; }).join('') + '<button class="add" data-new="tv"><span class="av">+</span>Thêm</button></div>' : '') +
     '<button class="sync" id="sync" data-act="sync" hidden></button>';
   $('nav').innerHTML = '<div>' + [['home', 'Nhà'], ['cal', 'Lịch'], 0, ['health', 'Sức khỏe'], ['plan', 'Kế hoạch']].map(function (x) { return x ? '<button data-tab="' + x[0] + '" class="' + (S.tab === x[0] ? 'on' : '') + '">' + ic({ home: 'home', cal: 'cal', health: 'heart', plan: 'list' }[x[0]]) + x[1] + '</button>' : '<button class="plus" data-act="add" aria-label="Ghi mới">' + ic('plus') + '</button>'; }).join('') + '</div>';
   bar();
@@ -524,5 +552,5 @@ function demo() {
   add('kh', { ten: 'Mua ghế ô tô cho Na', loai: 'Mua sắm', ai: 'Ba Nam', han: at(-15), trangthai: 'Xong' });
   return b;
 }
-window.GD = { toLunar: toLunar, fromLunar: fromLunar, addM: addM, months: months };
+window.GD = { toLunar: toLunar, fromLunar: fromLunar, addM: addM, months: months, hinh: hinh };
 })();

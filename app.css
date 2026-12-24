@@ -91,3 +91,4 @@ textarea{min-height:76px;resize:vertical}
 .pl.on{background:var(--acc);border:1.5px solid var(--acc);color:var(--on)}.pl.lt{border-color:var(--err);color:var(--err)}
 .cb{margin:0;font-size:16px;font-weight:400}.cb input{width:24px;height:24px;min-height:0;flex:none;appearance:auto;-webkit-appearance:checkbox;accent-color:var(--acc)}
 .dt>:first-child{flex:1;min-width:0}.dt .link{white-space:nowrap;min-height:44px}
+.av svg{display:block;width:52px;height:52px;border-radius:50%}
