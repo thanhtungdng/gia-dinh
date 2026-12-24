@@ -118,4 +118,32 @@
     // WHO 0–5 tuổi, BMI theo tuổi: tháng, -2SD, trung vị, +2SD. Tính từ bảng LMS của gói anthro (WHO)
     bmi: {'Nam': [[0,11.13,13.41,16.33],[0.5,11.28,13.72,16.45],[1,12.39,14.91,17.79],[1.5,13.2,15.79,18.79],[2,13.7,16.32,19.38],[3,14.25,16.89,20.02],[4,14.53,17.16,20.31],[5,14.67,17.29,20.45],[6,14.75,17.34,20.5],[7,14.76,17.33,20.48],[8,14.72,17.26,20.39],[9,14.66,17.17,20.27],[10,14.57,17.05,20.13],[12,14.39,16.8,19.83],[14,14.2,16.56,19.53],[16,14.03,16.33,19.26],[18,13.88,16.14,19.03],[21,13.7,15.9,18.74],[23.98,13.57,15.74,18.54],[24,13.81,16.02,18.87],[27,13.69,15.9,18.72],[30,13.57,15.8,18.58],[33,13.46,15.69,18.46],[36,13.36,15.6,18.35],[42,13.19,15.44,18.22],[48,13.07,15.33,18.17],[54,12.97,15.25,18.2],[60,12.89,15.19,18.28]], 'Nữ': [[0,11.09,13.34,16.07],[0.5,11.02,13.52,16.28],[1,11.93,14.54,17.5],[1.5,12.61,15.3,18.4],[2,13.04,15.77,18.97],[3,13.57,16.35,19.66],[4,13.88,16.67,20.03],[5,14.06,16.84,20.23],[6,14.15,16.91,20.31],[7,14.17,16.9,20.29],[8,14.13,16.84,20.21],[9,14.07,16.74,20.09],[10,13.99,16.62,19.94],[12,13.79,16.36,19.62],[14,13.61,16.11,19.32],[16,13.45,15.9,19.06],[18,13.32,15.73,18.85],[21,13.18,15.53,18.6],[23.98,13.09,15.41,18.45],[24,13.35,15.69,18.74],[27,13.28,15.6,18.64],[30,13.22,15.53,18.54],[33,13.15,15.46,18.47],[36,13.08,15.4,18.42],[42,12.94,15.31,18.44],[48,12.82,15.26,18.52],[54,12.73,15.25,18.66],[60,12.69,15.27,18.8]]}
   };
+  // Món thông dụng: tên | loại | nguyên liệu
+  window.MAU.monan = `Thịt kho trứng|Món mặn|thịt ba chỉ, trứng, nước dừa
+Cá kho|Món mặn|cá, nước mắm, tiêu
+Gà kho gừng|Món mặn|gà, gừng
+Sườn ram mặn|Món mặn|sườn non, tỏi
+Đậu hũ sốt cà chua|Món mặn|đậu hũ, cà chua, hành lá
+Trứng chiên|Món mặn|trứng, hành lá
+Tôm rim|Món mặn|tôm, tỏi
+Bò xào hành tây|Món mặn|thịt bò, hành tây
+Canh chua cá|Canh|cá, cà chua, thơm, me, bạc hà
+Canh rau ngót thịt bằm|Canh|rau ngót, thịt bằm
+Canh bí đỏ|Canh|bí đỏ, thịt bằm
+Canh khổ qua nhồi thịt|Canh|khổ qua, thịt bằm, nấm mèo
+Canh cải nấu tôm|Canh|cải xanh, tôm
+Rau muống xào tỏi|Rau|rau muống, tỏi
+Bông cải luộc|Rau|bông cải
+Đậu que xào|Rau|đậu que, tỏi
+Rau củ luộc|Rau|cà rốt, su su, đậu que
+Bún bò|Món nước|bún, thịt bò, giò heo, sả
+Phở bò|Món nước|bánh phở, thịt bò, xương bò
+Mì Quảng|Món nước|mì Quảng, tôm, thịt heo, đậu phộng`.split('\n').map(function (x) { return x.split('|'); });
+  window.MAU.mang = {
+    'Về quê': ['Quần áo', 'Áo khoác', 'Đồ vệ sinh cá nhân', 'Sạc điện thoại', 'Giấy tờ tùy thân', 'Vé xe, vé máy bay', 'Quà biếu', 'Tã, sữa, bình nước', 'Khăn giấy ướt', 'Thuốc đang dùng'],
+    'Du lịch': ['Giấy tờ tùy thân', 'Vé, đặt phòng', 'Quần áo', 'Đồ bơi', 'Nón, kính mát', 'Kem chống nắng', 'Sạc điện thoại', 'Đồ vệ sinh cá nhân', 'Tã, sữa, bình nước', 'Thuốc đang dùng'],
+    'Đi viện': ['Thẻ bảo hiểm y tế', 'Giấy tờ tùy thân', 'Sổ khám, đơn thuốc cũ', 'Quần áo thay', 'Khăn, đồ vệ sinh cá nhân', 'Tã, sữa, bình nước', 'Sạc điện thoại', 'Bình giữ nhiệt', 'Thuốc đang dùng'],
+    'Đi tiêm': ['Sổ tiêm chủng', 'Thẻ bảo hiểm y tế', 'Tã, khăn giấy ướt', 'Sữa, bình nước', 'Quần áo thay', 'Đồ chơi nhỏ']
+  };
+  window.MAU.viecnha = ['Thay lõi lọc nước', 'Vệ sinh máy lạnh', 'Vệ sinh máy giặt', 'Đổi bình gas', 'Vệ sinh tủ lạnh', 'Thay nhớt xe máy', 'Giặt rèm, ga giường', 'Kiểm tra bình chữa cháy'];
 })();
