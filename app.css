@@ -1,7 +1,7 @@
 :root{color-scheme:light dark;
-  --bg:light-dark(#fbfaf5,#0a1814);--card:light-dark(#fff,#12241e);--ink:light-dark(#14261f,#eaf2ec);--mute:light-dark(#5b6b63,#9db1a7);
-  --line:light-dark(#e3e4da,#24392f);--acc:light-dark(#0b5f4c,#5fc7a4);--on:light-dark(#fff,#06251b);--soft:light-dark(#e5f1ea,#1a3a2e);
-  --top:light-dark(#0b5f4c,#0c3a2e);--gold:#f2b824;--err:light-dark(#b3261e,#ff9d92);--errs:light-dark(#fce9e6,#42201c);--band:light-dark(#dcebe2,#1d4033)}
+  --bg:light-dark(#f7fcfb,#0b1919);--card:light-dark(#fff,#142626);--ink:light-dark(#12302f,#e6f3f1);--mute:light-dark(#54706e,#9bb5b2);
+  --line:light-dark(#d9ebe8,#264040);--acc:light-dark(#0b6b6b,#7fd8cf);--on:light-dark(#fff,#062a29);--soft:light-dark(#e1f5f2,#1c3b3a);
+  --top:light-dark(#aee8e1,#86cfc8);--tink:#0b3b3b;--tsub:#255957;--gold:#ff8a73;--err:light-dark(#b3261e,#ff9d92);--errs:light-dark(#fce9e6,#42201c);--band:light-dark(#d3efeb,#1f4543)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
@@ -9,19 +9,19 @@ html{background:var(--top)}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif;min-height:100dvh;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
-:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
-header{background:var(--top);color:#fff;padding:calc(14px + env(safe-area-inset-top)) 16px 20px}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+header{background:var(--top);color:var(--tink);padding:calc(14px + env(safe-area-inset-top)) 16px 20px}
 header>*{max-width:600px;margin-inline:auto}
 .hrow{display:flex;justify-content:space-between;align-items:center;gap:12px}
 h1{font-size:30px;line-height:1.1;margin:0;letter-spacing:-.6px}
-.hsub{color:#cfe6db;font-size:15px;margin-top:4px}
-.gear{border:0;background:#ffffff1f;color:#fff;border-radius:12px;width:44px;height:44px;display:grid;place-items:center;flex:none}
+.hsub{color:var(--tsub);font-size:15px;margin-top:4px}
+.gear{border:0;background:#ffffff80;color:var(--tink);border-radius:12px;width:44px;height:44px;display:grid;place-items:center;flex:none}
 .fam{display:flex;gap:14px;overflow-x:auto;margin-top:18px;padding:3px;scrollbar-width:none}
-.fam button{flex:none;border:0;background:none;color:#fff;padding:0;width:66px;text-align:center;font-size:14px}
-.fam small{display:block;color:#cfe6db;font-size:13px}
-.av{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;margin:0 auto 5px;font-weight:700;font-size:22px;color:#14261f;background:var(--c)}
-.fam .on .av{box-shadow:0 0 0 3px var(--top),0 0 0 6px #fff}
-.fam .add .av{background:none;border:2px dashed #ffffff80;color:#fff}
+.fam button{flex:none;border:0;background:none;color:var(--tink);padding:0;width:66px;text-align:center;font-size:14px}
+.fam small{display:block;color:var(--tsub);font-size:13px}
+.av{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;margin:0 auto 5px;font-weight:700;font-size:22px;color:#14261f;background:var(--c);border:2px solid #fff}
+.fam .on .av{box-shadow:0 0 0 3px var(--top),0 0 0 6px var(--tink)}
+.fam .add .av{background:none;border:2px dashed var(--tsub);color:var(--tink)}
 main{max-width:600px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-inset-bottom))}
 h2{font-size:20px;margin:22px 0 8px;letter-spacing:-.2px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 h2:first-child{margin-top:4px}
@@ -79,7 +79,7 @@ textarea{min-height:76px;resize:vertical}
 .er{color:var(--err);font-size:15px;min-height:22px;margin:12px 0 0}
 .acts{display:flex;gap:10px;margin-top:4px}.acts .main{flex:1}
 .hint{font-size:14px;color:var(--mute);margin:6px 0}
-.sync{display:block;font-size:14px;color:#fff;background:#ffffff1f;border:0;border-radius:10px;padding:9px 12px;margin-top:14px;width:100%;text-align:left}
+.sync{display:block;font-size:14px;color:var(--tink);background:#ffffff80;border:0;border-radius:10px;padding:9px 12px;margin-top:14px;width:100%;text-align:left}
 .menu{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .menu button{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:14px;text-align:left;font-weight:600;min-height:76px;display:grid;gap:6px;align-content:start}
 .menu svg{color:var(--acc)}
