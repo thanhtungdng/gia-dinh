@@ -10,19 +10,19 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system
 button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-header{background:var(--top);color:var(--tink);padding:calc(14px + env(safe-area-inset-top)) 16px 20px}
-header>*{max-width:600px;margin-inline:auto}
+header{background:var(--top);color:var(--tink);padding:calc(6px + env(safe-area-inset-top)) 16px 6px}
+header>*{max-width:568px;margin-inline:auto}
 .hrow{display:flex;justify-content:space-between;align-items:center;gap:12px}
-h1{font-size:30px;line-height:1.1;margin:0;letter-spacing:-.6px}
-.hsub{color:var(--tsub);font-size:15px;margin-top:4px}
-.gear{border:0;background:#ffffff80;color:var(--tink);border-radius:12px;width:44px;height:44px;display:grid;place-items:center;flex:none}
-.fam{display:flex;gap:14px;overflow-x:auto;margin-top:18px;padding:3px;scrollbar-width:none}
+h1{font-size:22px;line-height:1.2;margin:0;letter-spacing:-.3px}
+.hsub{color:var(--tsub);font-size:15px}
+.gear{border:4px solid transparent;background:#ffffff80;background-clip:padding-box;color:var(--tink);border-radius:14px;padding:0;width:44px;height:44px;display:grid;place-items:center;flex:none}
+.fam{display:flex;gap:14px;overflow-x:auto;margin-top:8px;padding:6px 6px 8px;scrollbar-width:none}
 .fam button{flex:none;border:0;background:none;color:var(--tink);padding:0;width:66px;text-align:center;font-size:14px}
 .fam small{display:block;color:var(--tsub);font-size:13px}
 .av{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;margin:0 auto 5px;font-weight:700;font-size:22px;color:#14261f;background:var(--c);border:2px solid #fff}
 .fam .on .av{box-shadow:0 0 0 3px var(--top),0 0 0 6px var(--tink)}
 .fam .add .av{background:none;border:2px dashed var(--tsub);color:var(--tink)}
-main{max-width:600px;margin:0 auto;padding:16px 16px calc(96px + env(safe-area-inset-bottom))}
+main{max-width:600px;margin:0 auto;padding:10px 16px calc(96px + env(safe-area-inset-bottom))}
 h2{font-size:20px;margin:22px 0 8px;letter-spacing:-.2px;display:flex;justify-content:space-between;align-items:center;gap:8px}
 h2:first-child{margin-top:4px}
 h2 button,.link{border:0;background:none;color:var(--acc);font-size:15px;font-weight:600;padding:10px 0;min-height:44px}
@@ -79,7 +79,7 @@ textarea{min-height:76px;resize:vertical}
 .er{color:var(--err);font-size:15px;min-height:22px;margin:12px 0 0}
 .acts{display:flex;gap:10px;margin-top:4px}.acts .main{flex:1}
 .hint{font-size:14px;color:var(--mute);margin:6px 0}
-.sync{display:block;font-size:14px;color:var(--tink);background:#ffffff80;border:0;border-radius:10px;padding:9px 12px;margin-top:14px;width:100%;text-align:left}
+.sync{display:block;font-size:14px;color:var(--tink);background:#ffffff80;border:0;border-radius:10px;padding:9px 12px;margin-top:6px;margin-bottom:6px;width:100%;text-align:left}
 .menu{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .menu button{border:1px solid var(--line);background:var(--card);border-radius:16px;padding:14px;text-align:left;font-weight:600;min-height:76px;display:grid;gap:6px;align-content:start}
 .menu svg{color:var(--acc)}
@@ -99,7 +99,7 @@ textarea{min-height:76px;resize:vertical}
 .cat{display:flex;gap:14px;align-items:center;margin-bottom:8px}.cat canvas{flex:none;width:130px;height:130px;border-radius:50%;border:2px solid var(--acc);touch-action:none;cursor:grab}.cat .g{min-width:0}.cat input{width:100%;padding:0;margin:0;min-height:44px;border:0;background:none;appearance:auto;-webkit-appearance:auto;accent-color:var(--acc)}
 .ck.cuoi{margin:-6px -10px -6px 0}
 .hai{display:grid;grid-template-columns:1fr 1fr;gap:10px}.hai .btn{padding:0 8px}
-.hrow>.g{flex:1;min-width:0}
+.hrow>.g{flex:1;min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;column-gap:10px}.hrow{margin-inline:auto}@media(max-width:350px){h1{font-size:20px}.hsub{font-size:13px}.hrow{gap:6px}.hrow>.g{column-gap:7px}}
 .nh{display:grid;grid-template-columns:1fr 1fr;gap:10px}.nh .card{margin:0;padding:14px;border-left:5px solid var(--c);text-align:left;color:inherit;font:inherit}.nh b{display:block;font-size:17px}.nh .s{display:block}
 #gpTim{margin:0 0 10px}#gpKq .av,.cay .av,main>.card .row .av{width:44px;height:44px;margin:0;flex:none}#gpKq .av svg,#gpKq .av img,.cay .av svg,.cay .av img,main>.card .row .av svg,main>.card .row .av img{width:40px;height:40px}
 .av.mat{filter:grayscale(1);opacity:.75}

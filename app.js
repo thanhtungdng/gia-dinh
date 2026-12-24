@@ -243,7 +243,7 @@ var tick = function (t, r, on, a, b, c) { return '<div class="row ' + (on && t =
 
 function head() {
   var t = today(), l = toLunar(t), p = pt(t), h, sub = '';
-  if (S.tab === 'home') { h = thu(t) + ', ' + p[2] + '/' + p[1]; sub = 'Âm lịch ' + l.d + '/' + l.m + (l.leap ? ' nhuận' : '') + (C.demo ? ' · dữ liệu giả để xem thử' : ''); }
+  if (S.tab === 'home') { h = thu(t) + ', ' + p[2] + '/' + p[1]; sub = 'Âm lịch ' + l.d + '/' + l.m + (l.leap ? ' nhuận' : '') + (C.demo ? ' · xem thử' : ''); }
   else h = { cal: 'Lịch', health: 'Sức khỏe', gp: 'Cội nguồn' }[S.tab];
   var lui = S.tab === 'gp' && BAN3() && (S.gpp || S.gpn || S.gpm), n = lui && gpIdx().nhanh.find(function (x) { return x.k === S.gpn; }); if (lui) h = S.gpp ? 'Hồ sơ' : S.gpm ? TRANG[S.gpm][0] : n ? n.ten.replace('Bên n', 'N') + ' ' + esc(n.cua.ai) : 'Cội nguồn';
   $('top').innerHTML = '<div class="hrow">' + (lui ? '<button class="gear" data-act="gpLui" aria-label="Quay lại">' + ic('left') + '</button>' : '') + '<div class="g"><h1>' + h + '</h1>' + (sub ? '<div class="hsub">' + sub + '</div>' : '') + '</div><button class="gear" data-act="settings" aria-label="Cài đặt">' + ic('gear') + '</button></div>' +
