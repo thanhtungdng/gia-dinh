@@ -134,7 +134,7 @@ var ic = function (n) { return '<svg class="i" viewBox="0 0 24 24" aria-hidden="
 var MAUSAC = ['#f2b824', '#f4a58a', '#8fd0b5', '#a9c8f0', '#e5b8dd', '#cbd67a', '#f0cfa0'];
 
 /* ---------- Dữ liệu: bản từ Sheet + hàng chờ gửi ---------- */
-var base = ls.json('data', null), Q = ls.json('queue', []), D = {}, net = false, err = '', nghi = 0, tuChoi = 0, timer = 0;
+var base = ls.json('data', null), Q = ls.json('queue', []), D = {}, net = false, err = '', nghi = 0, tuChoi = 0, timer = 0, phien = 0, dangGui = null, lichGoi = null;
 var S = { tab: 'home', who: '', sub: 'chung', y: 0, m: 0, day: '', all: false, gpo: {} };
 function apply(dst, items) {
   items.forEach(function (it) {
@@ -170,14 +170,20 @@ function giuLai(it, loi) {
   if (j < 0) Q[i] = Object.assign({}, it, { loi: loi }); else { Q[j] = gop(it, Q[j]); Q.splice(i, 1); }
   ls.set('queue', JSON.stringify(Q));
 }
+/* Gỡ dữ liệu hoặc đổi mã: dừng mọi lượt đang chạy. Câu trả lời về muộn thuộc phiên cũ thì bỏ, không ghi lại vào máy */
+function huyLuot() {
+  phien++; clearTimeout(timer); net = false; lichNet = false; nghi = 0; tuChoi = 0; err = '';
+  [dangGui, lichGoi].forEach(function (c) { if (c) c.abort(); }); dangGui = lichGoi = null;
+}
 function sync() {
   if (C.demo || net || !ls.get('key') || !api()) return;
   clearTimeout(timer);
   var batch = choGui().slice(0, nghi ? Math.ceil(nghi / 2) : 200), send = batch.length > 0; net = true; bar();
-  var ctl = new AbortController(), t = setTimeout(function () { ctl.abort(); }, 60000);
+  var ph = phien, ctl = dangGui = new AbortController(), t = setTimeout(function () { ctl.abort(); }, 60000);
   fetch(api(), { method: 'POST', redirect: 'follow', signal: ctl.signal, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ key: ls.get('key'), action: send ? 'save' : 'all', items: send ? batch : [], cot: COT }) })
     .then(function (r) { if (!r.ok) throw new Error('Google trả lỗi ' + r.status); return r.json(); })
     .then(function (r) {
+      if (ph !== phien) return;
       net = false; if (r.version) ls.set('ban', r.version);
       if (!r.ok) {
         if (r.auth) { ls.del('key'); ls.del('data'); base = null; rebuild(); render(); setup(r.error); return; }
@@ -194,7 +200,7 @@ function sync() {
       if (r.missing && r.missing.length) { err = 'Có dòng vừa sửa đã bị xóa ở máy khác hoặc trong Sheet.'; bar(); }
       if (choGui().length) sync(); else lichGui();
     })
-    .catch(function (e) { net = false; later(e.name === 'AbortError' ? 'Google trả lời quá chậm.' : navigator.onLine === false ? 'Đang mất mạng.' : /fetch|network|load failed/i.test(e.message) ? 'Không kết nối được tới Google.' : e.message); })
+    .catch(function (e) { if (ph !== phien) return; net = false; later(e.name === 'AbortError' ? 'Google trả lời quá chậm.' : navigator.onLine === false ? 'Đang mất mạng.' : /fetch|network|load failed/i.test(e.message) ? 'Không kết nối được tới Google.' : e.message); })
     .finally(function () { clearTimeout(t); });
 }
 /* ---------- Nhắc qua Google Calendar: script riêng, mã riêng. Lỗi ở đây không ảnh hưởng tới đồng bộ Sheet ---------- */
@@ -217,16 +223,16 @@ function lichGui(ep) {   // chỉ gọi khi vừa có dữ liệu mới từ She
   var t = today(), ma = ls.get('lichma'), ds = lichDs(t), dau = JSON.stringify([t, ds]);
   if (!ep && ls.get('lichdau') === dau) return;
   lichNet = true; lichVe();
-  var ctl = new AbortController(), hen = setTimeout(function () { ctl.abort(); }, 120000), tiep = false, tt = function (o) { if (ls.get('lichma') === ma) ls.set('lichtt', JSON.stringify(Object.assign({ luc: Date.now() }, o))); };
+  var ph = phien, ctl = lichGoi = new AbortController(), hen = setTimeout(function () { ctl.abort(); }, 120000), tiep = false, tt = function (o) { if (ph === phien && ls.get('lichma') === ma) ls.set('lichtt', JSON.stringify(Object.assign({ luc: Date.now() }, o))); };
   fetch(lichApi(), { method: 'POST', redirect: 'follow', signal: ctl.signal, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ key: ma, tu: t, ds: ds }) })
     .then(function (r) { if (!r.ok) throw new Error('Google trả lỗi ' + r.status); return r.json(); })
     .then(function (r) {
       if (!r.ok) { tt({ loi: r.error || 'Lỗi không rõ.', ma: r.auth }); return; }
       if (r.con) { tt({ con: r.con }); tiep = true; return; }
-      if (ls.get('lichma') === ma) ls.set('lichdau', dau); tt({ so: r.so });
+      if (ph === phien && ls.get('lichma') === ma) ls.set('lichdau', dau); tt({ so: r.so });
     })
     .catch(function (e) { tt({ loi: e.name === 'AbortError' ? 'Google trả lời quá chậm.' : navigator.onLine === false ? 'Đang mất mạng.' : /fetch|network|load failed/i.test(e.message) ? 'Không kết nối được tới Google.' : e.message }); })
-    .finally(function () { clearTimeout(hen); lichNet = false; lichVe(); if (tiep) lichGui(true); else if (ls.get('lichma') && ls.get('lichma') !== ma) lichGui(true); });
+    .finally(function () { clearTimeout(hen); if (ph !== phien) return; lichNet = false; lichVe(); if (tiep) lichGui(true); else if (ls.get('lichma') && ls.get('lichma') !== ma) lichGui(true); });
 }
 function lichChu() {   // [ngắn cho Cài đặt, câu đầy đủ, có lỗi]
   if (!ls.get('lichma')) return ['Chưa bật', ''];
@@ -1927,7 +1933,8 @@ function mkBao(m) { MK.er = m; MK.ban = false; render(); }
 function mkMoiNhat() {   // lấy dữ liệu mới nhất trước khi tạo khóa, để hai máy không tạo hai khóa
   if (C.demo) return Promise.resolve('');
   return new Promise(function (ok) {
-    var het = Date.now() + 70000, goi = false, xem = function () {
+    var het = Date.now() + 70000, goi = false, ph = phien, xem = function () {
+      if (ph !== phien) { ok('Đã dừng vì vừa gỡ dữ liệu hoặc đổi mã.'); return; }
       if (net) { if (Date.now() > het) ok('Google trả lời quá chậm.'); else setTimeout(xem, 200); return; }
       if (!goi || (choGui().length && !err)) { goi = true; err = ''; sync(); if (!net) { ok('Chưa kết nối được tới Google Sheet.'); return; } setTimeout(xem, 200); return; }
       ok(err);
@@ -2153,7 +2160,7 @@ function doSetup() {
   if (a) { if (!EXEC.test(a.value.trim())) { $('er').textContent = 'Link phải có dạng https://script.google.com/macros/s/…/exec'; return; } ls.set('api', a.value.trim()); }
   if (k.length < 20) { $('er').textContent = 'Mã chưa đủ ký tự.'; return; }
   if (!ls.set('key', k)) { $('er').textContent = 'Trình duyệt không cho lưu trên máy này.'; return; }
-  err = ''; dlg.close(); render(); sync();
+  huyLuot(); dlg.close(); render(); sync();
 }
 function loiMo() {   // danh sách dòng bị giữ lại
   var L = dongLoi(); if (!L.length) { dlg.close(); return; }
@@ -2312,7 +2319,7 @@ document.addEventListener('click', function (e) {
     gpLui: function () { var a = (S.gps || []).pop() || ['', '', 0]; S.gpp = a[0]; S.gpn = a[1]; S.gpm = a[3] || ''; render(); scrollTo(0, a[2]); }, gpHoi: function () { S.gph = !S.gph; render(); },
     anhSD: function () { anhBox(true); }, anhLuu: anhLuu, mauTiem: function () { mau(genT); }, mauMoc: function () { mau(genM); },
     drop: function () { if (!x.sure) { x.sure = 1; $('er').textContent = choGui().length + ' thay đổi chưa gửi sẽ mất. Bấm lần nữa để bỏ.'; return; } Q = dongLoi(); ls.set('queue', JSON.stringify(Q)); nghi = 0; tuChoi = 0; err = ''; rebuild(); render(); dlg.close(); sync(); },
-    out: function () { if (Q.length && !x.sure) { x.sure = 1; $('er').textContent = 'Còn ' + Q.length + ' thay đổi chưa gửi sẽ mất. Bấm lần nữa để gỡ.'; return; } mkKhoaLai(); ['data', 'queue', 'key', 'lichma', 'lichdau', 'lichtt'].forEach(ls.del); base = null; Q = []; rebuild(); render(); setup(); }
+    out: function () { if (Q.length && !x.sure) { x.sure = 1; $('er').textContent = 'Còn ' + Q.length + ' thay đổi chưa gửi sẽ mất. Bấm lần nữa để gỡ.'; return; } huyLuot(); mkKhoaLai(); ['data', 'queue', 'key', 'lichma', 'lichdau', 'lichtt'].forEach(ls.del); base = null; Q = []; rebuild(); render(); setup(); }
   }[x.act])();
 });
 function mau(gen) { var p = mem1(S.who); if (!p.sinh) { form('tv', p); $('er').textContent = 'Cần ngày sinh để tạo danh sách.'; return; } push(gen(p)); }
