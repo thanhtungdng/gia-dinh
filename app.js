@@ -173,11 +173,61 @@ function sync() {
       if (!send || !fatal) err = '';
       base = r.data; ls.set('data', JSON.stringify(base)); rebuild(); render();
       if (r.missing && r.missing.length) { err = 'Có dòng vừa sửa đã bị xóa ở máy khác hoặc trong Sheet.'; bar(); }
-      if (Q.length && !fatal) sync();
+      if (Q.length && !fatal) sync(); else lichGui();
     })
     .catch(function (e) { net = false; later(e.name === 'AbortError' ? 'Google trả lời quá chậm.' : navigator.onLine === false ? 'Đang mất mạng.' : /fetch|network|load failed/i.test(e.message) ? 'Không kết nối được tới Google.' : e.message); })
     .finally(function () { clearTimeout(t); });
 }
+/* ---------- Nhắc qua Google Calendar: script riêng, mã riêng. Lỗi ở đây không ảnh hưởng tới đồng bộ Sheet ---------- */
+var lichNet = false;
+var lichApi = function () { var u = String(C.lichUrl || '').trim(); return EXEC.test(u) ? u : ''; };
+function lichDs(t) {   // mọi mốc trong 12 tháng tới: [khóa, ngày, tên]. Khám, tiêm chỉ ghi tên ngắn
+  var co = {}, ra = [], cuoi = addM(t, 12), them = function (k, d, ten) { k = (k + ':' + d).slice(-200); ten = String(ten || '').trim(); if (ten && !co[k]) { co[k] = 1; ra.push([k, d, ten]); } };
+  occ(t, cuoi).forEach(function (o) {
+    var id = o.t + ':' + o.r.id;
+    if (o.t === 'ti') them('ti:' + o.r.ai, o.d, 'Tiêm chủng: ' + o.r.ai);
+    else if (o.cho) { if (o.r.xong !== o.cho) them(id + ':cb', o.d, o.ten); }
+    else if (o.t === 'sk' && o.r.loai === 'Lịch khám') them(id, o.d, 'Lịch khám' + (o.r.ai ? ': ' + o.r.ai : ''));
+    else if (o.t === 'tv' || o.t === 'sk' || o.t === 'gp' || o.t === 'kh') them(id, o.d, o.ten);
+  });
+  D.dk.forEach(function (r) { var h = dkHen(r); if (h && h >= t && h <= cuoi) them('dk:' + r.id, h, 'Lịch khám: ' + r.ai); });
+  return ra;
+}
+function lichGui(ep) {   // chỉ gọi khi vừa có dữ liệu mới từ Sheet và không còn thay đổi chờ gửi
+  if (C.demo || lichNet || Q.length || !base || !D.tv.length || !lichApi() || !ls.get('lichma')) return;
+  var t = today(), ma = ls.get('lichma'), ds = lichDs(t), dau = JSON.stringify([t, ds]);
+  if (!ep && ls.get('lichdau') === dau) return;
+  lichNet = true; lichVe();
+  var ctl = new AbortController(), hen = setTimeout(function () { ctl.abort(); }, 120000), tiep = false, tt = function (o) { if (ls.get('lichma') === ma) ls.set('lichtt', JSON.stringify(Object.assign({ luc: Date.now() }, o))); };
+  fetch(lichApi(), { method: 'POST', redirect: 'follow', signal: ctl.signal, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ key: ma, tu: t, ds: ds }) })
+    .then(function (r) { if (!r.ok) throw new Error('Google trả lỗi ' + r.status); return r.json(); })
+    .then(function (r) {
+      if (!r.ok) { tt({ loi: r.error || 'Lỗi không rõ.', ma: r.auth }); return; }
+      if (r.con) { tt({ con: r.con }); tiep = true; return; }
+      if (ls.get('lichma') === ma) ls.set('lichdau', dau); tt({ so: r.so });
+    })
+    .catch(function (e) { tt({ loi: e.name === 'AbortError' ? 'Google trả lời quá chậm.' : navigator.onLine === false ? 'Đang mất mạng.' : /fetch|network|load failed/i.test(e.message) ? 'Không kết nối được tới Google.' : e.message }); })
+    .finally(function () { clearTimeout(hen); lichNet = false; lichVe(); if (tiep) lichGui(true); else if (ls.get('lichma') && ls.get('lichma') !== ma) lichGui(true); });
+}
+function lichChu() {   // [ngắn cho Cài đặt, câu đầy đủ, có lỗi]
+  if (!ls.get('lichma')) return ['Chưa bật', ''];
+  var x = ls.json('lichtt', {}), g = x.luc ? new Date(x.luc) : null, luc = g ? z2(g.getHours()) + ':' + z2(g.getMinutes()) + ' ngày ' + z2(g.getDate()) + '/' + z2(g.getMonth() + 1) : '';
+  if (lichNet) return ['Đang gửi', 'Đang gửi sang lịch' + (x.con ? ', còn ' + x.con + ' thay đổi' : '') + '…'];
+  if (x.loi) return ['Có lỗi', x.loi + (x.ma ? ' Tắt rồi nhập lại mã.' : ' App tự thử lại ở lần mở sau.') + ' (' + luc + ')', 1];
+  return ['Đang bật', x.so !== undefined ? 'Đã cập nhật ' + x.so + ' mốc nhắc lúc ' + luc + '.' : 'Chờ gửi lần đầu.'];
+}
+function lichVe() { var a = $('lichT'), b = $('lichC'), x = lichChu(); if (a) a.textContent = x[0]; if (b) { b.textContent = x[1]; b.className = x[2] ? 'er' : ''; } }
+function lichMo(m) {
+  var on = ls.get('lichma'), x = lichChu();
+  box('Nhắc qua lịch', on ? '<div class="in"><p id="lichC" class="' + (x[2] ? 'er' : '') + '" role="status">' + esc(x[1]) + '</p><p>Google Calendar nhắc lúc 20:00 hôm trước và 7:00 đúng ngày: sinh nhật, giỗ, rằm, mùng một, sự kiện, tiêm, khám, việc có hạn.</p><p class="hint">Sửa trong app thì lịch đổi theo. Sửa trong Google Calendar không về app.</p><button class="btn full" data-act="lichGui">Cập nhật ngay</button><button class="btn del full" data-act="lichTat">Tắt trên máy này</button><p class="hint">Tắt thì máy này thôi gửi. Mốc đã có trong lịch vẫn nhắc.</p></div>'
+    : '<form novalidate id="lichF"><p>App ghi các mốc của gia đình vào lịch Google “Gia đình” để điện thoại nhắc lúc 20:00 hôm trước và 7:00 đúng ngày.</p><label for="l_ma">Mã lịch của điện thoại này</label><input id="l_ma" autocapitalize="off" autocomplete="off" spellcheck="false"><p class="er" id="er">' + esc(m || '') + '</p><button class="btn main full">Bật</button></form>');
+}
+function lichBat() {
+  var k = $('l_ma').value.trim(); if (k.length < 20) { $('er').textContent = 'Mã chưa đủ ký tự.'; return; }
+  if (!ls.set('lichma', k)) { $('er').textContent = 'Trình duyệt không cho lưu trên máy này.'; return; }
+  ls.del('lichdau'); ls.del('lichtt'); lichMo(); if (Q.length) sync(); else lichGui(true);
+}
+function lichTat() { ['lichma', 'lichdau', 'lichtt'].forEach(ls.del); lichMo(); }
 function later(m) { err = m; bar(); clearTimeout(timer); timer = setTimeout(sync, 45000); }
 var EXEC = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;   // chỉ nhận link gốc /exec, không nhận link googleusercontent sau khi chuyển hướng
 var conf = function () { var u = String(C.apiUrl || '').trim(); return EXEC.test(u) ? u : ''; };
@@ -2065,7 +2115,7 @@ function doSetup() {
 }
 function settings() {
   var gd = '<div class="nend"><button class="btn full" data-act="nenMo" aria-expanded="false" aria-controls="nenDs">Giao diện: <span id="nenT">' + TENNEN[nen()] + '</span>' + ic('xuong') + '</button><div id="nenDs" role="group" aria-label="Giao diện" hidden>' + ['light', 'dark', ''].map(function (v) { return '<button data-nen="' + v + '" class="' + (nen() === v ? 'on' : '') + '" aria-pressed="' + (nen() === v) + '">' + TENNEN[v] + ic('dau') + '</button>'; }).join('') + '</div></div>';
-  box('Cài đặt', '<div class="in">' + (C.demo ? '<p>Đây là bản chạy thử với gia đình giả. Mọi thay đổi mất khi tải lại trang và không gửi đi đâu.</p>' + gd : '<p>' + (Q.length ? Q.length + ' thay đổi chưa gửi.' : 'Mọi thay đổi đã nằm trong Google Sheet.') + '</p><button class="btn full" data-act="sync">Tải lại từ Google Sheet</button><button class="btn full" data-act="nap">Nạp dữ liệu từ file</button><input type="file" id="napF" accept=".json,application/json" hidden><button class="btn full" data-act="rekey">Đổi mã</button>' + gd + (fatal ? '<button class="btn del full" data-act="drop">Bỏ ' + Q.length + ' thay đổi bị lỗi</button>' : '') + '<button class="btn del full" data-act="out">Gỡ dữ liệu khỏi máy này</button><p class="er" id="er"></p><p class="hint">Máy giữ một bản sao để mở nhanh và dùng khi mất mạng.</p>') + '</div>');
+  box('Cài đặt', '<div class="in">' + (C.demo ? '<p>Đây là bản chạy thử với gia đình giả. Mọi thay đổi mất khi tải lại trang và không gửi đi đâu.</p>' + gd : '<p>' + (Q.length ? Q.length + ' thay đổi chưa gửi.' : 'Mọi thay đổi đã nằm trong Google Sheet.') + '</p><button class="btn full" data-act="sync">Tải lại từ Google Sheet</button><button class="btn full" data-act="nap">Nạp dữ liệu từ file</button><input type="file" id="napF" accept=".json,application/json" hidden><button class="btn full" data-act="rekey">Đổi mã</button>' + (lichApi() ? '<button class="btn full" data-act="lich">Nhắc qua lịch: <span id="lichT">' + lichChu()[0] + '</span></button>' : '') + gd + (fatal ? '<button class="btn del full" data-act="drop">Bỏ ' + Q.length + ' thay đổi bị lỗi</button>' : '') + '<button class="btn del full" data-act="out">Gỡ dữ liệu khỏi máy này</button><p class="er" id="er"></p><p class="hint">Máy giữ một bản sao để mở nhanh và dùng khi mất mạng.</p>') + '</div>');
 }
 /* ---------- Nạp file dữ liệu: {loai:'gia-dinh-nap', nguoi:[...], dong:[{t,id,d}]}. Chỉ thêm, không sửa ghi chép đang có ---------- */
 var napL = [];
@@ -2204,15 +2254,15 @@ document.addEventListener('click', function (e) {
   else if (ICHA[x.act]) ICHA[x.act]();
   else if (x.act) ({
     close: function () { dlg.close(); }, add: addMenu, settings: settings, all: function () { S.all = !S.all; render(); }, allmonth: function () { S.day = ''; render(); },
-    sync: function () { fatal = false; err = ''; if (dlg.open) dlg.close(); sync(); }, del: function () { del(b); }, rekey: function () { setup(); }, nenMo: nenMo, baiLui: function () { var b = S.bai && baiTim(S.bai); S.bai = ''; if (!b) S.muc = ''; render(); scrollTo(0, (b ? S.baiY : S.mucY) || 0); }, allL: function () { S.allL = !S.allL; render(); }, khHet: function () { S.khHet = !S.khHet; render(); }, nhTc: nhTc, nhKhac: function () { form('xn', null, { ai: nh.k.ai, dot: nh.k.id, ngay: nh.k.ngay }); }, thuLai: function () { S.mo = false; S.ca = false; S.all = false; render(); scrollTo(0, 0); }, nap: function () { $('napF').click(); }, anh: function () { $('anhF').click(); }, napOk: function () { if (push(napL)) { napL = []; dlg.close(); } else $('er').textContent = 'Máy hết chỗ lưu tạm, chưa nạp được.'; },
+    sync: function () { fatal = false; err = ''; if (dlg.open) dlg.close(); sync(); }, del: function () { del(b); }, rekey: function () { setup(); }, lich: function () { lichMo(); }, lichGui: function () { if (Q.length) sync(); else lichGui(true); }, lichTat: lichTat, nenMo: nenMo, baiLui: function () { var b = S.bai && baiTim(S.bai); S.bai = ''; if (!b) S.muc = ''; render(); scrollTo(0, (b ? S.baiY : S.mucY) || 0); }, allL: function () { S.allL = !S.allL; render(); }, khHet: function () { S.khHet = !S.khHet; render(); }, nhTc: nhTc, nhKhac: function () { form('xn', null, { ai: nh.k.ai, dot: nh.k.id, ngay: nh.k.ngay }); }, thuLai: function () { S.mo = false; S.ca = false; S.all = false; render(); scrollTo(0, 0); }, nap: function () { $('napF').click(); }, anh: function () { $('anhF').click(); }, napOk: function () { if (push(napL)) { napL = []; dlg.close(); } else $('er').textContent = 'Máy hết chỗ lưu tạm, chưa nạp được.'; },
     gpLui: function () { var a = (S.gps || []).pop() || ['', '', 0]; S.gpp = a[0]; S.gpn = a[1]; S.gpm = a[3] || ''; render(); scrollTo(0, a[2]); }, gpHoi: function () { S.gph = !S.gph; render(); },
     anhSD: function () { anhBox(true); }, anhLuu: anhLuu, mauTiem: function () { mau(genT); }, mauMoc: function () { mau(genM); },
     drop: function () { Q = []; ls.set('queue', '[]'); fatal = false; err = ''; rebuild(); render(); dlg.close(); sync(); },
-    out: function () { if (Q.length && !x.sure) { x.sure = 1; $('er').textContent = 'Còn ' + Q.length + ' thay đổi chưa gửi sẽ mất. Bấm lần nữa để gỡ.'; return; } mkKhoaLai(); ['data', 'queue', 'key'].forEach(ls.del); base = null; Q = []; rebuild(); render(); setup(); }
+    out: function () { if (Q.length && !x.sure) { x.sure = 1; $('er').textContent = 'Còn ' + Q.length + ' thay đổi chưa gửi sẽ mất. Bấm lần nữa để gỡ.'; return; } mkKhoaLai(); ['data', 'queue', 'key', 'lichma', 'lichdau', 'lichtt'].forEach(ls.del); base = null; Q = []; rebuild(); render(); setup(); }
   }[x.act])();
 });
 function mau(gen) { var p = mem1(S.who); if (!p.sinh) { form('tv', p); $('er').textContent = 'Cần ngày sinh để tạo danh sách.'; return; } push(gen(p)); }
-dlg.addEventListener('submit', function (e) { e.preventDefault(); if (e.target.id === 'setupF') doSetup(); else if (e.target.id === 'dotF') dotSave(); else if (e.target.id === 'ngayF') ngaySave(); else if (e.target.id === 'nhapF') nhapSave(); else if (/^mk(Doi|QF|Ma)$/.test(e.target.id)) mkFormLuu(e.target.id); else save(); });
+dlg.addEventListener('submit', function (e) { e.preventDefault(); if (e.target.id === 'setupF') doSetup(); else if (e.target.id === 'lichF') lichBat(); else if (e.target.id === 'dotF') dotSave(); else if (e.target.id === 'ngayF') ngaySave(); else if (e.target.id === 'nhapF') nhapSave(); else if (/^mk(Doi|QF|Ma)$/.test(e.target.id)) mkFormLuu(e.target.id); else save(); });
 
 /* ---------- Khởi động. Mở lại app từ nền thì cập nhật ngày và số liệu, không đụng form đang gõ ---------- */
 function wake() { if (document.visibilityState !== 'visible') return; if (drawn !== today()) { S.y = 0; render(); } sync(); }
