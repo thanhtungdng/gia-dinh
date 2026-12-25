@@ -300,7 +300,7 @@ var tick = function (t, r, on, a, b, c) { return '<div class="row ' + (on && (t 
 
 function head() {
   var t = today(), l = toLunar(t), p = pt(t), h, sub = '';
-  if (S.tab === 'home') { h = thu(t) + ', ' + p[2] + '/' + p[1]; sub = 'Âm lịch ' + l.d + '/' + l.m + (l.leap ? ' nhuận' : '') + (C.demo ? ' · xem thử' : ''); }
+  if (S.tab === 'home') { h = 'Nhắc nhở'; sub = thu(t) + ', ' + p[2] + '/' + p[1] + ' · ' + l.d + '/' + l.m + (l.leap ? ' nhuận' : '') + ' âm'; }
   else h = { cal: 'Lịch', health: 'Sức khỏe', gp: 'Cội nguồn', gd: S.gdp ? esc(S.gdp) : S.gd === 'tv' ? 'Thành viên' : S.gd ? PH[S.gd].luu : 'Gia đình', ich: S.gn ? PH[S.gn].luu : S.ich ? ICH[S.ich].ten : 'Tiện ích' }[S.tab];
   var lui = S.tab === 'gp' && BAN3() && (S.gpp || S.gpn || S.gpm), n = lui && gpIdx().nhanh.find(function (x) { return x.k === S.gpn; }); if (lui) h = S.gpp ? 'Hồ sơ' : S.gpm ? TRANG[S.gpm][0] : n ? n.ten.replace('Bên n', 'N') + ' ' + esc(n.cua.ai) : 'Cội nguồn';
   var bai = S.tab === 'health' && S.bai && baiTim(S.bai); var muc = S.tab === 'health' && MUC[S.muc]; if (bai) h = (MUC[S.muc] || MUC[bai.khan ? 'khan' : 'kien']).ten; else if (muc) h = muc.ten; bai = bai || muc;
