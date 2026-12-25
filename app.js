@@ -113,6 +113,7 @@ var TB = Object.keys(F);
 var IC = {
   thu: '<rect x="3" y="5" width="18" height="14" rx="2.500"/><path d="M4 7.500l8 6 8-6"/>', khoa: '<rect x="5" y="10.500" width="14" height="10" rx="2.500"/><path d="M8 10.500V7.500a4 4 0 0 1 8 0v3M12 14.500v2"/>', anh: '<rect x="3" y="4.500" width="18" height="15" rx="2.500"/><circle cx="8.500" cy="9.500" r="1.800"/><path d="M4 17.500l5-4.500 3.500 3 3-3 4.500 4"/>',
   o4: '<rect x="3.500" y="3.500" width="7" height="7" rx="2"/><rect x="13.500" y="3.500" width="7" height="7" rx="2"/><rect x="3.500" y="13.500" width="7" height="7" rx="2"/><rect x="13.500" y="13.500" width="7" height="7" rx="2"/>', cho: '<path d="M4 10h16l-1.500 9a1.500 1.500 0 0 1-1.500 1.200H7A1.500 1.500 0 0 1 5.500 19zM8 10l3-6M16 10l-3-6M10 14v3M14 14v3"/>',
+  choi: '<path d="M20 3.500l-7 7M10.500 8.500l5 5M10.500 8.500C8 10 5 11 3 11.500c1.500 4 4.500 7.500 9 9.500 .5-2.500 2-5 3.500-7.500M7 15.500l2-2M10 18l1.500-2"/>',
   the: '<rect x="3" y="5" width="18" height="14" rx="2.500"/><circle cx="8.500" cy="11" r="2"/><path d="M5.500 16q3-2.500 6 0M14 10h4M14 14h4"/>', vali: '<rect x="4" y="8" width="16" height="12" rx="2.500"/><path d="M9 8V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v3M9 12v4M15 12v4"/>', hop: '<path d="M4 8l8-4 8 4v9l-8 4-8-4zM4 8l8 4 8-4M12 12v9"/>',
   qua: '<path d="M4 9h16v4H4zM5.500 13v7h13v-7M12 9v11M12 9C8 9 7 4 9.500 4S12 7 12 9c0-2 0-5 2.500-5S16 9 12 9z"/>', ao: '<path d="M8 4L3 7.500l2.500 4L7 10.500V20h10v-9.500l1.500 1 2.500-4L16 4q-4 3-8 0z"/>',
   xuong: '<path d="M6 9l6 6 6-6"/>', dau: '<path d="M5 12.5l4.500 4.500L19 7.500"/>',
@@ -1561,30 +1562,29 @@ document.addEventListener('toggle', function (e) { if (e.target.className === 't
 var cyHinh = function (n) { return '<span class="av hm gti">' + ic(n) + '</span>'; };
 var cyDong = function (nut, hinh, a, b, c) { return '<button class="row mcd" ' + nut + '>' + hinh + '<span class="g"><span class="t">' + esc(a) + '</span>' + (b ? '<br><span class="s">' + esc(b) + '</span>' : '') + '</span>' + (c || '') + '</button>'; };
 var cyThe = function (A, khong) { return '<h2>Cần chú ý</h2>' + (A.length ? '<div class="card">' + A.sort(function (a, b) { return a[0] - b[0]; }).map(function (x) { return x[1]; }).join('') + '</div>' : '<div class="card pad">' + khong + '</div>'); };
-function gdChuY(t) {   // sinh nhật, giỗ, kỷ niệm trong 30 ngày; thư vừa tới ngày mở, hiện trong 7 ngày
+function gdChuY(t) {   // việc nhà quá hạn hoặc còn 7 ngày; sinh nhật, giỗ, kỷ niệm trong 30 ngày; thư vừa tới ngày mở, hiện trong 7 ngày
   var n = dn(t), A = [], seen = {};
   occ(t, fromDn(n + 30)).forEach(function (o) {
     var k = o.t + o.r.id; if (seen[k] || !(o.t === 'tv' || o.t === 'gp' || (o.t === 'sk' && !o.cho && (o.r.loai === 'Giỗ' || o.r.loai === 'Kỷ niệm')))) return; seen[k] = 1;
     A.push([dn(o.d) - n, cyDong(o.t === 'tv' ? 'data-gdp="' + esc(o.r.ten) + '"' : 'data-open="' + o.t + ':' + esc(o.r.id) + '"', hinhMoc(o), o.ten, dmy(o.d) + (o.s ? ' · ' + o.s : ''), conNg(o.d, t))]);
   });
+  vnToi(t).forEach(function (r) { var h = vnHan(r); A.push([dn(h) - n, cyDong('data-gd="viec"', cyHinh('choi'), r.ten, [(h < t ? 'Quá hạn từ ' : 'Đến hạn ') + dmy(h), r.ai].filter(Boolean).join(' · '), conNg(h, t))]); });
   gnL('thu').forEach(function (r) { var c = r.mo ? n - dn(r.mo) : -1; if (c >= 0 && c <= 7) A.push([-c, cyDong('data-thu="' + esc(r.id) + '"', cyHinh('thu'), 'Đã mở được thư gửi ' + r.ai, r.ten + ' · ' + dmy(r.mo))]); });
   return cyThe(A, 'Không có gì cần chú ý trong 30 ngày tới.');
 }
-function ichChuY(t) {   // việc nhà quá hạn hoặc còn 7 ngày, giấy tờ tới hạn nhắc, đồ chưa mua
+function ichChuY(t) {   // giấy tờ tới hạn nhắc, đồ chưa mua
   var n = dn(t), A = [], mua = D.dc.filter(function (r) { return !r.xong; });
-  vnToi(t).forEach(function (r) { var h = vnHan(r); A.push([dn(h) - n, cyDong('data-ich="viec"', cyHinh('home'), r.ten, [(h < t ? 'Quá hạn từ ' : 'Đến hạn ') + dmy(h), r.ai].filter(Boolean).join(' · '), conNg(h, t))]); });
   gtToi(t).forEach(function (r) { A.push([dn(r.het) - n, cyDong('data-ich="giay"', cyHinh('the'), r.ten, [(r.het < t ? 'Đã hết hạn ' : 'Hết hạn ') + dmy(r.het), r.loai, r.ai].filter(Boolean).join(' · '), conNg(r.het, t))]); });
   if (mua.length) A.push([1e6, cyDong('data-ich="cho"', cyHinh('cho'), mua.length + ' món cần mua', mua.slice(0, 6).map(function (r) { return r.ten; }).join(', ') + (mua.length > 6 ? '…' : ''))]);
-  return cyThe(A, 'Không có việc nhà tới hạn, giấy tờ sắp hết hạn hay món cần mua.');
+  return cyThe(A, 'Không có giấy tờ sắp hết hạn hay món cần mua.');
 }
 addEventListener('resize', function () { if ($('sd')) render(); main.querySelectorAll('.chart').forEach(chart); main.querySelectorAll('.ssv').forEach(ssVe); main.querySelectorAll('.tkv').forEach(tkVe); });
 
-/* ---------- Tab Tiện ích: Lịch, Đi chợ (dc), Hôm nay ăn gì (ma, tu), Đổi ngày, Việc nhà định kỳ (vn), Giấy tờ (gt), Ghi chú (gn) ---------- */
+/* ---------- Tab Tiện ích: Lịch, Đi chợ (dc), Hôm nay ăn gì (ma, tu), Đổi ngày, Giấy tờ (gt), Ghi chú (gn) ---------- */
 var ICH = {
   cho: { ten: 'Danh sách đi chợ', ic: 'cho', mau: '#cfe9dc', n: function () { return D.dc.filter(function (r) { return !r.xong; }).length; }, nh: 1, ve: function (t) { return vCho(t); } },
   an: { ten: 'Hôm nay ăn gì', ic: 'bat', mau: '#ffe0c2', ve: function (t) { return vAn(t); } },
   doi: { ten: 'Đổi ngày âm dương', ic: 'trang', mau: '#d6e4f8', ve: function (t) { return vDoi(t); } },
-  viec: { ten: 'Việc nhà định kỳ', ic: 'home', mau: '#fbe7b5', n: function (t) { return D.vn.filter(function (r) { var h = vnHan(r); return h && h <= t; }).length; }, ve: function (t) { return vViec(t); } },
   giay: { ten: 'Giấy tờ, bảo hành', ic: 'the', mau: '#e8dcf5', n: function (t) { return gtToi(t).length; }, ve: function (t) { return vGiay(t); } },
   ghi: { ten: 'Ghi chú chung', ic: 'but', mau: '#f8d5e2', ve: function (t) { return S.gn ? PH[S.gn].ve(t) : vGhi(); } }
 };
@@ -1760,7 +1760,7 @@ function vGd() {
   if (S.gd === 'tv') return D.tv.map(function (p) { return '<button class="card hsn" data-gdp="' + esc(p.ten) + '">' + av(p.ten) + '<span class="g"><b>' + esc(p.ten) + '</b><span class="s">' + esc([p.vaitro, age(p.sinh)].filter(Boolean).join(' · ')) + '</span>' + (p.monthich ? '<span class="s">Thích ăn: ' + esc(p.monthich) + '</span>' : '') + '</span>' + ic('right') + '</button>'; }).join('') + '<button class="btn full" data-new="tv">Thêm thành viên</button>';
   if (S.gd) return BAN4() ? PH[S.gd].ve(t) : CAN4;
   return '<button class="card lichto tvto" data-gd="tv"><span class="tvh">' + D.tv.slice(0, 4).map(function (p) { return av(p.ten); }).join('') + '</span><span class="g"><b>Thành viên</b><span class="s">' + D.tv.length + ' người</span></span>' + ic('right') + '</button>' +
-    '<div class="kh9 mucs" role="group" aria-label="Các mục gia đình">' + GDO.map(function (k) { var o = k === 'gp' ? { luu: 'Cội nguồn', ic: 'cay', mau: '#cdeae6' } : PH[k]; return '<button ' + (k === 'gp' ? 'data-tab="gp"' : 'data-gd="' + k + '"') + ' style="--c:' + o.mau + '"><i>' + ic(o.ic) + '</i>' + o.luu + '</button>'; }).join('') + '</div>' + gdChuY(t);
+    '<div class="kh9 mucs" role="group" aria-label="Các mục gia đình">' + GDO.map(function (k) { var o = k === 'gp' ? { luu: 'Cội nguồn', ic: 'cay', mau: '#cdeae6' } : PH[k]; var so = o.n ? o.n(t) : 0; return '<button ' + (k === 'gp' ? 'data-tab="gp"' : 'data-gd="' + k + '"') + ' style="--c:' + o.mau + '"><i>' + ic(o.ic) + '</i>' + o.luu + (so ? '<u aria-label="' + so + ' mục">' + so + '</u>' : '') + '</button>'; }).join('') + '</div>' + gdChuY(t);
 }
 function vHoSo(p, t) {
   var l = p.sinh && toLunar(p.sinh), q = p.sinh && pt(p.sinh), y = pt(t)[0], sn = q && iso(y, q[1], Math.min(q[2], last(y, q[1]))); if (sn && sn < t) sn = iso(y + 1, q[1], Math.min(q[2], last(y + 1, q[1])));
@@ -1815,7 +1815,8 @@ Object.assign(PH, {
   mk: { luu: 'Tài khoản chung', ten: 'tài khoản chung', ic: 'khoa', mau: '#cfe9dc', f: [['ten', 'Tên (ví dụ Wifi nhà)', 'text', 1], ['nhom', 'Loại', 'pick', 0, ['Wifi', 'Camera', 'Truyền hình', 'Khác']], ['dip', 'Tên wifi hoặc tên đăng nhập', 'text'], ['gia', 'Mật khẩu', 'text', 1], ['noidung', 'Ghi chú', 'area']], ve: function () { return vMk(); } },
   mkk: { luu: 'Khóa tài khoản chung', ten: 'khóa', f: [] }
 });
-GDO.push('nha', 'mk');
+PH.viec = { luu: 'Việc nhà định kỳ', ten: 'việc nhà định kỳ', ic: 'choi', mau: '#e3efb8', f: [], n: function (t) { return D.vn.filter(function (r) { var h = vnHan(r); return h && h <= t; }).length; }, ve: function (t) { return vViec(t); } };   // dữ liệu ở bảng vn, không nằm trong gn
+GDO.push('viec', 'nha', 'mk');
 function chep(s, b) {
   var cu = b.textContent, xong = function (m) { b.textContent = m; setTimeout(function () { if (b.textContent === m) b.textContent = cu; }, 1800); };
   (navigator.clipboard ? navigator.clipboard.writeText(s) : Promise.reject()).then(function () { xong('Đã chép'); }, function () { xong('Không chép được'); });
@@ -2190,8 +2191,8 @@ document.addEventListener('change', function (e) {
   }).catch(function (er) { $('er').textContent = er instanceof SyntaxError ? 'Không đọc được file này.' : er.message; });
 });
 function addMenu() {
-  if (S.tab === 'gd' && BAN4()) { box('Ghi mới', '<div class="in menu">' + [['gnm', 'noi', 'noi', 'Kỷ niệm của con'], ['gnm', 'moc', 'gio', 'Mốc của nhà mình'], ['gnm', 'thu', 'thu', 'Thư gửi con'], ['gnm', 'nep', 'home', 'Nếp nhà'], ['gnm', 'al', 'anh', 'Album ảnh'], ['gnm', 'nha', 'the', 'Thông tin nhà'], ['gnm', 'mk', 'khoa', 'Tài khoản chung'], ['new', 'gp', 'cay', 'Người trong Cội nguồn'], ['new', 'tv', 'user', 'Thành viên'], ['new', 'sk', 'cal', 'Sự kiện, ngày giỗ']].map(function (x) { return '<button data-' + x[0] + '="' + x[1] + '">' + ic(x[2]) + x[3] + '</button>'; }).join('') + '</div>'); return; }
-  if (S.tab === 'ich' && BAN4()) { box('Ghi mới', '<div class="in menu">' + [['new', 'dc', 'cho', 'Món cần mua'], ['new', 'ma', 'bat', 'Món nhà hay nấu'], ['new', 'vn', 'home', 'Việc nhà định kỳ'], ['new', 'gt', 'the', 'Giấy tờ, bảo hành'], ['gnm', 'ghi', 'but', 'Ghi chú'], ['gnm', 'cho', 'hop', 'Chỗ để đồ'], ['gnm', 'qua', 'qua', 'Quà, tiền mừng'], ['gnm', 'size', 'ao', 'Size quần áo, giày dép'], ['new', 'sk', 'cal', 'Sự kiện'], ['new', 'kh', 'list', 'Việc, kế hoạch']].map(function (x) { return '<button data-' + x[0] + '="' + x[1] + '">' + ic(x[2]) + x[3] + '</button>'; }).join('') + '</div>'); return; }
+  if (S.tab === 'gd' && BAN4()) { box('Ghi mới', '<div class="in menu">' + [['gnm', 'noi', 'noi', 'Kỷ niệm của con'], ['gnm', 'moc', 'gio', 'Mốc của nhà mình'], ['gnm', 'thu', 'thu', 'Thư gửi con'], ['gnm', 'nep', 'home', 'Nếp nhà'], ['gnm', 'al', 'anh', 'Album ảnh'], ['new', 'vn', 'choi', 'Việc nhà định kỳ'], ['gnm', 'nha', 'the', 'Thông tin nhà'], ['gnm', 'mk', 'khoa', 'Tài khoản chung'], ['new', 'gp', 'cay', 'Người trong Cội nguồn'], ['new', 'tv', 'user', 'Thành viên'], ['new', 'sk', 'cal', 'Sự kiện, ngày giỗ']].map(function (x) { return '<button data-' + x[0] + '="' + x[1] + '">' + ic(x[2]) + x[3] + '</button>'; }).join('') + '</div>'); return; }
+  if (S.tab === 'ich' && BAN4()) { box('Ghi mới', '<div class="in menu">' + [['new', 'dc', 'cho', 'Món cần mua'], ['new', 'ma', 'bat', 'Món nhà hay nấu'], ['new', 'gt', 'the', 'Giấy tờ, bảo hành'], ['gnm', 'ghi', 'but', 'Ghi chú'], ['gnm', 'cho', 'hop', 'Chỗ để đồ'], ['gnm', 'qua', 'qua', 'Quà, tiền mừng'], ['gnm', 'size', 'ao', 'Size quần áo, giày dép'], ['new', 'sk', 'cal', 'Sự kiện'], ['new', 'kh', 'list', 'Việc, kế hoạch']].map(function (x) { return '<button data-' + x[0] + '="' + x[1] + '">' + ic(x[2]) + x[3] + '</button>'; }).join('') + '</div>'); return; }
   box('Ghi mới', '<div class="in menu">' + [['be', 'heart', 'Đợt ốm, lần khám'], ['cs', 'ruler', 'Cân nặng, chiều cao, huyết áp'], ['ti', 'shot', 'Mũi tiêm'], ['sk', 'cal', 'Sự kiện, ngày giỗ']].concat(BAN4() && !D.sk.some(function (r) { return r.lap === AMT; }) ? [['ram', 'trang', 'Rằm, mùng 1 âm lịch']] : [], [ ['kh', 'list', 'Việc, kế hoạch'], ['tv', 'user', 'Thành viên']]).concat(BAN4() ? [['td', 'nhiet', 'Nhiệt độ, thuốc khi ốm'], ['kk', 'list', 'Đợt khám sức khỏe']] : [], BAN3() ? [['gp', 'cay', 'Người trong Cội nguồn']] : []).map(function (x) { return '<button data-new="' + x[0] + '">' + ic(x[1]) + x[2] + '</button>'; }).join('') + '</div>');
 }
 function start(t, ai) {
