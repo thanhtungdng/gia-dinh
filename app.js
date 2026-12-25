@@ -1628,7 +1628,7 @@ function gnLoc() { var o = $('gnTim'); if (!o) return; var k = boDau(o.value).tr
 function vGhi() {
   var A = gnL('ghi').slice().reverse();
   return '<div class="kh9 mucs" role="group" aria-label="Các phần ghi chú">' + Object.keys(PH).filter(function (k) { return PH[k].ve && GDO.indexOf(k) < 0; }).map(function (k) { return '<button data-gn="' + k + '" style="--c:' + PH[k].mau + '"><i>' + ic(PH[k].ic) + '</i>' + PH[k].luu + '</button>'; }).join('') + '</div><h2>Ghi chú</h2>' +
-    (A.length ? '<div class="card">' + A.map(function (r) { return '<button class="row" data-open="gn:' + esc(r.id) + '"><span class="g"><span class="t">' + esc(r.ten) + '</span>' + (r.noidung ? '<span class="s gnd">' + esc(r.noidung) + '</span>' : '') + '</span></button>'; }).join('') + '</div>' : '<div class="card pad">Ghi tự do cho cả nhà cùng xem. Đừng ghi mật khẩu, số thẻ, số giấy tờ.</div>') + gnNut('ghi', 'Thêm ghi chú');
+    (A.length ? '<div class="card">' + A.map(function (r) { return '<button class="row" data-open="gn:' + esc(r.id) + '"><span class="g"><span class="t">' + esc(r.ten) + '</span>' + (r.noidung ? '<span class="s gnd">' + esc(r.noidung) + '</span>' : '') + '</span></button>'; }).join('') + '</div>' : '<div class="card pad">Ghi tự do cho cả nhà cùng xem. Đừng ghi số thẻ, số giấy tờ. Mật khẩu wifi, camera thì ghi ở Gia đình > Tài khoản chung.</div>') + gnNut('ghi', 'Thêm ghi chú');
 }
 var mangDs = function () { var L = Object.keys(M.mang); gnL('mang').forEach(function (r) { if (L.indexOf(r.nhom) < 0) L.push(r.nhom); }); return L; };
 function vMang() {
@@ -1654,7 +1654,7 @@ function vSize() {
   return D.tv.map(function (p) { var L = A.filter(function (r) { return r.ai === p.ten; }).sort(function (a, b) { return T.indexOf(a.ten) - T.indexOf(b.ten) || (a.ngay < b.ngay ? 1 : -1); });
     return '<div class="card szc"><div class="szt">' + av(p.ten) + '<span class="g"><b>' + esc(p.ten) + '</b><span class="s">' + (p.sinh ? age(p.sinh) : '') + '</span></span><button class="link" data-gnm="size" data-ai="' + esc(p.ten) + '">Thêm size</button></div>' + L.map(function (r) { return '<button class="row" data-open="gn:' + esc(r.id) + '"><span class="g"><span class="t">' + esc(r.ten) + '</span>' + (r.dip || r.noidung || r.ngay ? '<br><span class="s">' + esc([r.dip, r.noidung, r.ngay ? 'ghi ' + dmy(r.ngay) : ''].filter(Boolean).join(' · ')) + '</span>' : '') + '</span><span class="when"><b class="gia">' + esc(r.gia) + '</b>' + (r.nhom ? '<br><span class="' + (/chật/.test(r.nhom) ? 'late' : '') + '">' + esc(r.nhom) + '</span>' : '') + '</span></button>'; }).join('') + '</div>'; }).join('');
 }
-function gnMo(k, ai) { var K = D.tv.filter(kid); form('gn', null, { phan: PH[k].luu, ai: ai || ((k === 'noi' || k === 'thu') && K.length === 1 ? K[0].ten : ''), ngay: k === 'thu' || k === 'qua' || k === 'noi' || k === 'size' ? today() : '' }); }
+function gnMo(k, ai) { if (k === 'mk') { if (mkMo()) mkForm(null); else { if (dlg.open) dlg.close(); S.gd = 'mk'; S.gdp = ''; render(); scrollTo(0, 0); } return; } var K = D.tv.filter(kid); form('gn', null, { phan: PH[k].luu, ai: ai || ((k === 'noi' || k === 'thu') && K.length === 1 ? K[0].ten : ''), ngay: k === 'thu' || k === 'qua' || k === 'noi' || k === 'size' ? today() : '' }); }
 /* Nút riêng của tab */
 var ICHA = {
   ichLui: function () { if (S.gn) S.gn = ''; else S.ich = ''; S.all = false; render(); scrollTo(0, 0); },
@@ -1735,6 +1735,177 @@ function vAlbum() {
 }
 ICHA.gdLui = function () { if (S.gdp) S.gdp = ''; else S.gd = ''; render(); scrollTo(0, 0); };
 
+/* ---------- Thông tin nhà (không khóa) và Tài khoản chung (mã hóa ngay trên điện thoại) ----------
+   Mỗi mục Tài khoản chung là một dòng gn, mọi ô nằm trong chuỗi AES-GCM ở cột Nội dung, Google Sheet không đọc được.
+   Khóa dữ liệu là 32 byte ngẫu nhiên, được bọc bằng khóa sinh từ mật khẩu chung (PBKDF2-SHA256) và lưu ở dòng "Khóa tài khoản chung".
+   Cũng khóa dữ liệu đó được bọc thêm một lần bằng mã khôi phục (100 bit ngẫu nhiên, app chỉ hiện một lần), nằm ở phần r của cùng dòng.
+   Đổi mật khẩu chỉ bọc lại khóa dữ liệu nên không phải mã hóa lại từng mục. Bản đã giải mã chỉ nằm trong bộ nhớ tạm, không ghi xuống máy. */
+Object.assign(PH, {
+  nha: { luu: 'Thông tin nhà', ten: 'thông tin nhà', ic: 'the', mau: '#d6e4f8', f: [['nhom', 'Nhóm', 'pick', 1, ['Địa chỉ', 'Điện, nước, internet', 'Thợ sửa chữa', 'Khác']], ['ten', 'Tên (ví dụ Điện, Thợ điện lạnh)', 'text', 1], ['gia', 'Mã khách hàng, địa chỉ hoặc số điện thoại', 'text', 1], ['dip', 'Nhà cung cấp, nơi làm', 'text'], ['noidung', 'Ghi chú', 'area']], ve: function () { return vNha(); } },
+  mk: { luu: 'Tài khoản chung', ten: 'tài khoản chung', ic: 'khoa', mau: '#cfe9dc', f: [['ten', 'Tên (ví dụ Wifi nhà)', 'text', 1], ['nhom', 'Loại', 'pick', 0, ['Wifi', 'Camera', 'Truyền hình', 'Khác']], ['dip', 'Tên wifi hoặc tên đăng nhập', 'text'], ['gia', 'Mật khẩu', 'text', 1], ['noidung', 'Ghi chú', 'area']], ve: function () { return vMk(); } },
+  mkk: { luu: 'Khóa tài khoản chung', ten: 'khóa', f: [] }
+});
+GDO.push('nha', 'mk');
+function chep(s, b) {
+  var cu = b.textContent, xong = function (m) { b.textContent = m; setTimeout(function () { if (b.textContent === m) b.textContent = cu; }, 1800); };
+  (navigator.clipboard ? navigator.clipboard.writeText(s) : Promise.reject()).then(function () { xong('Đã chép'); }, function () { xong('Không chép được'); });
+}
+function vNha() {
+  var A = gnL('nha'), K = PH.nha.f[0][4];
+  return gnNut('nha', 'Thêm thông tin nhà') + (A.length ? K.map(function (l) { var B = A.filter(function (r) { return (K.indexOf(r.nhom) < 0 ? 'Khác' : r.nhom) === l; }); return B.length ? '<h2>' + l + '</h2><div class="card">' + B.map(function (r) {
+    return '<div class="row nhd"><button data-open="gn:' + esc(r.id) + '"><span class="t">' + esc(r.ten) + '</span><span class="nhg">' + esc(r.gia) + '</span>' + (r.dip || r.noidung ? '<span class="s gnd">' + esc([r.dip, r.noidung].filter(Boolean).join('\n')) + '</span>' : '') + '</button><button class="link" data-chep="' + esc(r.gia) + '" aria-label="Chép ' + esc(r.ten) + '">Chép</button></div>'; }).join('') + '</div>' : ''; }).join('') : '<div class="card pad">Địa chỉ nhà, mã khách hàng điện, nước, internet, số thợ sửa chữa.</div>') +
+    '<p class="hint">Phần này không khóa. Mật khẩu thì ghi ở ô Tài khoản chung.</p>';
+}
+
+var MK = { k: {}, m: {}, hien: '', er: '', ban: false, cuoi: 0, HAN: 300000, LAP: 600000 };
+var b64 = function (u) { var s = ''; new Uint8Array(u).forEach(function (x) { s += String.fromCharCode(x); }); return btoa(s); };
+var ub64 = function (s) { return Uint8Array.from(atob(s), function (c) { return c.charCodeAt(0); }); };
+var mkByte = function (s) { return new TextEncoder().encode(s); };
+var mkNgau = function (n) { return crypto.getRandomValues(new Uint8Array(n)); };
+var mkDoc = function (s) { try { var o = JSON.parse(s); return o && o.v === 1 && o.n && o.c ? o : null; } catch (e) { return null; } };
+var mkMo = function () { return Object.keys(MK.k).length > 0; };
+var mkGcm = function (iv, them) { return { name: 'AES-GCM', iv: iv, additionalData: mkByte(them) }; };
+function mkTuMk(mk, muoi, lap) {   // NFC để chữ có dấu gõ ở hai máy cho cùng một chuỗi
+  return crypto.subtle.importKey('raw', mkByte(mk.normalize('NFC')), 'PBKDF2', false, ['deriveKey']).then(function (g) { return crypto.subtle.deriveKey({ name: 'PBKDF2', hash: 'SHA-256', salt: muoi, iterations: lap }, g, { name: 'AES-GCM', length: 256 }, false, ['encrypt', 'decrypt']); });
+}
+function mkGoi(mk, tho, them) {
+  var muoi = mkNgau(16), iv = mkNgau(12);
+  return mkTuMk(mk, muoi, MK.LAP).then(function (k) { return crypto.subtle.encrypt(mkGcm(iv, them), k, tho); }).then(function (c) { return { i: MK.LAP, s: b64(muoi), n: b64(iv), c: b64(c) }; });
+}
+function mkMoGoi(mk, o, them) {   // trả về khóa dữ liệu dạng byte, null nếu sai
+  if (!o || !o.s || !(o.i >= 100000 && o.i <= 5000000)) return Promise.resolve(null);
+  return mkTuMk(mk, ub64(o.s), o.i).then(function (k) { return crypto.subtle.decrypt(mkGcm(ub64(o.n), them), k, ub64(o.c)); }).catch(function () { return null; });
+}
+var mkBoc = function (mk, tho, id, khoi) { return mkGoi(mk, tho, 'gd-khoa:' + id).then(function (o) { return JSON.stringify(Object.assign({ v: 1 }, o, khoi ? { r: khoi } : {})); }); };
+var mkBocMa = function (ma, tho, id) { return mkGoi(ma, tho, 'gd-khoiphuc:' + id); };
+var mkThao = function (mk, r) { return mkMoGoi(mk, mkDoc(r.noidung), 'gd-khoa:' + r.id); };
+var mkThaoMa = function (ma, r) { return mkMoGoi(ma, (mkDoc(r.noidung) || {}).r, 'gd-khoiphuc:' + r.id); };
+/* Mã khôi phục: 20 ký tự, bỏ I L O U cho khỏi đọc nhầm */
+var mkMaMoi = function () { return Array.from(mkNgau(20), function (x) { return '0123456789ABCDEFGHJKMNPQRSTVWXYZ'.charAt(x & 31); }).join(''); };
+var mkMaGon = function (s) { return s.toUpperCase().replace(/[^0-9A-Z]/g, '').replace(/O/g, '0').replace(/[IL]/g, '1'); };
+function mkMaHien(ma) {
+  var d = ma.match(/.{4}/g).join('-');
+  box('Mã khôi phục', '<div class="in" id="mkHien"><p>Quên mật khẩu chung thì dùng mã này để đặt mật khẩu mới. <b>App chỉ hiện mã một lần.</b></p><p class="mkma">' + d.replace(/-/g, '-<wbr>') + '</p><button class="btn full" data-chep="' + d + '">Chép mã</button><p>Ghi ra giấy cất ở nhà, hoặc lưu vào app Mật khẩu của iPhone. Ai có mã này và xem được Google Sheet hoặc app trên máy bạn thì mở được mọi mục.</p><button class="btn main full" data-act="close">Tôi đã cất mã</button></div>');
+}
+var mkNap = function (tho) { return crypto.subtle.importKey('raw', tho, 'AES-GCM', false, ['encrypt', 'decrypt']); };
+function mkGiai() {   // giải mã các mục mới hoặc vừa đổi rồi vẽ lại
+  var K = MK.k, cho = gnL('mk').filter(function (r) { var o = mkDoc(r.noidung); return o && K[o.k] && (!MK.m[r.id] || MK.m[r.id].src !== r.noidung); });
+  if (!cho.length) return;
+  Promise.all(cho.map(function (r) {
+    var o = mkDoc(r.noidung);
+    return Promise.resolve().then(function () { return crypto.subtle.decrypt(mkGcm(ub64(o.n), 'gd-muc:' + o.k + ':' + r.id), K[o.k], ub64(o.c)); }).then(function (x) { return JSON.parse(new TextDecoder().decode(x)); }).catch(function () { return null; }).then(function (x) { if (K === MK.k) MK.m[r.id] = { src: r.noidung, o: x }; });
+  })).then(function () { if (K === MK.k && S.gd === 'mk') render(); });
+}
+function mkKhoaLai() {
+  if (!mkMo()) return;
+  MK.k = {}; MK.m = {}; MK.hien = '';
+  if (ed && ed.t === 'gn' && phMa(ed.v.phan) === 'mk') { ed = null; if (dlg.open) dlg.close(); }
+  if (dlg.open && dlg.querySelector('#mkDoi,#mkMa,#mkHien')) dlg.close();
+  if (!dlg.open) dlg.innerHTML = '';
+  if (S.gd === 'mk') render();
+}
+var mkHan = function () { if (mkMo() && Date.now() - MK.cuoi > MK.HAN) mkKhoaLai(); };
+['pointerdown', 'keydown'].forEach(function (n) { document.addEventListener(n, function () { mkHan(); MK.cuoi = Date.now(); }, true); });
+setInterval(mkHan, 15000);
+document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'visible') mkHan(); else if (MK.hien) { MK.hien = ''; if (S.gd === 'mk') render(); } });
+var mkO = function (id, nhan, act) { return '<label for="' + id + '">' + nhan + '</label><input id="' + id + '" type="password" data-giu="1" ' + (act ? 'data-enter="' + act + '" ' : '') + 'maxlength="200" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false">'; };
+var mkEr = function () { return '<p class="er" role="alert">' + esc(MK.er) + '</p>'; };
+function vMk() {
+  var Kh = gnL('mkk'), A = gnL('mk');
+  if (!window.crypto || !crypto.subtle) return '<div class="card pad">Trình duyệt này không hỗ trợ mã hóa, hãy mở app bằng Safari hoặc Chrome bản mới.</div>';
+  if (!Kh.length && A.length) return '<div class="card pad">Dòng “Khóa tài khoản chung” trong sheet Ghi chú chung đã bị xóa, nên chưa mở được ' + A.length + ' mục. Trong Google Sheet, vào Tệp > Nhật ký phiên bản để khôi phục dòng đó. Đừng xóa các mục còn lại.</div>';
+  if (!Kh.length) return '<div class="card pad mkf"><p>Đặt một mật khẩu chung cho hai vợ chồng. Mật khẩu wifi, camera, truyền hình được mã hóa trên điện thoại trước khi gửi lên Google Sheet.</p>' + mkO('mkA', 'Mật khẩu chung') + mkO('mkB', 'Nhập lại mật khẩu', 'mkTao') + mkEr() + '<button class="btn main full" data-act="mkTao"' + (MK.ban ? ' disabled' : '') + '>' + (MK.ban ? 'Đang tạo…' : 'Đặt mật khẩu') + '</button><p class="hint">Ít nhất 10 ký tự, không chỉ toàn số. Nên ghép 3 đến 4 từ dễ nhớ.</p></div>' +
+    '<div class="card pad mkc2">Đặt xong, app hiện <b>mã khôi phục</b> một lần để phòng khi quên mật khẩu. Mất cả mật khẩu lẫn mã thì không ai mở lại được. Đừng lưu ngân hàng, email chính hay mã OTP ở đây.</div>';
+  if (!mkMo()) return '<div class="card pad mkf"><div class="mkl">' + ic('khoa') + '</div><p class="mkg">' + (A.length ? A.length + ' mục đang khóa' : 'Đang khóa') + '</p>' + mkO('mkP', 'Mật khẩu chung', 'mkMoRa') + mkEr() + '<button class="btn main full" data-act="mkMoRa"' + (MK.ban ? ' disabled' : '') + '>' + (MK.ban ? 'Đang mở…' : 'Mở khóa') + '</button><button class="link" data-act="mkQuen">Quên mật khẩu</button></div>';
+  mkGiai();
+  var L = [], cho = 0, hong = 0, khac = 0;
+  A.forEach(function (r) { var o = mkDoc(r.noidung), x = MK.m[r.id]; if (!o) hong++; else if (!MK.k[o.k]) khac++; else if (!x || x.src !== r.noidung) cho++; else if (!x.o) hong++; else L.push(Object.assign({}, x.o, { id: r.id })); });
+  var loai = PH.mk.f[1][4], nh = function (r) { return loai.indexOf(r.nhom) < 0 ? 'Khác' : r.nhom; };
+  L.sort(function (a, b) { return loai.indexOf(nh(a)) - loai.indexOf(nh(b)) || String(a.ten).localeCompare(String(b.ten), 'vi'); });
+  return gnNut('mk', 'Thêm tài khoản') + (L.length ? L.map(function (r) {
+    var h = MK.hien === r.id;
+    return '<div class="card mkc"><div class="mkt"><b>' + esc(r.ten) + '</b><button class="link" data-mks="' + esc(r.id) + '">Sửa</button></div>' +
+      (r.dip ? '<div class="mkd"><span class="g"><span class="s">' + (r.nhom === 'Wifi' ? 'Tên wifi' : 'Tên đăng nhập') + '</span><span class="mkv">' + esc(r.dip) + '</span></span><button class="link" data-mkc="' + esc(r.id) + ':dip">Chép</button></div>' : '') +
+      '<div class="mkd"><span class="g"><span class="s">Mật khẩu</span><span class="mkv' + (h ? ' ma' : '') + '">' + (h ? esc(r.gia) : '••••••••') + '</span></span><button class="link" data-mkh="' + esc(r.id) + '">' + (h ? 'Ẩn' : 'Hiện') + '</button><button class="link" data-mkc="' + esc(r.id) + ':gia">Chép</button></div>' + (r.noidung ? '<p class="s gnd">' + esc(r.noidung) + '</p>' : '') + '</div>'; }).join('') : cho ? '<div class="card pad">Đang mở…</div>' : '<div class="card pad">Chưa có mục nào.</div>') +
+    (khac ? '<p class="hint">' + khac + ' mục được khóa bằng mật khẩu khác. Bấm Khóa lại rồi nhập mật khẩu đó.</p>' : '') + (hong ? '<p class="hint late">' + hong + ' mục không đọc được, có thể ô trong Google Sheet đã bị sửa.</p>' : '') +
+    '<div class="mkn"><button class="btn" data-act="mkKhoa">Khóa lại</button><button class="btn" data-act="mkDoiMo">Đổi mật khẩu</button></div><button class="link mkmn" data-act="mkMaMo">Tạo mã khôi phục mới</button><p class="hint">App tự khóa sau 5 phút không dùng.</p>';
+}
+var mkYeu = function (a, b) { return a.length < 10 ? 'Mật khẩu cần ít nhất 10 ký tự.' : /^\d+$/.test(a) ? 'Mật khẩu không nên chỉ toàn số.' : new Set(a).size < 5 ? 'Mật khẩu lặp lại quá nhiều, hãy chọn cụm khác.' : a.normalize('NFC') !== b.normalize('NFC') ? 'Hai ô chưa giống nhau.' : ''; };
+function mkBao(m) { MK.er = m; MK.ban = false; render(); }
+function mkMoiNhat() {   // lấy dữ liệu mới nhất trước khi tạo khóa, để hai máy không tạo hai khóa
+  if (C.demo) return Promise.resolve('');
+  return new Promise(function (ok) {
+    var het = Date.now() + 70000, goi = false, xem = function () {
+      if (net) { if (Date.now() > het) ok('Google trả lời quá chậm.'); else setTimeout(xem, 200); return; }
+      if (!goi || (Q.length && !err)) { goi = true; err = ''; fatal = false; sync(); if (!net) { ok('Chưa kết nối được tới Google Sheet.'); return; } setTimeout(xem, 200); return; }
+      ok(err);
+    }; xem();
+  });
+}
+function mkGhi(id, o) { return { t: 'gn', id: id, n: 1, d: o }; }
+Object.assign(ICHA, {
+  mkTao: function () {
+    if (MK.ban) return; var a = $('mkA').value, l = mkYeu(a, $('mkB').value); if (l) { mkBao(l); return; }
+    MK.er = ''; MK.ban = true; render();
+    mkMoiNhat().then(function (e) {
+      if (e) { mkBao('Cần có mạng để đặt mật khẩu lần đầu. ' + e); return; }
+      if (gnL('mkk').length) { mkBao('Máy kia đã đặt mật khẩu chung. Hãy nhập mật khẩu đó.'); return; }
+      var id = rid(), tho = mkNgau(32), ma = mkMaMoi();
+      return mkBocMa(ma, tho, id).then(function (o) { return mkBoc(a, tho, id, o); }).then(function (s) { return mkNap(tho).then(function (k) {
+        MK.ban = false; MK.er = ''; MK.cuoi = Date.now(); MK.k = {}; MK.k[id] = k;
+        if (!push([mkGhi(id, { phan: PH.mkk.luu, ten: 'Đừng xóa dòng này: khóa của Tài khoản chung', noidung: s })])) { MK.k = {}; mkBao('Máy hết chỗ lưu tạm, chưa đặt được.'); return; }
+        mkMaHien(ma);
+      }); });
+    }).catch(function () { mkBao('Chưa tạo được khóa trên máy này.'); });
+  },
+  mkMoRa: function () {
+    if (MK.ban) return; var o = $('mkP'), a = o.value; if (!a) { o.focus(); return; }
+    MK.er = ''; MK.ban = true; render(); var K = {};
+    Promise.all(gnL('mkk').map(function (r) { return mkThao(a, r).then(function (t) { return t && mkNap(t).then(function (k) { K[r.id] = k; }); }); })).then(function () {
+      if ($('mkP')) $('mkP').value = '';
+      if (!Object.keys(K).length) { mkBao('Mật khẩu chưa đúng.'); if ($('mkP')) $('mkP').focus(); return; }
+      MK.ban = false; MK.k = K; MK.m = {}; MK.cuoi = Date.now(); render();
+    }).catch(function () { mkBao('Chưa mở được trên máy này.'); });
+  },
+  mkKhoa: mkKhoaLai,
+  mkQuen: function () { box('Quên mật khẩu', '<form novalidate id="mkQF"><label for="mkR">Mã khôi phục (20 ký tự)</label><input id="mkR" maxlength="40" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false">' + mkO('mkA2', 'Mật khẩu mới') + mkO('mkB2', 'Nhập lại mật khẩu mới') + '<p class="er" id="er" role="alert"></p><button class="btn main full">Đặt mật khẩu mới</button><p class="hint">Các mục đã lưu vẫn còn, mã khôi phục vẫn dùng được cho lần sau.</p></form><details class="mkm"><summary>Mất cả mã khôi phục</summary><p>Hãy hỏi người còn lại trước. Nếu không ai còn mật khẩu hay mã thì không mở lại được. Muốn làm lại từ đầu, vào sheet Ghi chú chung trong Google Sheet, xóa mọi dòng có Phần là “Khóa tài khoản chung” và “Tài khoản chung”. Các mục cũ sẽ mất.</p></details>'); },
+  mkMaMo: function () { box('Tạo mã khôi phục mới', '<form novalidate id="mkMa"><p>Dùng khi làm mất mã, hoặc nghi mã đã lộ. Mã cũ sẽ hết dùng được trong app.</p>' + mkO('mkC', 'Mật khẩu chung đang dùng') + '<p class="er" id="er" role="alert"></p><button class="btn main full">Tạo mã mới</button></form>'); },
+  mkDoiMo: function () { box('Đổi mật khẩu chung', '<form novalidate id="mkDoi">' + mkO('mkC', 'Mật khẩu đang dùng') + mkO('mkA2', 'Mật khẩu mới') + mkO('mkB2', 'Nhập lại mật khẩu mới') + '<p class="er" id="er" role="alert"></p><button class="btn main full">Đổi mật khẩu</button><p class="hint">Nhớ báo cho người còn lại. Nếu nghi mật khẩu cũ đã lộ, hãy đổi luôn mật khẩu wifi, camera, vì bản cũ của Google Sheet vẫn mở được bằng mật khẩu cũ.</p></form>'); }
+});
+/* Ba form dùng chung: đổi mật khẩu, đặt lại bằng mã khôi phục, tạo mã khôi phục mới */
+function mkFormLuu(kieu) {
+  var n = dlg.querySelector('form .btn.main'), bao = function (m) { if ($('er')) $('er').textContent = m; n.disabled = false; }, a = $('mkA2') && $('mkA2').value, cu = $('mkC') && $('mkC').value, ma = kieu === 'mkMa' ? mkMaMoi() : $('mkR') && mkMaGon($('mkR').value);
+  var l = kieu === 'mkQF' && ma.length !== 20 ? 'Mã khôi phục có 20 ký tự, bạn mới nhập ' + ma.length + '.' : a === null ? '' : mkYeu(a, $('mkB2').value); if (l) { bao(l); return; }
+  n.disabled = true; $('er').textContent = '';
+  var out = [], K = {};
+  Promise.all(gnL('mkk').filter(function (r) { return kieu === 'mkQF' || MK.k[r.id]; }).map(function (r) {
+    return (kieu === 'mkQF' ? mkThaoMa(ma, r) : mkThao(cu, r)).then(function (t) {
+      var o = mkDoc(r.noidung); if (!t) return;
+      return (kieu === 'mkMa' ? mkBocMa(ma, t, r.id).then(function (g) { return JSON.stringify(Object.assign({}, o, { r: g })); }) : mkBoc(a, t, r.id, o.r)).then(function (s) { out.push({ t: 'gn', id: r.id, d: { noidung: s } }); return mkNap(t); }).then(function (k) { K[r.id] = k; });
+    }); })).then(function () {
+    if (!out.length) { bao(kieu === 'mkQF' ? 'Mã khôi phục chưa đúng.' : 'Mật khẩu đang dùng chưa đúng.'); return; }
+    if (!push(out)) { bao('Máy hết chỗ lưu tạm, chưa lưu được.'); return; }
+    dlg.close(); dlg.innerHTML = '';
+    if (kieu === 'mkQF') { MK.k = K; MK.m = {}; MK.er = ''; MK.cuoi = Date.now(); render(); }
+    if (kieu === 'mkMa') mkMaHien(ma);
+  }).catch(function () { bao('Chưa làm được trên máy này.'); });
+}
+function mkForm(r) {
+  form('gn', r, { phan: PH.mk.luu });
+  ['gia', 'dip'].forEach(function (k) { var o = $('f_' + k); ['autocapitalize', 'autocorrect'].forEach(function (x) { o.setAttribute(x, 'off'); }); o.spellcheck = false; });
+}
+function mkLuu(d, bao) {
+  var id = ed.id, moi = !ed.r, cu = ed.r && gnL('mk').find(function (r) { return r.id === id; }), k = cu ? mkDoc(cu.noidung).k : Object.keys(MK.k).sort()[0], K = MK.k[k], iv = mkNgau(12), n = dlg.querySelector('.btn.main');
+  if (!K) { bao('Đã khóa. Hãy mở khóa lại.'); return; }
+  n.disabled = true;
+  crypto.subtle.encrypt(mkGcm(iv, 'gd-muc:' + k + ':' + id), K, mkByte(JSON.stringify({ ten: d.ten, nhom: d.nhom, dip: d.dip, gia: d.gia, noidung: d.noidung }))).then(function (c) {
+    var s = JSON.stringify({ v: 1, k: k, n: b64(iv), c: b64(c) }); n.disabled = false;
+    if (s.length > 4900) { bao('Ghi chú dài quá, hãy viết ngắn lại.', 'noidung'); return; }   // Apps Script cắt ô ở 5.000 ký tự, cắt là hỏng
+    if (!push([moi ? mkGhi(id, { phan: PH.mk.luu, ten: 'Đã mã hóa', noidung: s }) : { t: 'gn', id: id, d: { noidung: s } }])) { bao('Máy hết chỗ lưu tạm, chưa lưu được.'); return; }
+    ed = null; dlg.close(); dlg.innerHTML = '';
+  }).catch(function () { n.disabled = false; bao('Chưa mã hóa được trên máy này.'); });
+}
+
 /* ---------- Form ---------- */
 var box = function (title, html) { dlg.innerHTML = '<div class="dh">' + esc(title) + '<button type="button" data-act="close" aria-label="Đóng">' + ic('x') + '</button></div>' + html; if (!dlg.open) dlg.showModal(); dlg.scrollTop = 0; };
 var ed = null;
@@ -1814,6 +1985,7 @@ function save() {
     else if (v && f[2] === 'lunar') { var l = amOf(v); if (!l) return bad('Ngày âm lịch ghi dạng ngày/tháng, ví dụ 10/3.', k); v = l[0] + '/' + l[1]; }
     d[k] = v;
   }
+  if (t === 'gn' && phMa(ed.v.phan) === 'mk') { mkLuu(d, bad); return; }
   if (t === 'gn' && !ed.r) d.phan = ed.v.phan;
   if (t === 'gn' && phMa(ed.v.phan) === 'moc') { var mn = mocNg(d.gia); if (!mn) return bad('Ghi năm, tháng/năm hoặc ngày/tháng/năm, ví dụ 6/2020.', 'gia'); d.gia = mn.slice().reverse().filter(Boolean).join('/'); }
   if (t === 'gn' && phMa(ed.v.phan) === 'al' && !/^https:\/\/[^\s]+$/.test(d.gia)) return bad('Đường dẫn phải bắt đầu bằng https://', 'gia');
@@ -1948,7 +2120,7 @@ document.addEventListener('change', function (e) {
   }).catch(function (er) { $('er').textContent = er instanceof SyntaxError ? 'Không đọc được file này.' : er.message; });
 });
 function addMenu() {
-  if (S.tab === 'gd' && BAN4()) { box('Ghi mới', '<div class="in menu">' + [['gnm', 'noi', 'noi', 'Kỷ niệm của con'], ['gnm', 'moc', 'gio', 'Mốc của nhà mình'], ['gnm', 'thu', 'thu', 'Thư gửi con'], ['gnm', 'nep', 'home', 'Nếp nhà'], ['gnm', 'al', 'anh', 'Album ảnh'], ['new', 'gp', 'cay', 'Người trong Cội nguồn'], ['new', 'tv', 'user', 'Thành viên'], ['new', 'sk', 'cal', 'Sự kiện, ngày giỗ']].map(function (x) { return '<button data-' + x[0] + '="' + x[1] + '">' + ic(x[2]) + x[3] + '</button>'; }).join('') + '</div>'); return; }
+  if (S.tab === 'gd' && BAN4()) { box('Ghi mới', '<div class="in menu">' + [['gnm', 'noi', 'noi', 'Kỷ niệm của con'], ['gnm', 'moc', 'gio', 'Mốc của nhà mình'], ['gnm', 'thu', 'thu', 'Thư gửi con'], ['gnm', 'nep', 'home', 'Nếp nhà'], ['gnm', 'al', 'anh', 'Album ảnh'], ['gnm', 'nha', 'the', 'Thông tin nhà'], ['gnm', 'mk', 'khoa', 'Tài khoản chung'], ['new', 'gp', 'cay', 'Người trong Cội nguồn'], ['new', 'tv', 'user', 'Thành viên'], ['new', 'sk', 'cal', 'Sự kiện, ngày giỗ']].map(function (x) { return '<button data-' + x[0] + '="' + x[1] + '">' + ic(x[2]) + x[3] + '</button>'; }).join('') + '</div>'); return; }
   if (S.tab === 'ich' && BAN4()) { box('Ghi mới', '<div class="in menu">' + [['new', 'dc', 'cho', 'Món cần mua'], ['new', 'ma', 'bat', 'Món nhà hay nấu'], ['new', 'vn', 'home', 'Việc nhà định kỳ'], ['new', 'gt', 'the', 'Giấy tờ, bảo hành'], ['gnm', 'ghi', 'but', 'Ghi chú'], ['gnm', 'cho', 'hop', 'Chỗ để đồ'], ['gnm', 'qua', 'qua', 'Quà, tiền mừng'], ['gnm', 'size', 'ao', 'Size quần áo, giày dép'], ['new', 'sk', 'cal', 'Sự kiện'], ['new', 'kh', 'list', 'Việc, kế hoạch']].map(function (x) { return '<button data-' + x[0] + '="' + x[1] + '">' + ic(x[2]) + x[3] + '</button>'; }).join('') + '</div>'); return; }
   box('Ghi mới', '<div class="in menu">' + [['be', 'heart', 'Đợt ốm, lần khám'], ['cs', 'ruler', 'Cân nặng, chiều cao, huyết áp'], ['ti', 'shot', 'Mũi tiêm'], ['sk', 'cal', 'Sự kiện, ngày giỗ']].concat(BAN4() && !D.sk.some(function (r) { return r.lap === AMT; }) ? [['ram', 'trang', 'Rằm, mùng 1 âm lịch']] : [], [ ['kh', 'list', 'Việc, kế hoạch'], ['tv', 'user', 'Thành viên']]).concat(BAN4() ? [['td', 'nhiet', 'Nhiệt độ, thuốc khi ốm'], ['kk', 'list', 'Đợt khám sức khỏe']] : [], BAN3() ? [['gp', 'cay', 'Người trong Cội nguồn']] : []).map(function (x) { return '<button data-new="' + x[0] + '">' + ic(x[1]) + x[2] + '</button>'; }).join('') + '</div>');
 }
@@ -1977,6 +2149,10 @@ document.addEventListener('click', function (e) {
   else if (x.tvg) form('tv', D.tv.find(function (p) { return p.id === x.tvg; }), null, 'thich');
   else if (x.thu || x.thusua) { f = D.gn.find(function (r) { return r.id === (x.thu || x.thusua); }); if (f) { if (x.thu) thuXem(f); else form('gn', f); } }
   else if (x.gnm) gnMo(x.gnm, x.ai);
+  else if (x.chep !== undefined) chep(x.chep, b);
+  else if (x.mkh) { MK.hien = MK.hien === x.mkh ? '' : x.mkh; render(); }
+  else if (x.mkc) { f = x.mkc.split(':'); if (MK.m[f[0]]) chep(MK.m[f[0]].o[f[1]], b); }
+  else if (x.mks) { f = MK.m[x.mks]; if (f) mkForm(Object.assign({}, f.o, { id: x.mks, phan: PH.mk.luu })); }
   else if (x.mg) { S.mg = x.mg; render(); }
   else if (x.qa !== undefined) { S.qa = x.qa; render(); }
   else if (x.cholai) push([{ t: 'dc', id: x.cholai, d: { xong: '' } }]);
@@ -2032,11 +2208,11 @@ document.addEventListener('click', function (e) {
     gpLui: function () { var a = (S.gps || []).pop() || ['', '', 0]; S.gpp = a[0]; S.gpn = a[1]; S.gpm = a[3] || ''; render(); scrollTo(0, a[2]); }, gpHoi: function () { S.gph = !S.gph; render(); },
     anhSD: function () { anhBox(true); }, anhLuu: anhLuu, mauTiem: function () { mau(genT); }, mauMoc: function () { mau(genM); },
     drop: function () { Q = []; ls.set('queue', '[]'); fatal = false; err = ''; rebuild(); render(); dlg.close(); sync(); },
-    out: function () { if (Q.length && !x.sure) { x.sure = 1; $('er').textContent = 'Còn ' + Q.length + ' thay đổi chưa gửi sẽ mất. Bấm lần nữa để gỡ.'; return; } ['data', 'queue', 'key'].forEach(ls.del); base = null; Q = []; rebuild(); render(); setup(); }
+    out: function () { if (Q.length && !x.sure) { x.sure = 1; $('er').textContent = 'Còn ' + Q.length + ' thay đổi chưa gửi sẽ mất. Bấm lần nữa để gỡ.'; return; } mkKhoaLai(); ['data', 'queue', 'key'].forEach(ls.del); base = null; Q = []; rebuild(); render(); setup(); }
   }[x.act])();
 });
 function mau(gen) { var p = mem1(S.who); if (!p.sinh) { form('tv', p); $('er').textContent = 'Cần ngày sinh để tạo danh sách.'; return; } push(gen(p)); }
-dlg.addEventListener('submit', function (e) { e.preventDefault(); if (e.target.id === 'setupF') doSetup(); else if (e.target.id === 'dotF') dotSave(); else if (e.target.id === 'ngayF') ngaySave(); else if (e.target.id === 'nhapF') nhapSave(); else save(); });
+dlg.addEventListener('submit', function (e) { e.preventDefault(); if (e.target.id === 'setupF') doSetup(); else if (e.target.id === 'dotF') dotSave(); else if (e.target.id === 'ngayF') ngaySave(); else if (e.target.id === 'nhapF') nhapSave(); else if (/^mk(Doi|QF|Ma)$/.test(e.target.id)) mkFormLuu(e.target.id); else save(); });
 
 /* ---------- Khởi động. Mở lại app từ nền thì cập nhật ngày và số liệu, không đụng form đang gõ ---------- */
 function wake() { if (document.visibilityState !== 'visible') return; if (drawn !== today()) { S.y = 0; render(); } sync(); }
@@ -2102,6 +2278,7 @@ function demo() {
   add('gn', { phan: 'Thư gửi con', ai: 'Bin', ten: 'Ngày con vào lớp một', noidung: 'Ví dụ nội dung thư.', nhom: 'Mẹ', ngay: at(-30), mo: addM(bin.sinh, 72) }); add('gn', { phan: 'Thư gửi con', ai: 'Na', ten: 'Tuần đầu tiên của con', noidung: 'Con ngủ rất ngoan, chỉ thức hai lần mỗi đêm.\nCả nhà ai cũng muốn bế con.', nhom: 'Ba', ngay: addM(na.sinh, 1) });
   add('gn', { phan: 'Nếp nhà', ten: 'Con đi ngủ lúc 21 giờ', nhom: 'Giờ giấc', noidung: 'Tắt tivi từ 20 giờ 30, đọc truyện rồi ngủ.' }); add('gn', { phan: 'Nếp nhà', ten: 'Không la con trước mặt người khác', nhom: 'Dạy con' });
   add('gn', { phan: 'Album ảnh', ten: 'Đà Lạt', gia: 'https://photos.google.com/', ngay: y + '-02-14' });
+  [['Địa chỉ', 'Địa chỉ nhà', '12 đường Mẫu, phường Ví Dụ', '', 'Gửi cho người giao hàng, thợ sửa'], ['Điện, nước, internet', 'Điện', 'PA00000000000', 'Mã khách hàng', ''], ['Điện, nước, internet', 'Internet', 'HD-000000', 'Nhà mạng Mẫu', 'Hỏng thì báo tổng đài kèm mã này'], ['Thợ sửa chữa', 'Thợ điện lạnh', '0900 000 002', 'Anh Tư', '']].forEach(function (x) { add('gn', { phan: 'Thông tin nhà', nhom: x[0], ten: x[1], gia: x[2], dip: x[3], noidung: x[4] }); });
   add('gn', { phan: 'Kỷ niệm của con', ai: 'Bin', ngay: at(-8), noidung: 'Con hỏi: “Mặt trăng có đi ngủ không ba?”' });
   [['Bin', 'Áo', '100', 'Sắp chật'], ['Bin', 'Giày dép', '26', 'Vừa'], ['Na', 'Đồ bộ', '3-6 tháng', 'Vừa'], ['Ba Nam', 'Giày dép', '42', 'Vừa'], ['Mẹ Lan', 'Áo', 'M', '']].forEach(function (x) { add('gn', { phan: 'Size quần áo, giày dép', ai: x[0], ten: x[1], gia: x[2], nhom: x[3], ngay: at(-30) }); });
   return b;
