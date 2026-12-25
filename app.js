@@ -134,7 +134,7 @@ var ic = function (n) { return '<svg class="i" viewBox="0 0 24 24" aria-hidden="
 var MAUSAC = ['#f2b824', '#f4a58a', '#8fd0b5', '#a9c8f0', '#e5b8dd', '#cbd67a', '#f0cfa0'];
 
 /* ---------- Dữ liệu: bản từ Sheet + hàng chờ gửi ---------- */
-var base = ls.json('data', null), Q = ls.json('queue', []), D = {}, net = false, err = '', fatal = false, timer = 0;
+var base = ls.json('data', null), Q = ls.json('queue', []), D = {}, net = false, err = '', nghi = 0, tuChoi = 0, timer = 0;
 var S = { tab: 'home', who: '', sub: 'chung', y: 0, m: 0, day: '', all: false, gpo: {} };
 function apply(dst, items) {
   items.forEach(function (it) {
@@ -152,14 +152,28 @@ function names(s) { return String(s || '').split(',').map(function (x) { return 
 var rid = function () { var a = new Uint8Array(9); crypto.getRandomValues(a); return 'a' + Array.from(a, function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); };
 function push(items) {
   if (C.demo) { apply(base, items); rebuild(); render(); return true; }
-  var next = Q.concat(items);
+  var next = Q.slice();
+  items.forEach(function (it) {   // sửa một dòng đang bị giữ lại vì sai: gộp vào bản mới rồi gửi lại cả dòng
+    var i = next.findIndex(function (q) { return q.loi && q.t === it.t && q.id === it.id; });
+    next.push(i < 0 ? it : gop(next.splice(i, 1)[0], it));
+  });
   if (!ls.set('queue', JSON.stringify(next))) return false;
-  Q = next; fatal = false; rebuild(); render(); sync(); return true;
+  Q = next; rebuild(); render(); sync(); return true;
+}
+/* Dòng Sheet báo sai dữ liệu được đánh dấu loi, nằm lại trên máy để người dùng sửa hoặc bỏ. Các dòng khác vẫn gửi tiếp */
+var SAI = /^(Ngày không hợp lệ|Số không hợp lệ|Ảnh quá lớn|Thiếu id)/;
+var choGui = function () { return Q.filter(function (it) { return !it.loi; }); };
+var dongLoi = function () { return Q.filter(function (it) { return it.loi; }); };
+function gop(cu, moi) { return moi.x ? moi : { t: moi.t, id: moi.id, n: cu.n || moi.n, d: Object.assign({}, cu.d, moi.d) }; }
+function giuLai(it, loi) {
+  var i = Q.indexOf(it), j = Q.findIndex(function (q, k) { return k > i && q.t === it.t && q.id === it.id; });
+  if (j < 0) Q[i] = Object.assign({}, it, { loi: loi }); else { Q[j] = gop(it, Q[j]); Q.splice(i, 1); }
+  ls.set('queue', JSON.stringify(Q));
 }
 function sync() {
   if (C.demo || net || !ls.get('key') || !api()) return;
   clearTimeout(timer);
-  var batch = Q.slice(0, 200), send = batch.length && !fatal; net = true; bar();
+  var batch = choGui().slice(0, nghi ? Math.ceil(nghi / 2) : 200), send = batch.length > 0; net = true; bar();
   var ctl = new AbortController(), t = setTimeout(function () { ctl.abort(); }, 60000);
   fetch(api(), { method: 'POST', redirect: 'follow', signal: ctl.signal, headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ key: ls.get('key'), action: send ? 'save' : 'all', items: send ? batch : [], cot: COT }) })
     .then(function (r) { if (!r.ok) throw new Error('Google trả lỗi ' + r.status); return r.json(); })
@@ -167,14 +181,18 @@ function sync() {
       net = false; if (r.version) ls.set('ban', r.version);
       if (!r.ok) {
         if (r.auth) { ls.del('key'); ls.del('data'); base = null; rebuild(); render(); setup(r.error); return; }
-        if (r.wait) { later(r.error); return; }
-        err = r.error; if (send) fatal = true; bar(); return;
+        if (send && SAI.test(r.error)) {   // Sheet kiểm cả lô trước khi ghi nên chưa ghi gì: chia đôi lô để tìm đúng dòng sai
+          if (batch.length > 1) nghi = batch.length; else { nghi = 0; giuLai(batch[0], r.error); }
+          err = ''; sync(); return;
+        }
+        if (!r.wait) tuChoi++;   // lỗi tạm của Google: giữ nguyên hàng chờ, tự gửi lại, mỗi lần cách xa hơn
+        later(r.error, r.wait ? 0 : Math.min(45000 * Math.pow(2, tuChoi - 1), 300000)); return;
       }
-      if (send) { Q.splice(0, batch.length); ls.set('queue', JSON.stringify(Q)); }
-      if (!send || !fatal) err = '';
+      if (send) { Q = Q.filter(function (it) { return batch.indexOf(it) < 0; }); ls.set('queue', JSON.stringify(Q)); nghi = Math.max(0, nghi - batch.length); }
+      err = ''; tuChoi = 0;
       base = r.data; ls.set('data', JSON.stringify(base)); rebuild(); render();
       if (r.missing && r.missing.length) { err = 'Có dòng vừa sửa đã bị xóa ở máy khác hoặc trong Sheet.'; bar(); }
-      if (Q.length && !fatal) sync(); else lichGui();
+      if (choGui().length) sync(); else lichGui();
     })
     .catch(function (e) { net = false; later(e.name === 'AbortError' ? 'Google trả lời quá chậm.' : navigator.onLine === false ? 'Đang mất mạng.' : /fetch|network|load failed/i.test(e.message) ? 'Không kết nối được tới Google.' : e.message); })
     .finally(function () { clearTimeout(t); });
@@ -183,7 +201,7 @@ function sync() {
 var lichNet = false;
 var lichApi = function () { var u = String(C.lichUrl || '').trim(); return EXEC.test(u) ? u : ''; };
 function lichDs(t) {   // mọi mốc trong 12 tháng tới: [khóa, ngày, tên]. Khám, tiêm chỉ ghi tên ngắn
-  var co = {}, ra = [], cuoi = addM(t, 12), them = function (k, d, ten) { k = (k + ':' + d).slice(-200); ten = String(ten || '').trim(); if (ten && !co[k]) { co[k] = 1; ra.push([k, d, ten]); } };
+  var co = {}, ra = [], cuoi = addM(t, 12), them = function (k, d, ten) { k = (k + ':' + d).slice(-200); ten = String(ten || '').trim(); if (ten && !co[k] && /^\d{4}-\d\d-\d\d$/.test(d)) { co[k] = 1; ra.push([k, d, ten]); } };
   occ(t, cuoi).forEach(function (o) {
     var id = o.t + ':' + o.r.id;
     if (o.t === 'ti') them('ti:' + o.r.ai, o.d, 'Tiêm chủng: ' + o.r.ai);
@@ -195,7 +213,7 @@ function lichDs(t) {   // mọi mốc trong 12 tháng tới: [khóa, ngày, tên
   return ra;
 }
 function lichGui(ep) {   // chỉ gọi khi vừa có dữ liệu mới từ Sheet và không còn thay đổi chờ gửi
-  if (C.demo || lichNet || Q.length || !base || !D.tv.length || !lichApi() || !ls.get('lichma')) return;
+  if (C.demo || lichNet || choGui().length || !base || !D.tv.length || !lichApi() || !ls.get('lichma')) return;
   var t = today(), ma = ls.get('lichma'), ds = lichDs(t), dau = JSON.stringify([t, ds]);
   if (!ep && ls.get('lichdau') === dau) return;
   lichNet = true; lichVe();
@@ -226,10 +244,10 @@ function lichMo(m) {
 function lichBat() {
   var k = $('l_ma').value.trim(); if (k.length < 20) { $('er').textContent = 'Mã chưa đủ ký tự.'; return; }
   if (!ls.set('lichma', k)) { $('er').textContent = 'Trình duyệt không cho lưu trên máy này.'; return; }
-  ls.del('lichdau'); ls.del('lichtt'); lichMo(); if (Q.length) sync(); else lichGui(true);
+  ls.del('lichdau'); ls.del('lichtt'); lichMo(); if (choGui().length) sync(); else lichGui(true);
 }
 function lichTat() { ['lichma', 'lichdau', 'lichtt'].forEach(ls.del); lichMo(); }
-function later(m) { err = m; bar(); clearTimeout(timer); timer = setTimeout(sync, 45000); }
+function later(m, ms) { err = m; bar(); clearTimeout(timer); timer = setTimeout(sync, ms || 45000); }
 var EXEC = /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;   // chỉ nhận link gốc /exec, không nhận link googleusercontent sau khi chuyển hướng
 var conf = function () { var u = String(C.apiUrl || '').trim(); return EXEC.test(u) ? u : ''; };
 var api = function () { return conf() || ls.get('api') || ''; };
@@ -363,7 +381,7 @@ function head() {
 }
 function bar() {
   var b = $('sync'); if (!b) return;
-  var n = Q.length, t = err ? err + (n ? ' ' + n + ' thay đổi còn giữ trên máy.' : '') + ' Bấm để thử lại.' : n && !net ? n + ' thay đổi chưa gửi.' : !base && net ? 'Đang tải từ Google Sheet…' : '';
+  var n = choGui().length, l = dongLoi().length, t = err ? err + (n ? ' ' + n + ' thay đổi còn giữ trên máy.' : '') + ' Bấm để thử lại.' : l ? l + ' dòng chưa gửi được vì sai dữ liệu. Bấm để xem.' : n && !net ? n + ' thay đổi chưa gửi.' : !base && net ? 'Đang tải từ Google Sheet…' : '';
   b.hidden = !t; b.textContent = t;
 }
 /* Tab Nhà. Hình của mỗi mốc: người thì dùng hình thành viên, việc khác dùng hình theo loại */
@@ -1911,7 +1929,7 @@ function mkMoiNhat() {   // lấy dữ liệu mới nhất trước khi tạo kh
   return new Promise(function (ok) {
     var het = Date.now() + 70000, goi = false, xem = function () {
       if (net) { if (Date.now() > het) ok('Google trả lời quá chậm.'); else setTimeout(xem, 200); return; }
-      if (!goi || (Q.length && !err)) { goi = true; err = ''; fatal = false; sync(); if (!net) { ok('Chưa kết nối được tới Google Sheet.'); return; } setTimeout(xem, 200); return; }
+      if (!goi || (choGui().length && !err)) { goi = true; err = ''; sync(); if (!net) { ok('Chưa kết nối được tới Google Sheet.'); return; } setTimeout(xem, 200); return; }
       ok(err);
     }; xem();
   });
@@ -2137,9 +2155,17 @@ function doSetup() {
   if (!ls.set('key', k)) { $('er').textContent = 'Trình duyệt không cho lưu trên máy này.'; return; }
   err = ''; dlg.close(); render(); sync();
 }
+function loiMo() {   // danh sách dòng bị giữ lại
+  var L = dongLoi(); if (!L.length) { dlg.close(); return; }
+  box('Chưa gửi được', '<div class="in"><p>Các dòng này chỉ nằm trên máy này vì Google Sheet báo sai dữ liệu. Mọi thay đổi khác vẫn gửi bình thường.</p><div class="card">' + L.map(function (it) {
+    var r = D[it.t].find(function (x) { return x.id === it.id; }), a = r || it.d, k = it.t + ':' + esc(it.id), ten = F[it.t].ten;
+    return '<div class="row loid"><span class="g"><span class="t">' + esc(a.ten || a.vacxin || a.ai || ten) + '</span><br><span class="s">' + esc(ten.charAt(0).toUpperCase() + ten.slice(1)) + '</span><br><span class="s er">' + esc(it.loi) + '</span></span>' +
+      (r && !(it.t === 'gn' && phMa(r.phan) === 'mk') ? '<button class="link" data-lois="' + k + '">Sửa</button>' : '') + '<button class="link lob" data-lob="' + k + '">Bỏ</button></div>';
+  }).join('') + '</div><p class="hint">Sửa lại cho đúng rồi lưu, app sẽ tự gửi. Bỏ là xóa thay đổi này trên máy.</p></div>');
+}
 function settings() {
   var gd = '<div class="nend"><button class="btn full" data-act="nenMo" aria-expanded="false" aria-controls="nenDs">Giao diện: <span id="nenT">' + TENNEN[nen()] + '</span>' + ic('xuong') + '</button><div id="nenDs" role="group" aria-label="Giao diện" hidden>' + ['light', 'dark', ''].map(function (v) { return '<button data-nen="' + v + '" class="' + (nen() === v ? 'on' : '') + '" aria-pressed="' + (nen() === v) + '">' + TENNEN[v] + ic('dau') + '</button>'; }).join('') + '</div></div>';
-  box('Cài đặt', '<div class="in">' + (C.demo ? '<p>Đây là bản chạy thử với gia đình giả. Mọi thay đổi mất khi tải lại trang và không gửi đi đâu.</p>' + gd : '<p>' + (Q.length ? Q.length + ' thay đổi chưa gửi.' : 'Mọi thay đổi đã nằm trong Google Sheet.') + '</p><button class="btn full" data-act="sync">Tải lại từ Google Sheet</button><button class="btn full" data-act="nap">Nạp dữ liệu từ file</button><input type="file" id="napF" accept=".json,application/json" hidden><button class="btn full" data-act="rekey">Đổi mã</button>' + (lichApi() ? '<button class="btn full" data-act="lich">Nhắc qua lịch: <span id="lichT">' + lichChu()[0] + '</span></button>' : '') + gd + (fatal ? '<button class="btn del full" data-act="drop">Bỏ ' + Q.length + ' thay đổi bị lỗi</button>' : '') + '<button class="btn del full" data-act="out">Gỡ dữ liệu khỏi máy này</button><p class="er" id="er"></p><p class="hint">Máy giữ một bản sao để mở nhanh và dùng khi mất mạng.</p>') + '</div>');
+  box('Cài đặt', '<div class="in">' + (C.demo ? '<p>Đây là bản chạy thử với gia đình giả. Mọi thay đổi mất khi tải lại trang và không gửi đi đâu.</p>' + gd : '<p>' + (choGui().length ? choGui().length + ' thay đổi chưa gửi.' : dongLoi().length ? 'Các thay đổi khác đã nằm trong Google Sheet.' : 'Mọi thay đổi đã nằm trong Google Sheet.') + '</p>' + (dongLoi().length ? '<button class="btn full" data-act="loi">Xem ' + dongLoi().length + ' dòng chưa gửi được</button>' : '') + '<button class="btn full" data-act="sync">Tải lại từ Google Sheet</button><button class="btn full" data-act="nap">Nạp dữ liệu từ file</button><input type="file" id="napF" accept=".json,application/json" hidden><button class="btn full" data-act="rekey">Đổi mã</button>' + (lichApi() ? '<button class="btn full" data-act="lich">Nhắc qua lịch: <span id="lichT">' + lichChu()[0] + '</span></button>' : '') + gd + (tuChoi > 2 && choGui().length ? '<button class="btn del full" data-act="drop">Bỏ ' + choGui().length + ' thay đổi chưa gửi</button>' : '') + '<button class="btn del full" data-act="out">Gỡ dữ liệu khỏi máy này</button><p class="er" id="er"></p><p class="hint">Máy giữ một bản sao để mở nhanh và dùng khi mất mạng.</p>') + '</div>');
 }
 /* ---------- Nạp file dữ liệu: {loai:'gia-dinh-nap', nguoi:[...], dong:[{t,id,d}]}. Chỉ thêm, không sửa ghi chép đang có ---------- */
 var napL = [];
@@ -2270,7 +2296,11 @@ document.addEventListener('click', function (e) {
   else if (x.sub) { S.sub = x.sub; S.all = false; render(); }
   else if (x.mon) { S.m += Number(x.mon); if (S.m < 1) { S.m = 12; S.y--; } if (S.m > 12) { S.m = 1; S.y++; } S.day = ''; render(); }
   else if (x.day) { S.day = S.day === x.day ? '' : x.day; if (S.day) { f = pt(S.day); S.y = f[0]; S.m = f[1]; } render(); }
-  else if (x.open) { f = find(x.open); if (f[1] && f[0] === 'gp' && !(S.tab === 'gp' && S.gpp === f[1].id)) { S.tab = 'gp'; S.gps = []; S.gpn = ''; S.gpm = ''; S.gpp = f[1].id; render(); scrollTo(0, 0); } else if (f[1] && f[0] === 'gn' && phMa(f[1].phan) === 'thu') thuXem(f[1]); else if (f[1]) form(f[0], f[1]); }
+  else if (x.lob) {   // bỏ một dòng bị giữ lại, bấm hai lần
+    if (!x.sure) { x.sure = 1; b.textContent = 'Bấm lần nữa'; return; }
+    Q = Q.filter(function (it) { return !(it.loi && it.t + ':' + it.id === x.lob); }); ls.set('queue', JSON.stringify(Q)); rebuild(); render(); loiMo();
+  }
+  else if (x.lois || x.open) { if (x.lois) dlg.close(); f = find(x.lois || x.open); if (f[1] && f[0] === 'gp' && !(S.tab === 'gp' && S.gpp === f[1].id)) { S.tab = 'gp'; S.gps = []; S.gpn = ''; S.gpm = ''; S.gpp = f[1].id; render(); scrollTo(0, 0); } else if (f[1] && f[0] === 'gn' && phMa(f[1].phan) === 'thu') thuXem(f[1]); else if (f[1]) form(f[0], f[1]); }
   else if (x.tick) { f = find(x.tick); if (f[1]) doTick(f[0], f[1], x.cho); }
   else if (x.new) start(x.new, x.ai);
   else if (x.hinh !== undefined) { ed.v.hinh = x.hinh; cat = null; hinhUI(); }
@@ -2278,10 +2308,10 @@ document.addEventListener('click', function (e) {
   else if (ICHA[x.act]) ICHA[x.act]();
   else if (x.act) ({
     close: function () { dlg.close(); }, add: addMenu, settings: settings, all: function () { S.all = !S.all; render(); }, allmonth: function () { S.day = ''; render(); },
-    sync: function () { fatal = false; err = ''; if (dlg.open) dlg.close(); sync(); }, del: function () { del(b); }, rekey: function () { setup(); }, lich: function () { lichMo(); }, lichGui: function () { if (Q.length) sync(); else lichGui(true); }, lichTat: lichTat, nenMo: nenMo, baiLui: function () { var b = S.bai && baiTim(S.bai); S.bai = ''; if (!b) S.muc = ''; render(); scrollTo(0, (b ? S.baiY : S.mucY) || 0); }, allL: function () { S.allL = !S.allL; render(); }, khHet: function () { S.khHet = !S.khHet; render(); }, nhTc: nhTc, nhKhac: function () { form('xn', null, { ai: nh.k.ai, dot: nh.k.id, ngay: nh.k.ngay }); }, thuLai: function () { S.mo = false; S.ca = false; S.all = false; render(); scrollTo(0, 0); }, nap: function () { $('napF').click(); }, anh: function () { $('anhF').click(); }, napOk: function () { if (push(napL)) { napL = []; dlg.close(); } else $('er').textContent = 'Máy hết chỗ lưu tạm, chưa nạp được.'; },
+    sync: function () { if (b.id === 'sync' && !err && dongLoi().length) { loiMo(); return; } err = ''; if (dlg.open) dlg.close(); sync(); }, loi: loiMo, del: function () { del(b); }, rekey: function () { setup(); }, lich: function () { lichMo(); }, lichGui: function () { if (choGui().length) sync(); else lichGui(true); }, lichTat: lichTat, nenMo: nenMo, baiLui: function () { var b = S.bai && baiTim(S.bai); S.bai = ''; if (!b) S.muc = ''; render(); scrollTo(0, (b ? S.baiY : S.mucY) || 0); }, allL: function () { S.allL = !S.allL; render(); }, khHet: function () { S.khHet = !S.khHet; render(); }, nhTc: nhTc, nhKhac: function () { form('xn', null, { ai: nh.k.ai, dot: nh.k.id, ngay: nh.k.ngay }); }, thuLai: function () { S.mo = false; S.ca = false; S.all = false; render(); scrollTo(0, 0); }, nap: function () { $('napF').click(); }, anh: function () { $('anhF').click(); }, napOk: function () { if (push(napL)) { napL = []; dlg.close(); } else $('er').textContent = 'Máy hết chỗ lưu tạm, chưa nạp được.'; },
     gpLui: function () { var a = (S.gps || []).pop() || ['', '', 0]; S.gpp = a[0]; S.gpn = a[1]; S.gpm = a[3] || ''; render(); scrollTo(0, a[2]); }, gpHoi: function () { S.gph = !S.gph; render(); },
     anhSD: function () { anhBox(true); }, anhLuu: anhLuu, mauTiem: function () { mau(genT); }, mauMoc: function () { mau(genM); },
-    drop: function () { Q = []; ls.set('queue', '[]'); fatal = false; err = ''; rebuild(); render(); dlg.close(); sync(); },
+    drop: function () { if (!x.sure) { x.sure = 1; $('er').textContent = choGui().length + ' thay đổi chưa gửi sẽ mất. Bấm lần nữa để bỏ.'; return; } Q = dongLoi(); ls.set('queue', JSON.stringify(Q)); nghi = 0; tuChoi = 0; err = ''; rebuild(); render(); dlg.close(); sync(); },
     out: function () { if (Q.length && !x.sure) { x.sure = 1; $('er').textContent = 'Còn ' + Q.length + ' thay đổi chưa gửi sẽ mất. Bấm lần nữa để gỡ.'; return; } mkKhoaLai(); ['data', 'queue', 'key', 'lichma', 'lichdau', 'lichtt'].forEach(ls.del); base = null; Q = []; rebuild(); render(); setup(); }
   }[x.act])();
 });
