@@ -143,7 +143,7 @@ var S = { tab: 'home', who: '', sub: 'chung', y: 0, m: 0, day: '', all: false, g
 function apply(dst, items) {
   items.forEach(function (it) {
     if (it.mat || (it.x && it.xd)) return;   // đang chờ người dùng chọn
-    var L = dst[it.t], i = L.findIndex(function (r) { return r.id === it.id; });
+    var L = dst[it.t] = dst[it.t] || [], i = L.findIndex(function (r) { return r.id === it.id; });
     if (it.x) { if (i >= 0) L.splice(i, 1); return; }
     if (i < 0) { if (it.n) L.push(Object.assign({ id: it.id }, it.d)); return; }
     var old = L[i].ten; Object.assign(L[i], it.d);
@@ -164,7 +164,7 @@ var veTho = function (t, r) {   // từ dòng đang hiện về đúng dạng tr
   if (t === 'gp') { o.goi = [r.goi, r.tg ? '(' + r.tg + ')' : ''].filter(Boolean).join(' '); delete o.tg; } return o;
 };
 function rebuild() { dung(); timLa(); }
-function dung() { D = JSON.parse(JSON.stringify(base || {})); TB.forEach(function (t) { D[t] = D[t] || []; }); apply(D, Q);
+function dung() { D = JSON.parse(JSON.stringify(base || {})); TB.forEach(function (t) { D[t] = D[t] || []; }); D.tx = D.tx || []; apply(D, Q);
   TB.forEach(function (t) { D[t] = D[t].filter(function (r) { return !r.sua || Object.keys(r).some(function (k) { return k !== 'id' && k !== 'sua' && r[k] !== ''; }); }); });   // dòng bị xóa trắng trong Sheet, chỉ còn dấu ai sửa
   locSo();
   /* Tên thường gọi nằm chung cột Cách gọi trong Sheet, dạng "Cô Hai (Bi)" */
@@ -172,6 +172,7 @@ function dung() { D = JSON.parse(JSON.stringify(base || {})); TB.forEach(functio
 function names(s) { return String(s || '').split(',').map(function (x) { return x.trim(); }).filter(Boolean); }
 var rid = function () { var a = new Uint8Array(9); crypto.getRandomValues(a); return 'a' + Array.from(a, function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); };
 function push(items) {
+  items = txGoi(items).concat(items);   // xóa thì chép vào Thùng rác trước
   var ds = dauSua(); items = items.map(function (it) { return it.x || !it.d ? it : Object.assign({}, it, { d: Object.assign({}, it.d, { sua: ds }) }); });
   if (C.demo) { apply(base, items); rebuild(); render(); return true; }
   var next = Q.slice();
@@ -287,7 +288,7 @@ function sync() {
       var moi = JSON.stringify(r.data), khac = send || hut.length || err || moi !== ls.get('data'); err = ''; tuChoi = 0; lanDoc = Date.now();
       base = r.data; ls.set('data', moi); theoTen(cu); if (soat) { daDoc = true; xungDot(cu); }
       if (khac || soat || drawn !== today()) { rebuild(); render(); } else bar();   // không có gì mới thì không vẽ lại
-      if (choGui().length) sync(); else lichGui();
+      if (!choGui().length) txDon(); if (choGui().length) sync(); else lichGui();
     })
     .catch(function (e) { if (ph !== phien) return; net = false; later(loiMang(e)); })
     .finally(function () { clearTimeout(t); });
@@ -2809,7 +2810,7 @@ function save() {
 function del(b) {
   if (ed.t === 'tv') { var n = TB.reduce(function (s, t) { return s + (t === 'tv' ? 0 : of(t, ed.r.ten).length); }, 0); if (n) { $('er').textContent = 'Còn ' + n + ' ghi chép của ' + ed.r.ten + '. Cần xóa các ghi chép đó trước.'; return; } }
   var con = ed.t === 'kk' ? D.xn.filter(function (x) { return x.dot === ed.id; }) : [];
-  if (!ed.del) { ed.del = true; b.textContent = 'Bấm lần nữa để xóa' + (con.length ? ' cả ' + con.length + ' kết quả' : ''); return; }
+  if (!ed.del) { ed.del = true; b.textContent = 'Bấm lần nữa để xóa' + (con.length ? ' cả ' + con.length + ' kết quả' : ''); if (BAN4() && !$('txH')) dlg.querySelector('.acts').insertAdjacentHTML('afterend', '<p class="hint" id="txH" role="status">Xóa rồi vẫn lấy lại được trong ' + TXN + ' ngày, ở Cài đặt > Thùng rác.</p>'); return; }
   var H = thoHet(), tim = function (B, t, id) { return boId((B[t] || []).find(function (r) { return r.id === id; })); };   // kèm bản lúc bấm, để biết máy kia có vừa sửa không
   if (push([{ t: ed.t, id: ed.id, x: 1, g: tim(H, ed.t, ed.id), g0: tim(base, ed.t, ed.id) }].concat(con.map(function (x) { return { t: 'xn', id: x.id, x: 1, theo: ed.id, gx: tim(H, 'xn', x.id) }; })))) { nhapXoa(); dlg.close(); }
 }
@@ -2870,6 +2871,7 @@ function xdChon(v) {
   var kieu = v.split(':')[0], khoa = v.slice(kieu.length + 1), i = Q.findIndex(function (it) { return (it.xd || it.mat) && it.t + ':' + it.id === khoa; }), it = Q[i]; if (!it) { loiMo(); return; }
   if (it.mat || it.x) {
     var moi = kieu === 'them' ? [{ t: it.t, id: it.id, n: 1, d: Object.assign({}, it.mat, it.d) }] : kieu === 'xoa' ? (it.t === 'kk' ? (base.xn || []).filter(function (r) { return r.dot === it.id; }).map(function (r) { return { t: 'xn', id: r.id, x: 1 }; }) : []).concat({ t: it.t, id: it.id, x: 1 }) : [];
+    var ds = dauSua(); if (kieu === 'xoa') moi = txGoi(moi).map(function (y) { y.d.sua = ds; return y; }).concat(moi);
     Q = Q.slice(0, i).concat(moi, Q.slice(i + 1)); ls.set('queue', JSON.stringify(Q)); rebuild(); render(); loiMo(); sync(); return;
   }
   var n = { t: it.t, id: it.id, d: Object.assign({}, it.d, kieu === 'ghep' ? xdGhep(it) : {}), g: Object.assign({}, it.g, it.xd) };
@@ -2938,7 +2940,7 @@ function suaMo() {   // 50 thay đổi mới nhất. Từ 4 dòng cùng loại l
     var duoi = (a.s.ai || 'Chưa rõ ai') + ' sửa lúc ' + a.s.gio + (a.n ? '' : ' · ' + a.loai), trong = '<span class="g"><span class="t">' + esc(a.n ? a.n + ' ' + a.loai : (a.t !== 'tv' && a.r.ai ? a.r.ai + ': ' : '') + tenDong(a.t, a.r)) + '</span><br><span class="s">' + esc(duoi) + '</span></span>';
     h += a.n ? '<div class="row">' + trong + '</div>' : '<button class="row" data-kqm="' + a.t + ':' + esc(a.r.id) + '">' + trong + '</button>';
   });
-  box('Thay đổi gần đây', '<div class="in">' + (toi() || C.demo ? '' : '<button class="btn full" data-act="toiMo">Chọn máy này của ai</button>') + (h ? h + '</div>' : '<p>Chưa có thay đổi nào được ghi lại.</p>') + '<p class="hint">Mỗi dòng chỉ giữ lần sửa cuối. App không ghi việc xóa, việc sửa thẳng trong Google Sheet và các thay đổi trước khi có mục này.</p></div>');
+  box('Thay đổi gần đây', '<div class="in">' + (toi() || C.demo ? '' : '<button class="btn full" data-act="toiMo">Chọn máy này của ai</button>') + (h ? h + '</div>' : '<p>Chưa có thay đổi nào được ghi lại.</p>') + '<p class="hint">Mỗi dòng chỉ giữ lần sửa cuối. Dòng đã xóa nằm ở Cài đặt > Thùng rác. App không ghi việc sửa thẳng trong Google Sheet và các thay đổi trước khi có mục này.</p></div>');
 }
 function toiMo() {
   box('Máy này của ai', '<div class="in"><p>App ghi tên này kèm giờ mỗi khi máy này lưu thay đổi. Mỗi điện thoại chọn một lần.</p><div class="card">' + D.tv.map(function (p) {
@@ -3015,6 +3017,76 @@ function timMo() {
   timVe(); $('tatTim').focus(); $('tatTim').select();
 }
 dlg.addEventListener('input', function (e) { if (e.target.id === 'tatTim') timVe(); });
+
+/* ---------- Thùng rác: dòng bị xóa được chép vào trang tính "Thùng rác" (bảng tx) trước khi xóa, giữ 30 ngày.
+   Cả đợt khám và các kết quả của nó nằm chung một mục. Ô Google Sheet nhận tối đa 5.000 ký tự nên nội dung cắt thành nhiều cột,
+   mỗi đoạn bọc trong dấu | để Sheet không bỏ khoảng trắng ở hai đầu ---------- */
+var TXN = 30, TXC = 'abcdefghij'.split('').map(function (c) { return 'n' + c; }), TXD = 4800;
+F.tx = { ten: 'mục trong Thùng rác', f: [] };   // ngoài TB: không vào tìm kiếm, sao lưu, đếm ghi chép
+COT.tx = ['Thùng rác', { ten: ['Tên', 's'], loai: ['Loại', 's'], ai: ['Của ai', 's'], anh: ['Ảnh', 's'], sua: ['Xóa lúc', 's'] }];
+TXC.forEach(function (c, i) { COT.tx[1][c] = ['Nội dung ' + (i + 1), 's']; });
+var txId = function (id) { return ('x' + id).slice(0, 40); };
+function txGoi(items) {   // các dòng thùng rác cần ghi kèm khi xóa
+  var xoa = items.filter(function (it) { return it.x && it.t !== 'tx'; }); if (!xoa.length || !base || !BAN4()) return [];
+  var X = thoHet(), dong = function (it) { return X[it.t].find(function (r) { return r.id === it.id; }); }, dot = xoa.filter(function (it) { return it.t === 'kk'; }).map(function (it) { return it.id; }), ra = [];
+  var cha = function (it) { var r = it.t === 'xn' && dong(it); return it.theo || (r && dot.indexOf(r.dot) >= 0 ? r.dot : ''); };
+  xoa.forEach(function (it) {
+    var r = dong(it); if (!r || cha(it)) return;
+    var L = [[it.t, it.id, boId(r)]].concat(xoa.filter(function (c) { return c !== it && cha(c) === it.id && dong(c); }).map(function (c) { return [c.t, c.id, boId(dong(c))]; })), anh = L[0][2].hinh || '';
+    L.forEach(function (x) { Object.keys(x[2]).forEach(function (k) { if (x[2][k] === '' || (k === 'hinh' && x[2] === L[0][2])) delete x[2][k]; }); });
+    var s = JSON.stringify(L), d = { ten: tenDong(it.t, r), loai: loaiDong(it.t, r), ai: r.ai || '', anh: anh }; if (s.length > TXD * TXC.length) return;
+    TXC.forEach(function (c, i) { var y = s.slice(i * TXD, (i + 1) * TXD); d[c] = y && '|' + y + '|'; });
+    ra.push({ t: 'tx', id: txId(it.id), n: 1, d: d });
+  });
+  return ra;
+}
+function txMo(r) {   // [[bảng, id, dòng], …], dòng đầu là dòng chính. Hỏng thì null
+  try {
+    var L = JSON.parse(TXC.map(function (c) { return String(r[c] || '').replace(/^\||\|$/g, ''); }).join(''));
+    if (!L.length || !L.every(function (x) { return TB.indexOf(x[0]) >= 0 && /^[\w-]{4,40}$/.test(x[1]) && x[2] && typeof x[2] === 'object'; })) return null;
+    if (r.anh) L[0][2].hinh = r.anh;
+    var cu = L[0][2].ai; if (cu && r.ai && cu !== r.ai) L.forEach(function (x) { if (x[2].ai === cu) x[2].ai = r.ai; });   // người đã đổi tên gọi từ lúc xóa
+    return L;
+  } catch (e) { return null; }
+}
+var txDs = function () {   // mục đang có thể lấy lại, mới xóa ở trên. Dòng gốc còn trong app thì không phải đã xóa
+  return (D.tx || []).map(function (r) { var L = txMo(r), s = suaDoc(r.sua); return L && { r: r, L: L, s: s, con: s ? TXN - (dn(today()) - dn(s.ng)) : TXN }; }).filter(function (o) { return o && o.con >= 0 && !D[o.L[0][0]].some(function (x) { return x.id === o.L[0][1]; }); }).sort(function (a, b) { var x = a.s ? a.s.ng + a.s.gio : '', y = b.s ? b.s.ng + b.s.gio : ''; return x < y ? 1 : x > y ? -1 : 0; });
+};
+function txDon() {   // sau khi đồng bộ xong: bỏ mục quá 30 ngày và mục mà dòng gốc đã có lại
+  if (C.demo || Q.length) return;
+  var L = (D.tx || []).filter(function (r) { var s = suaDoc(r.sua), g = txMo(r); return (s && dn(today()) - dn(s.ng) > TXN) || (g && D[g[0][0]].some(function (x) { return x.id === g[0][1]; })); });
+  if (L.length) push(L.slice(0, 50).map(function (r) { return { t: 'tx', id: r.id, x: 1 }; }));
+}
+var txDuoi = function (o) { return [o.r.loai, o.L.length > 1 ? 'kèm ' + (o.L.length - 1) + ' kết quả' : ''].filter(Boolean).join(', '); };
+var txTen = function (o) { return (o.L[0][0] !== 'tv' && o.r.ai ? o.r.ai + ': ' : '') + o.r.ten; };
+var txCon = function (n) { return n < 1 ? 'Ngày cuối' : 'Còn ' + n + ' ngày'; };
+function txHop() {
+  var L = txDs(), ng = null, h = '';
+  if (!BAN4()) { box('Thùng rác', '<div class="in">' + CAN4 + '</div>'); return; }
+  L.forEach(function (o) {
+    var d = o.s ? o.s.ng : ''; if (d !== ng) { h += (ng === null ? '' : '</div>') + '<h2>' + (!d ? 'Chưa rõ ngày' : d === today() ? 'Xóa hôm nay' : 'Xóa ' + thu(d).toLowerCase() + ', ' + dmy(d)) + '</h2><div class="card">'; ng = d; }
+    h += '<button class="row" data-tx="' + esc(o.r.id) + '"><span class="g"><span class="t">' + esc(txTen(o)) + '</span><br><span class="s">' + esc(hoa(txDuoi(o)) + (o.s ? ' · ' + (o.s.ai || 'Chưa rõ ai') + ' xóa lúc ' + o.s.gio : '')) + '</span></span><span class="when' + (o.con < 4 ? ' late' : '') + '">' + txCon(o.con) + '</span></button>';
+  });
+  box('Thùng rác', '<div class="in">' + (h ? '<p class="hint">Bấm vào một mục để xem và lấy lại. Quá ' + TXN + ' ngày thì app xóa hẳn.</p>' + h + '</div><button class="btn del full" data-act="txHet">Dọn sạch thùng rác</button>' : '<p>Chưa có gì trong thùng rác. Dòng bị xóa trong app sẽ nằm ở đây ' + TXN + ' ngày.</p>') +
+    '<p class="hint">Dòng xóa thẳng trong Google Sheet không vào đây.</p></div>');
+}
+function txXem(id) {
+  var o = txDs().find(function (x) { return x.r.id === id; }); if (!o) { txHop(); return; }
+  var t = o.L[0][0], r = o.L[0][2], f = t === 'gn' ? PH[phMa(r.phan)].f : F[t].f;
+  var O = f.filter(function (x) { return r[x[0]] !== undefined && r[x[0]] !== '' && x[0] !== 'dot' && x[0] !== 'ma' && ['text', 'area', 'date', 'num', 'pick', 'who', 'whos', 'tel', 'time', 'mons'].indexOf(x[2]) >= 0; });
+  box(o.r.ten, '<div class="in"><p class="s">' + esc(hoa(txDuoi(o))) + (o.s ? '. ' + esc(o.s.ai || 'Chưa rõ ai') + ' xóa lúc ' + o.s.gio + ', ' + dmy(o.s.ng) : '') + '. ' + txCon(o.con) + '.</p><div class="card pad">' + (O.map(function (x) { return '<div class="xdo"><b>' + esc(x[1].replace(/ \(.*\)$/, '')) + '</b><p>' + esc(xdXem(t, x, x[0], r[x[0]], [r])) + '</p></div>'; }).join('') || '<p class="s">Không có nội dung khác.</p>') + '</div>' +
+    '<button class="btn main full" data-txl="' + esc(id) + '">Lấy lại' + (o.L.length > 1 ? ' cả đợt khám' : '') + '</button><button class="btn del full" data-txb="' + esc(id) + '">Xóa hẳn</button><button class="btn full" data-act="txHop">Về thùng rác</button></div>');
+}
+function txLay(id) {
+  var o = txDs().find(function (x) { return x.r.id === id; }); if (!o) { txHop(); return; }
+  if (!push(o.L.map(function (x) { return { t: x[0], id: x[1], n: 1, d: x[2] }; }).concat({ t: 'tx', id: id, x: 1 }))) return;
+  var g = o.L[0];
+  box('Đã lấy lại', '<div class="in"><p>' + esc(txTen(o)) + ' đã về chỗ cũ.</p><button class="btn main full" data-kqm="' + g[0] + ':' + esc(g[1]) + '">Mở mục này</button><button class="btn full" data-act="txHop">Về thùng rác</button></div>');
+}
+function txBo(b, id) {   // xóa hẳn một mục, hoặc cả thùng rác khi không có id
+  if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = id ? 'Bấm lần nữa để xóa hẳn' : 'Bấm lần nữa để xóa hẳn tất cả'; return; }
+  if (push((id ? [{ id: id }] : D.tx).map(function (r) { return { t: 'tx', id: r.id, x: 1 }; }))) txHop();
+}
 
 /* ---------- Sao lưu ra file và khôi phục. Khôi phục không bao giờ xóa dòng nào ---------- */
 var SL = 'gia-dinh-sao-luu', slF = null, kpL = [];
@@ -3122,6 +3194,7 @@ function trongMo() {
 }
 Object.assign(ICHA, {
   trongOk: function () { var b = dlg.querySelector('[data-act=trongOk]'); if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = 'Bấm lần nữa để bỏ bản trên máy'; return; } trongNhan = true; dlg.close(); sync(); },
+  txHop: txHop, txHet: function () { txBo(dlg.querySelector('[data-act=txHet]')); },
   tim: timMo, suaMo: suaMo, toiMo: toiMo, slMo: slMo, slLuu: slLuu, kpOk: kpOk, kpChon: function () { $('kpF').click(); },
   kpHet: function () { var L = kpO(), v = L.some(function (o) { return !o.checked; }); L.forEach(function (o) { o.checked = v; }); kpDem(); }
 });
@@ -3182,7 +3255,7 @@ function nhaSl(t) {
 
 function settings() {
   var gd = '<div class="nend"><button class="btn full" data-act="nenMo" aria-expanded="false" aria-controls="nenDs">Giao diện: <span id="nenT">' + TENNEN[nen()] + '</span>' + ic('xuong') + '</button><div id="nenDs" role="group" aria-label="Giao diện" hidden>' + ['light', 'dark', ''].map(function (v) { return '<button data-nen="' + v + '" class="' + (nen() === v ? 'on' : '') + '" aria-pressed="' + (nen() === v) + '">' + TENNEN[v] + ic('dau') + '</button>'; }).join('') + '</div></div>';
-  box('Cài đặt', '<div class="in">' + (C.demo ? '<p>Đây là bản chạy thử với gia đình giả. Mọi thay đổi mất khi tải lại trang và không gửi đi đâu.</p>' + gd : '<p>' + (choGui().length ? choGui().length + ' thay đổi chưa gửi.' : dongLoi().length ? 'Các thay đổi khác đã nằm trong Google Sheet.' : 'Mọi thay đổi đã nằm trong Google Sheet.') + '</p>' + (dongLoi().length ? '<button class="btn full" data-act="loi">Xem ' + dongLoi().length + ' dòng chưa gửi được</button>' : '') + '<button class="btn full" data-act="sync">Tải lại từ Google Sheet</button><button class="btn full" data-act="nap">Nạp dữ liệu từ file</button><input type="file" id="napF" accept=".json,application/json" hidden><button class="btn full" data-act="slMo">Sao lưu và khôi phục</button><button class="btn full" data-act="suaMo">Thay đổi gần đây</button><button class="btn full" data-act="toiMo">Máy này của: ' + esc(toi() ? toi().ten : 'chưa chọn') + '</button><button class="btn full" data-act="rekey">Đổi mã</button>' + (lichApi() ? '<button class="btn full" data-act="lich">Nhắc qua lịch: <span id="lichT">' + lichChu()[0] + '</span></button>' : '') + gd + (tuChoi > 2 && choGui().length ? '<button class="btn del full" data-act="drop">Bỏ ' + choGui().length + ' thay đổi chưa gửi</button>' : '') + '<button class="btn del full" data-act="out">Gỡ dữ liệu khỏi máy này</button><p class="er" id="er"></p><p class="hint">Máy giữ một bản sao để mở nhanh và dùng khi mất mạng.<span id="banT"></span></p>') + '</div>');
+  box('Cài đặt', '<div class="in">' + (C.demo ? '<p>Đây là bản chạy thử với gia đình giả. Mọi thay đổi mất khi tải lại trang và không gửi đi đâu.</p>' + '<button class="btn full" data-act="txHop">Thùng rác' + (txDs().length ? ': ' + txDs().length + ' mục' : '') + '</button>' + gd : '<p>' + (choGui().length ? choGui().length + ' thay đổi chưa gửi.' : dongLoi().length ? 'Các thay đổi khác đã nằm trong Google Sheet.' : 'Mọi thay đổi đã nằm trong Google Sheet.') + '</p>' + (dongLoi().length ? '<button class="btn full" data-act="loi">Xem ' + dongLoi().length + ' dòng chưa gửi được</button>' : '') + '<button class="btn full" data-act="sync">Tải lại từ Google Sheet</button><button class="btn full" data-act="nap">Nạp dữ liệu từ file</button><input type="file" id="napF" accept=".json,application/json" hidden><button class="btn full" data-act="slMo">Sao lưu và khôi phục</button><button class="btn full" data-act="suaMo">Thay đổi gần đây</button>' + '<button class="btn full" data-act="txHop">Thùng rác' + (txDs().length ? ': ' + txDs().length + ' mục' : '') + '</button>' + '<button class="btn full" data-act="toiMo">Máy này của: ' + esc(toi() ? toi().ten : 'chưa chọn') + '</button><button class="btn full" data-act="rekey">Đổi mã</button>' + (lichApi() ? '<button class="btn full" data-act="lich">Nhắc qua lịch: <span id="lichT">' + lichChu()[0] + '</span></button>' : '') + gd + (tuChoi > 2 && choGui().length ? '<button class="btn del full" data-act="drop">Bỏ ' + choGui().length + ' thay đổi chưa gửi</button>' : '') + '<button class="btn del full" data-act="out">Gỡ dữ liệu khỏi máy này</button><p class="er" id="er"></p><p class="hint">Máy giữ một bản sao để mở nhanh và dùng khi mất mạng.<span id="banT"></span></p>') + '</div>');
   if (!C.demo && self.caches) caches.open('gia-dinh-bo').then(function (c) { return c.match('app.js'); }).then(function (r) { var d = r && new Date(r.headers.get('last-modified')); if (d && !isNaN(d) && $('banT')) $('banT').textContent = ' Bản app: ' + z2(d.getHours()) + ':' + z2(d.getMinutes()) + ' ngày ' + z2(d.getDate()) + '/' + z2(d.getMonth() + 1) + '/' + d.getFullYear() + '.'; }).catch(function () {});
 }
 /* ---------- Nạp file dữ liệu: {loai:'gia-dinh-nap', nguoi:[...], dong:[{t,id,d}]}. Chỉ thêm, không sửa ghi chép đang có ---------- */
@@ -3333,6 +3406,7 @@ document.addEventListener('click', function (e) {
   else if (x.tbk) { tbBo[x.tbk] = !tbBo[x.tbk]; tbVe(); }
   else if (x.noiten) { f = JSON.parse(x.noiten); noiTen(f[0], f[1]); }
   else if (x.boten) { ls.set('boten', JSON.stringify(ls.json('boten', []).concat(x.boten))); rebuild(); bar(); tenMo(); }
+  else if (x.tx) txXem(x.tx); else if (x.txl) txLay(x.txl); else if (x.txb) txBo(b, x.txb);
   else if (x.kqm) { f = x.kqm.indexOf(':'); moDong(x.kqm.slice(0, f), x.kqm.slice(f + 1)); }
   else if (x.kqt) {
     sang('ich'); S.ich = x.kqt; if (x.kqt === 'tr') { S.tr = x.kqv; S.trL = ''; S.docY = 0; } else if (x.kqt === 'choi') { S.cAi = x.kqa; S.cTen = x.kqv; S.cCho = ''; } else { S.lg = x.kqv; S.lgt = 'choi'; S.lgb = ''; S.lgq = 0; S.lgY = 0; } render(); scrollTo(0, 0);
