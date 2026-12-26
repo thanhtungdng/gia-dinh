@@ -147,3 +147,204 @@ Mì Quảng|Món nước|mì Quảng, tôm, thịt heo, đậu phộng`.split('\
   };
   window.MAU.viecnha = ['Thay lõi lọc nước', 'Vệ sinh máy lạnh', 'Vệ sinh máy giặt', 'Đổi bình gas', 'Vệ sinh tủ lạnh', 'Thay nhớt xe máy', 'Giặt rèm, ga giường', 'Kiểm tra bình chữa cháy'];
 })();
+
+/* Trò chơi theo tháng tuổi: từ tháng | đến trước tháng | chỗ chơi | tên | cách chơi | giúp con | lưu ý.
+   Soạn lại từ gợi ý của CDC (Milestone checklists, bản 10/2025) và trò dân gian. Khoảng tuổi là ước lượng, không phải chuẩn. */
+window.MAU.choi = `0|4|Trong nhà|Nói chuyện qua lại|Đưa mặt lại gần con khoảng một gang tay, nói một câu rồi dừng lại chờ. Con ê a thì đáp lại đúng tiếng đó.|Giao tiếp, nhìn mặt người|
+0|4|Trong nhà|Nằm sấp ngắm đồ chơi|Đặt con nằm sấp lúc thức, để món đồ chơi ngang tầm mắt. Mỗi lần một hai phút, con mệt thì nghỉ.|Cổ, vai, lưng|Chỉ nằm sấp khi con thức và có người lớn ngồi cạnh.
+0|4|Trong nhà|Nhìn theo đồ vật|Cầm món đồ màu nổi, đưa chậm sang trái, sang phải, rồi lên xuống trước mặt con.|Nhìn theo vật đang chuyển động|
+0|6|Trong nhà|Tập tay chân theo bài hát|Con nằm ngửa, nhẹ nhàng co duỗi tay chân con theo nhịp một bài hát quen.|Vận động, nghe nhịp điệu|Làm nhẹ, con gồng hoặc khóc thì dừng.
+0|6|Trong nhà|Bế đi xem nhà|Bế con đi quanh nhà, dừng ở cửa sổ, chậu cây, tấm ảnh và gọi tên từng thứ.|Nghe tiếng nói, quan sát|
+3|7|Trong nhà|Với đồ chơi trên chăn|Trải chăn, đặt vài món an toàn vừa tầm để con với và đạp.|Phối hợp mắt và tay|Đồ phải to hơn miệng con, không có dây dài hay chi tiết rời.
+3|8|Trong nhà|Soi gương|Bế con trước gương, chỉ mắt, mũi, miệng của con rồi của mình, làm vài nét mặt khác nhau.|Nhận ra khuôn mặt, cảm xúc|
+4|9|Trong nhà|Nhại tiếng nhau|Con phát ra âm nào thì lặp lại âm đó, rồi thêm một âm mới và chờ con thử.|Tập nói, thay phiên|
+5|10|Trong nhà|Đồ chơi ngoài tầm tay|Đặt món con thích cách tay con một chút để con lật, trườn hoặc bò tới lấy.|Lật, trườn, bò|Chơi dưới sàn, không chơi trên giường.
+6|12|Trong nhà|Ú òa|Lấy khăn mỏng che mặt mình rồi mở ra, nói “ú òa”. Sau đó để con tự kéo khăn.|Biết đồ vật vẫn còn khi bị che|
+6|12|Trong nhà|Giấu đồ dưới khăn|Cho con thấy món đồ chơi, phủ khăn lên rồi hỏi “Đâu rồi?”. Chờ con giở khăn.|Ghi nhớ, tìm kiếm|
+7|14|Trong nhà|Kéo cưa lừa xẻ|Ngồi đối diện, nắm hai tay con, kéo đẩy nhẹ theo lời “Kéo cưa lừa xẻ, ông thợ nào khỏe…”.|Giữ thăng bằng khi ngồi, nghe vần|Kéo nhẹ từ khuỷu tay, không giật cổ tay con.
+8|15|Trong nhà|Đổ ra, bỏ vào|Cho con một cái hộp và vài món đồ to. Đổ ra rồi cùng con bỏ lại từng món.|Khéo tay, hiểu trong và ngoài|Không dùng hạt, nút áo, pin hay đồng xu.
+8|15|Trong nhà|Đến lượt con, đến lượt ba mẹ|Lăn quả bóng qua lại, mỗi lần nói “đến lượt con”, “đến lượt mẹ”.|Biết chờ lượt|
+9|16|Trong nhà|Dàn trống nhà bếp|Lật úp nồi, hộp nhựa, đưa con cái thìa gỗ để gõ. Gõ nhanh, gõ chậm cho con bắt chước.|Nghe nhịp, phối hợp tay|
+9|18|Trong nhà|Vỗ tay, vẫy tay|Hát một bài có động tác, làm chậm để con làm theo: vỗ tay, vẫy tay, chỉ đầu.|Bắt chước, giao tiếp bằng cử chỉ|
+12|20|Trong nhà|Xây tháp rồi đẩy đổ|Xếp ba bốn khối chồng lên nhau, để con đẩy đổ, rồi mời con xếp lại.|Khéo tay, nguyên nhân và kết quả|
+12|24|Trong nhà|Đồ này để làm gì|Đưa con cái mũ, cái lược, cái thìa và làm mẫu. Lần sau chờ con tự làm.|Hiểu công dụng đồ vật, từ mới|
+12|24|Ngoài trời|Đi dạo gọi tên|Đi chậm, chỉ con chó, xe, lá cây, gọi tên rồi dừng lại cho con nói theo.|Từ mới, quan sát|Nắm tay con khi ở gần đường xe chạy.
+15|30|Trong nhà|Cho gấu ăn|Lấy thìa và chén, giả vờ đút cho gấu bông. Hỏi “Gấu no chưa?” rồi để con đút.|Chơi giả vờ, quan tâm người khác|
+15|30|Trong nhà|Phụ việc nhỏ|Nhờ con bỏ đồ bẩn vào giỏ, lấy khăn, cất đồ chơi. Mỗi lần chỉ một việc.|Nghe và làm theo, tự tin|
+18|36|Ngoài trời|Đá bóng, lăn bóng|Đá qua đá lại bằng bóng mềm. Con quen rồi thì đặt hai chai nhựa làm khung thành.|Chạy, giữ thăng bằng|Chơi xa đường và hồ nước.
+18|36|Trong nhà|Vẽ nguệch ngoạc|Dán tờ giấy lớn xuống sàn, đưa con bút sáp to. Hỏi con vừa vẽ gì, không cần sửa.|Cầm bút, tưởng tượng|
+18|36|Ngoài trời|Chuẩn bị, sẵn sàng, chạy|Đứng ở vạch, đếm “chuẩn bị, sẵn sàng, chạy!” rồi cùng chạy tới một cái cây.|Nghe hiệu lệnh, vận động|
+24|42|Trong nhà|Dung dăng dung dẻ|Nắm tay con đi vòng quanh nhà và đọc bài đồng dao, đến câu cuối thì cùng ngồi thụp xuống.|Nhịp điệu, nghe hiệu lệnh|
+24|42|Trong nhà|Tìm màu|Nói “Tìm cho mẹ thứ gì màu đỏ”. Con tìm được ba món thì đổi màu.|Nhận màu, vận động|
+24|48|Trong nhà|Đổ nước, múc nước|Cho con vài cái ly, phễu và thau nước nhỏ để múc, đổ, so nhiều ít.|Khéo tay, hiểu to nhỏ, đầy vơi|Luôn ngồi cạnh con. Chơi xong đổ hết nước ngay.
+30|48|Trong nhà|Mặc đồ đóng vai|Lấy mũ, túi, áo cũ cho con làm bác sĩ, người bán hàng. Ba mẹ làm khách.|Ngôn ngữ, tưởng tượng|
+30|54|Ngoài trời|Đi săn lá cây|Mang theo cái túi, tìm lá to, lá nhỏ, lá vàng. Về nhà xếp thành hình con vật.|So sánh, quan sát|Rửa tay sau khi chơi.
+36|60|Trong nhà|Đếm bậc, đếm bước|Đếm bậc cầu thang, số bước tới cửa, số quả trong rổ. Cho con đoán trước rồi đếm lại.|Số đếm|
+36|60|Trong nhà|Bếp trưởng nhí|Cho con nhặt rau, khuấy bột, xếp trứng vào khay và kể lại từng bước.|Khéo tay, trình tự|Để con xa bếp nóng và dao.
+36|60|Trong nhà|Rồi sao nữa|Đọc truyện đến đoạn hay thì dừng, hỏi con chuyện gì xảy ra tiếp theo.|Ngôn ngữ, suy đoán|
+36|72|Ngoài trời|Mèo đuổi chuột|Một người làm mèo, một người làm chuột, chạy vòng quanh cây hoặc quanh nhóm người đang nắm tay.|Chạy, đổi hướng, theo luật|
+36|72|Trong nhà|Chi chi chành chành|Xòe bàn tay, con đặt ngón trỏ vào. Đọc bài đồng dao, hết câu cuối thì nắm lại, con rút tay thật nhanh.|Phản xạ, nghe vần|
+48|84|Trong nhà|Làm theo lời tôi nói|Chỉ làm khi nghe câu “Mẹ bảo…”. Nói thiếu hai chữ đó mà con làm theo thì đổi người ra lệnh.|Lắng nghe, tự kiềm chế|
+48|84|Trong nhà|Tôi nhìn thấy|Nói “Tôi nhìn thấy một thứ tròn và màu xanh”. Con đoán, rồi đổi lượt.|Quan sát, mô tả|
+48|84|Trong nhà|Món nào biến mất|Bày năm món đồ, cho con nhìn, bảo nhắm mắt rồi cất một món. Con nói thiếu món gì.|Ghi nhớ, tập trung|
+48|84|Trong nhà|Nối vần|Nói một từ, con tìm từ cùng vần: “mèo, leo, kẹo”. Từ ngộ nghĩnh cũng tính.|Nghe vần, chuẩn bị học chữ|
+48|84|Ngoài trời|Nhảy lò cò|Vẽ ô bằng phấn, ném viên sỏi rồi nhảy một chân qua các ô.|Thăng bằng, đếm số|
+60|84|Trong nhà|Ô ăn quan|Vẽ bàn ô ăn quan lên giấy, dùng hạt hoặc sỏi. Lúc đầu chơi ít quân để con quen cách rải.|Đếm, tính trước|Cất hạt, sỏi khỏi tầm tay em nhỏ.
+60|84|Trong nhà|Con làm người kể chuyện|Đưa con cuốn sách tranh, để con nhìn hình và kể theo cách của mình. Ba mẹ chỉ hỏi thêm.|Kể có đầu có cuối|`.split('\n').map(function (l) { var x = l.split('|'); return { tu: Number(x[0]), den: Number(x[1]), cho: x[2], ten: x[3], cach: x[4], giup: x[5], luu: x[6] }; });
+
+/* Truyện và bài hát ru có sẵn. Hát ru, đồng dao là lời dân gian, mỗi vùng một khác. Truyện do người làm app kể lại từ cốt truyện dân gian, ngụ ngôn. */
+window.MAU.truyen = [
+  ['Hát ru', 'Cái ngủ mày ngủ cho lâu', `Cái ngủ mày ngủ cho lâu
+Mẹ mày đi cấy đồng sâu chưa về
+Bắt được con trắm, con trê
+Cầm cổ lôi về cho cái ngủ ăn`],
+  ['Hát ru', 'Cầu ván đóng đinh', `Ầu ơ…
+Ví dầu cầu ván đóng đinh
+Cầu tre lắc lẻo gập ghềnh khó đi
+Khó đi mẹ dắt con đi
+Con đi trường học, mẹ đi trường đời`],
+  ['Hát ru', 'Cái Bống', `Cái Bống là cái bống bang
+Khéo sảy, khéo sàng cho mẹ nấu cơm
+Mẹ Bống đi chợ đường trơn
+Bống ra gánh đỡ chạy cơn mưa ròng`],
+  ['Hát ru', 'Con cò mà đi ăn đêm', `Con cò mà đi ăn đêm
+Đậu phải cành mềm, lộn cổ xuống ao
+Ông ơi, ông vớt tôi nao
+Tôi có lòng nào ông hãy xáo măng
+Có xáo thì xáo nước trong
+Đừng xáo nước đục, đau lòng cò con`],
+  ['Hát ru', 'Ru con con ngủ cho lành', `Ru con, con ngủ cho lành
+Để mẹ gánh nước rửa bành con voi
+Muốn coi lên núi mà coi
+Coi bà Triệu Ẩu cưỡi voi đánh cồng`],
+  ['Hát ru', 'Công cha như núi Thái Sơn', `Công cha như núi Thái Sơn
+Nghĩa mẹ như nước trong nguồn chảy ra
+Một lòng thờ mẹ, kính cha
+Cho tròn chữ hiếu mới là đạo con`],
+  ['Đồng dao', 'Dung dăng dung dẻ', `Dung dăng dung dẻ
+Dắt trẻ đi chơi
+Đến cổng nhà trời
+Lạy cậu, lạy mợ
+Cho cháu về quê
+Cho dê đi học
+Cho cóc ở nhà
+Cho gà bới bếp
+Xì xà xì xụp
+Ngồi thụp xuống đây`],
+  ['Đồng dao', 'Chi chi chành chành', `Chi chi chành chành
+Cái đanh thổi lửa
+Con ngựa đứt cương
+Ba vương ngũ đế
+Cấp kế đi tìm
+Ù à ù ập`],
+  ['Đồng dao', 'Kéo cưa lừa xẻ', `Kéo cưa lừa xẻ
+Ông thợ nào khỏe
+Về ăn cơm vua
+Ông thợ nào thua
+Về bú tí mẹ`],
+  ['Đồng dao', 'Lạy trời mưa xuống', `Lạy trời mưa xuống
+Lấy nước tôi uống
+Lấy ruộng tôi cày
+Lấy đầy bát cơm
+Lấy rơm đun bếp`],
+  ['Đồng dao', 'Con mèo mà trèo cây cau', `Con mèo mà trèo cây cau
+Hỏi thăm chú chuột đi đâu vắng nhà
+Chú chuột đi chợ đường xa
+Mua mắm, mua muối giỗ cha con mèo`],
+  ['Đồng dao', 'Thằng Bờm', `Thằng Bờm có cái quạt mo
+Phú ông xin đổi ba bò chín trâu
+Bờm rằng Bờm chẳng lấy trâu
+Phú ông xin đổi ao sâu cá mè
+Bờm rằng Bờm chẳng lấy mè
+Phú ông xin đổi một bè gỗ lim
+Bờm rằng Bờm chẳng lấy lim
+Phú ông xin đổi con chim đồi mồi
+Bờm rằng Bờm chẳng lấy mồi
+Phú ông xin đổi nắm xôi, Bờm cười`],
+  ['Truyện', 'Rùa và Thỏ', `Trong khu rừng nọ có một chú Thỏ chạy rất nhanh và một bác Rùa đi rất chậm.
+
+Một hôm, Thỏ cười: “Bác Rùa ơi, bác đi thế thì bao giờ mới tới bờ suối?”
+
+Rùa đáp: “Hay là mình chạy thi nhé.”
+
+Cuộc thi bắt đầu. Vèo một cái, Thỏ đã bỏ Rùa lại thật xa. Thỏ ngoái nhìn, chẳng thấy ai, liền nghĩ: “Còn lâu bác ấy mới tới. Mình nằm nghỉ một chút đã.” Thế là Thỏ nằm dưới gốc cây, mắt díp lại, ngủ khì.
+
+Rùa vẫn bước. Một bước, rồi một bước nữa. Rùa đi qua bụi cỏ, qua hòn đá, qua cả chỗ Thỏ đang ngủ.
+
+Khi Thỏ tỉnh dậy thì mặt trời đã xuống thấp. Thỏ phóng thật nhanh, nhưng bác Rùa đã đứng ở bờ suối, mỉm cười chờ.
+
+Thỏ gãi tai: “Bác giỏi quá. Lần sau cháu không ngủ quên nữa.”
+
+Rồi hai bạn cùng cúi xuống uống nước suối mát.`],
+  ['Truyện', 'Quạ khát nước', `Trưa hè nắng gắt, có một chú Quạ bay mãi mà chưa tìm được nước uống. Cổ Quạ khô khốc.
+
+Bỗng Quạ thấy một cái bình bên hiên nhà. Trong bình có nước, nhưng nước ít quá, cổ bình lại cao. Quạ thò mỏ vào, không tới.
+
+Quạ thử đẩy bình. Bình nặng, không nhúc nhích.
+
+Quạ đứng nghĩ. Dưới sân có nhiều viên sỏi nhỏ. Quạ gắp một viên, thả vào bình. Tõm! Nước nhích lên một chút.
+
+Quạ gắp thêm viên nữa. Tõm! Rồi viên nữa. Tõm! Nước dâng lên dần, dâng lên dần, tới gần miệng bình.
+
+Quạ thò mỏ vào, uống một hơi thật đã.
+
+“Từ từ nghĩ thì cũng ra cách,” Quạ nói, rồi vỗ cánh bay lên cành cây có bóng mát.`],
+  ['Truyện', 'Kiến và Bồ câu', `Một chú Kiến ra suối uống nước, chẳng may trượt chân rơi tõm xuống dòng nước.
+
+Trên cành cây, Bồ câu nhìn thấy. Bồ câu vội ngắt một chiếc lá thả xuống. Kiến bám vào chiếc lá, trôi dần vào bờ.
+
+“Cảm ơn bạn Bồ câu!” Kiến nói thật to, dù giọng Kiến bé tí.
+
+Mấy hôm sau, một người thợ săn đi vào rừng. Ông giương cung nhắm về phía cành cây nơi Bồ câu đang đậu. Bồ câu không hay biết gì.
+
+Kiến nhìn thấy. Kiến bò thật nhanh tới, cắn vào chân ông một cái. “Ái!” Người thợ săn giật mình, mũi tên bay chệch đi.
+
+Bồ câu nghe tiếng động, vỗ cánh bay vút lên cao.
+
+Từ đó, một bạn bé tí và một bạn có cánh chơi thân với nhau. Khi một bạn cần, bạn kia luôn có mặt.`],
+  ['Truyện', 'Bó đũa', `Ngày xưa, có hai anh em sống cùng cha. Lúc nhỏ hai anh em rất quý nhau, lớn lên lại hay cãi vã.
+
+Một hôm, người cha đặt lên bàn một bó đũa. Ông gọi các con lại và bảo: “Ai bẻ gãy được bó đũa này, cha thưởng.”
+
+Người anh cầm bó đũa, gồng tay mà bẻ. Không gãy. Người em thử, mặt đỏ bừng. Cũng không gãy.
+
+Người cha tháo bó đũa ra, đưa cho mỗi con một chiếc. Rắc! Rắc! Chiếc nào cũng gãy ngay.
+
+Người em nói: “Thưa cha, bẻ từng chiếc thì dễ mà.”
+
+Người cha gật đầu: “Đúng vậy. Các con mà mỗi người một nơi thì yếu như từng chiếc đũa. Các con ở bên nhau, giúp nhau, thì chắc như cả bó.”
+
+Hai anh em nhìn nhau rồi cùng cười. Tối hôm đó, cả nhà ăn cơm thật vui.`],
+  ['Truyện', 'Trí khôn của ta đây', `Ngày xưa, bên bìa rừng, có bác nông dân đang cày ruộng cùng con trâu. Cọp đứng nhìn, thấy lạ lắm.
+
+Lúc nghỉ, Cọp hỏi Trâu: “Bạn to thế, sao lại nghe lời người bé thế kia?”
+
+Trâu đáp: “Vì người có trí khôn.”
+
+Cọp liền tới gặp bác nông dân: “Trí khôn của bác đâu, cho tôi xem với.”
+
+Bác nói: “Trí khôn tôi để ở nhà. Tôi về lấy, nhưng sợ anh ăn mất trâu. Anh để tôi buộc lại đã nhé.”
+
+Cọp háo hức quá nên gật đầu. Bác buộc Cọp thật chắc vào gốc cây, rồi chất rơm chung quanh, châm lửa và bảo: “Trí khôn của ta đây!”
+
+Lửa cháy đứt dây, Cọp vùng chạy thẳng vào rừng. Bộ lông vàng bị cháy sém thành từng vệt đen.
+
+Trâu đứng xem, cười nghiêng cười ngả, va miệng vào tảng đá, gãy hết răng cửa hàm trên.
+
+Người xưa kể rằng vì thế mà cọp có vằn, còn trâu thì không có răng cửa trên.`],
+  ['Truyện', 'Cây khế', `Ngày xưa có hai anh em. Cha mẹ mất, người anh giữ hết nhà cửa ruộng vườn, chỉ cho em một túp lều và một cây khế.
+
+Vợ chồng người em chăm cây mỗi ngày. Đến mùa, cây khế sai trĩu quả vàng.
+
+Một con chim lớn bay tới ăn khế. Người em nói: “Chim ơi, nhà tôi chỉ có cây khế này thôi.”
+
+Chim đáp: “Ăn một quả, trả cục vàng. May túi ba gang, mang đi mà đựng.”
+
+Người em may cái túi đúng ba gang. Chim chở người em ra một hòn đảo đầy vàng. Người em chỉ nhặt vừa cái túi rồi về, từ đó sống no đủ và hay giúp bà con.
+
+Người anh nghe chuyện, đòi đổi cả gia tài lấy cây khế. Chim lại tới và cũng dặn may túi ba gang. Nhưng người anh may cái túi thật to, nhét vàng đầy túi, đầy cả tay áo.
+
+Bay ngang biển, chim mỏi cánh, bảo bỏ bớt vàng. Người anh ôm chặt, không chịu. Chim nghiêng cánh, người anh rơi xuống biển cùng túi vàng.
+
+Còn người em vẫn ở bên cây khế, mùa nào cũng để dành quả chín cho chim.`]
+].map(function (x) { return { nhom: x[0], ten: x[1], loi: x[2] }; });
