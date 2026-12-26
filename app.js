@@ -599,7 +599,10 @@ function vCal() {
   if (S.day) { var q = toLunar(S.day); h += '<h2>' + thu(S.day) + ', ' + dmy(S.day) + '<button data-act="allmonth">Cả tháng</button></h2><p class="hint">Âm lịch ' + q.d + '/' + q.m + (q.leap ? ' nhuận' : '') + '</p>'; } else h += '<h2>Trong tháng</h2>';
   var late = function (o) { return o.t === 'kh' && o.d < t; };
   if (S.day) return h + card(R.map(evRow), 'Ngày này chưa có gì.') + nut();
-  h += card(R.filter(function (o) { return !late(o); }).map(evRow), 'Tháng này chưa có gì.') + nut();
+  /* Tháng đang diễn ra thì hiện từ hôm nay, các ngày đã qua gom vào một dòng ở đầu, bấm để mở */
+  var T = R.filter(function (o) { return !late(o); }), cu = t > m0 && t <= m1 ? T.filter(function (o) { return o.d < t; }) : [], moi = (cu.length ? T.filter(function (o) { return o.d >= t; }) : T).map(evRow), xa = cu.length && cu[cu.length - 1].d !== cu[0].d;
+  if (cu.length) h += card(['<button class="row" data-act="calCu" aria-expanded="' + !!S.calCu + '"><span class="g"><span class="t">Đã qua: ' + cu.length + ' mục</span><br><span class="s">' + (xa ? 'Từ ngày ' + pt(cu[0].d)[2] + ' đến ' : 'Ngày ') + pt(cu[cu.length - 1].d)[2] + '/' + S.m + '</span></span><span class="cun">' + (S.calCu ? 'Thu lại' : 'Xem') + '</span></button>'].concat(S.calCu ? cu.map(evRow) : [], moi.length ? moi : ['<div class="row s">Từ nay tới cuối tháng chưa có gì.</div>'])) + nut();
+  else h += card(moi, 'Tháng này chưa có gì.') + nut();
   /* Việc quá hạn, và việc không nằm trong tháng đang xem */
   var viec = function (r) { return tick('kh', r, r.trangthai === 'Xong', r.ten, [r.trangthai === 'Đang làm' ? 'Đang làm' : '', r.loai, r.ai, r.ghichu].filter(Boolean).join(' · '), r.han ? (r.trangthai !== 'Xong' && r.han < t ? '<span class="late">' + rel(r.han) + '</span>' : dmy(r.han)) : ''); };
   var A = D.kh.filter(function (r) { return r.trangthai !== 'Xong'; }).sort(by('han')), X = D.kh.filter(function (r) { return r.trangthai === 'Xong'; }).sort(by('han', true)), cut = S.all ? X : X.slice(0, 3);
@@ -2383,6 +2386,7 @@ function lgLui() {   // nút quay lại; trả true nếu đã xử lý
 /* Nút riêng của tab */
 var ICHA = {
   choiKhac: function () { var t = today(), K = choiBe(t), p = K.find(function (x) { return x.ten === S.cAi; }) || K[0], L = choiDs(p, t).filter(function (x) { return !(x.r && x.r.nhom === 'Chưa hợp') && (!S.cCho || !x.cho || x.cho === S.cCho); }), i = L.findIndex(function (x) { return x.ten === document.querySelector('#choiThe b').textContent; }); S.cTen = L[(i + 1) % L.length].ten; render(); },
+  calCu: function () { S.calCu = !S.calCu; render(); },
   ichLui: function () { if (S.ich === 'logic' && !S.gn && lgLui()) return; if (S.gn) S.gn = ''; else if (S.ich === 'tr' && S.tr) { S.tr = ''; render(); scrollTo(0, S.docY || 0); return; } else if (S.ich === 'ct' && S.ct) { S.ct = ''; if (S.ctTu) S.ich = S.ctTu; S.ctTu = ''; render(); scrollTo(0, S.docY || 0); return; } else S.ich = ''; S.all = false; render(); scrollTo(0, 0); },
   choThem: function () { var o = $('choTen'), L = tachTen(o.value); if (!L.length) { o.focus(); return; } o.value = ''; choGhi(L); $('choTen').focus(); },
   mangThem: function () { var o = $('mangTen'), L = tachTen(o.value); if (!L.length) { o.focus(); return; } o.value = ''; mangGhi(L); $('mangTen').focus(); },
@@ -2906,7 +2910,7 @@ function tenDong(t, r) {   // tên ngắn của một dòng, dùng cho tìm ki�
 function sang(tab) {   // sang một tab ở trạng thái đầu, đóng hộp đang mở
   if (dlg.open) dlg.close();
   ['gpp', 'gpn', 'gpm', 'calTu', 'ich', 'gn', 'tr', 'ct', 'ctTu', 'lg', 'lgk', 'gd', 'gdp', 'bai', 'muc'].forEach(function (k) { S[k] = ''; });
-  S.gps = []; S.gy = null; S.mo = false; S.ca = false; S.all = false; S.y = 0; S.tab = tab;
+  S.calCu = false; S.gps = []; S.gy = null; S.mo = false; S.ca = false; S.all = false; S.y = 0; S.tab = tab;
 }
 function moDong(t, id) {
   var r = D[t].find(function (x) { return x.id === id; }), k = t === 'gn' && r && phMa(r.phan); if (!r) return;
