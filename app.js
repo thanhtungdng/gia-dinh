@@ -1459,7 +1459,7 @@ function vNguoi(p) {
   if (tkCo(p) || (K && months(p.sinh, today()) < 84)) tabs.push(['thai', 'Thai kỳ']);
   if (!K || of('kk', p.ten).length) tabs.splice(2, 0, ['kham', 'Khám']);
   if (!tabs.some(function (x) { return x[0] === S.sub; })) S.sub = 'chung';
-  return '<h2 class="tenng">' + esc(p.ten) + '<button data-act="thuLai">Thu lại</button></h2><div class="seg">' + tabs.map(function (x) { return '<button data-sub="' + x[0] + '" class="' + (S.sub === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>' + { chung: hChung, so: hSo, tiem: hTiem, benh: hBenh, moc: hMoc, thai: hThai, kham: hKham }[S.sub](p, K);
+  return '<h2 class="tenng">' + esc(p.ten) + '<button data-act="thuLai">Thu lại</button></h2><div class="seg mep">' + tabs.map(function (x) { return '<button data-sub="' + x[0] + '" class="' + (S.sub === x[0] ? 'on' : '') + '">' + x[1] + '</button>'; }).join('') + '</div>' + { chung: hChung, so: hSo, tiem: hTiem, benh: hBenh, moc: hMoc, thai: hThai, kham: hKham }[S.sub](p, K);
 }
 function latest(p, k) { return of('cs', p.ten).filter(function (r) { return r[k] !== '' && r[k] !== undefined && r.ngay; }).sort(by('ngay', true))[0]; }
 /* Tổng quan ở thẻ Chung. Chỉ đọc dấu lệch theo khoảng tham chiếu của từng phiếu, không tự chẩn đoán.
@@ -1695,8 +1695,11 @@ function render() {
   main.innerHTML = !base ? '<div class="card pad">' + (err ? esc(err) : 'Đang tải…') + '</div>' : thuVe({ home: vHome, cal: vCal, ich: vIch, gd: vGd, health: vHealth, gp: vGp }[S.tab]);
   Object.keys(giu).forEach(function (k) { if ($(k)) { $(k).value = giu[k]; if (foc === k) $(k).focus(); } }); [gnLoc, sdGan, gpTimKq].forEach(thuVe); if (tim && $('gpTim')) { var o = $('gpTim'); o.focus(); o.setSelectionRange(o.value.length, o.value.length); }
   veSo(); giuSang(); lgSau();
-  document.querySelectorAll('.fam .on, .seg .on').forEach(function (b) { var c = b.parentNode; c.scrollLeft = b.offsetLeft - c.offsetLeft - (c.clientWidth - b.offsetWidth) / 2; });
+  document.querySelectorAll('.fam .on, .seg .on').forEach(function (b) { var c = b.parentNode; c.scrollLeft = b.offsetLeft - c.offsetLeft - (c.clientWidth - b.offsetWidth) / 2; }); mepVe();
 }
+/* Hàng tab dài hơn màn hình thì mép còn tab mờ dần */
+function mepVe() { document.querySelectorAll('.mep').forEach(function (e) { e.classList.toggle('mt', e.scrollLeft > 2); e.classList.toggle('mp', e.scrollLeft + e.clientWidth < e.scrollWidth - 2); }); }
+document.addEventListener('scroll', function (e) { if (e.target.classList && e.target.classList.contains('mep')) mepVe(); }, true); addEventListener('resize', mepVe);
 document.addEventListener('toggle', function (e) { if (e.target.className === 'tkl') (S.tkm = S.tkm || {})[e.target.dataset.id] = e.target.open; }, true);   // vẽ lại vẫn giữ lần khám đang mở
 /* Cần chú ý của tab Gia đình và Tiện ích, cùng kiểu với tab Sức khỏe */
 var cyHinh = function (n) { return '<span class="av hm gti">' + ic(n) + '</span>'; };
@@ -1983,7 +1986,6 @@ function vLogic(t) {
   if (S.lg) return S.lgk ? '<div class="lgv" id="lgv">' + { van: lgVanVe, san: lgSanVe, bai: lgBaiVe }[S.lgk](S.lg) + '</div>' : lgTrang(S.lg, t);
   var G = Object.keys(LD);
   return '<div class="kh9 mucs" role="group" aria-label="Các trò chơi">' + G.map(function (g) { var x = LD[g]; return '<button data-lg="mo:' + g + '" style="--c:' + x.mau + '"><i>' + ic(x.ic) + '</i>' + x.ten + '<span class="s">Từ ' + lgTuoi(x.buoc[0].tu) + '</span></button>'; }).join('') + '</div>' +
-    '<h2>Học chơi</h2><div class="card">' + G.map(function (g) { var x = LD[g]; return '<button class="row mcd" data-lg="hoc:' + g + '"><span class="av hm gti" style="--c:' + x.mau + '">' + ic(x.ic) + '</span><span class="g"><span class="t">' + x.ten + '</span><br><span class="s">' + x.phu + '</span></span>' + ic('right') + '</button>'; }).join('') + '</div>' +
     '<p class="cluu">' + ic('canh') + '<span>' + window.DAYLOGIC_NHAC.chu + ' <a href="' + window.DAYLOGIC_NHAC.link[1] + '" target="_blank" rel="noopener">' + window.DAYLOGIC_NHAC.link[0] + '</a></span></p><p class="hint">Cả nhà chơi chung. Tuổi ghi dưới mỗi trò là tuổi bé có thể bắt đầu làm quen, chỉ là ước lượng. Căn cứ ghi ở cuối phần Học chơi của từng trò.</p>';
 }
 function lgTrang(g, t) {
@@ -2333,7 +2335,6 @@ function lgBatDau(g, o) {   // o: cài đặt riêng cho ván này, không ghi �
   if (g !== 'cap' && g !== 'quy') lgLuu(g);
 }
 var LGB = {
-  hoc: function (g, a) { LGB.mo(g, a); S.lgt = 'day'; render(); },
   cho: function (g, a) { S.lgn = Number(a); S.lgb = ''; render(); },
   mo: function (g, a) { S.lg = a; S.lgt = 'choi'; S.lgk = ''; S.lgb = ''; S.lgq = 0; S.lgY = scrollY; render(); scrollTo(0, 0); },
   phan: function (g, a) { S.lgt = a; S.lgb = ''; render(); },
