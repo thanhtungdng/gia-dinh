@@ -257,13 +257,19 @@ main .chips{margin-bottom:12px}main .chips .i{width:15px;height:15px;margin-righ
 .dot>.vx:first-child{border-top:0}.fam button{flex:1 0 auto;min-width:62px;max-width:104px}.fam small{white-space:nowrap}@media(max-width:359px){.fam button{min-width:56px}}.dai{margin:4px 0 0}
 .mep{--mt:0px;--mp:0px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 var(--mt),#000 calc(100% - var(--mp)),transparent);mask-image:linear-gradient(90deg,transparent,#000 var(--mt),#000 calc(100% - var(--mp)),transparent)}.mep.mt{--mt:44px}.mep.mp{--mp:44px}
 .cun{color:var(--acc);font-weight:700;font-size:15px}
+.mahn{display:contents}
 /* Điện thoại xoay ngang khi đang chơi: bàn cờ cao hết màn ở bên trái, đầu trang và nút bấm ở bên phải, ẩn thanh dưới */
 @media(orientation:landscape) and (max-height:500px){
-body:has(.lgv>:is(.bv,.btg,.bc,.bs,.bm2)){display:grid;grid-template-columns:auto minmax(0,1fr);align-content:start;column-gap:18px;touch-action:manipulation;padding:8px max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left))}
-body:has(.lgv>:is(.bv,.btg,.bc,.bs,.bm2)) :is(main,.lgv){display:contents}body:has(.lgv>:is(.bv,.btg,.bc,.bs,.bm2)) nav{display:none}
-body:has(.lgv>:is(.bv,.btg,.bc,.bs,.bm2)) header{grid-column:2;grid-row:1;border-radius:14px;padding:4px 8px;margin-bottom:8px}
-@media(max-width:600px){body:has(.lgv>:is(.bv,.btg,.bc,.bs,.bm2)) [data-act=tim]{display:none}}
-.lgv>:is(.bv,.btg,.bc,.bs,.bm2){--h:calc(100dvh - 16px - env(safe-area-inset-bottom));grid-column:1;grid-row:1/span 30;align-self:start;max-width:none!important;margin:0}
+body:has(.lgv>:is(.bv,.btg,.bc,.bs,.bm2,.boq,.bth,.quyk,.mal,.mad2)){display:grid;grid-template-columns:auto minmax(0,1fr);align-content:start;column-gap:18px;touch-action:manipulation;padding:8px max(12px,env(safe-area-inset-right)) 8px max(12px,env(safe-area-inset-left))}
+body:has(.lgv>:is(.bv,.btg,.bc,.bs,.bm2,.boq,.bth,.quyk,.mal,.mad2)) :is(main,.lgv){display:contents}body:has(.lgv>:is(.bv,.btg,.bc,.bs,.bm2,.boq,.bth,.quyk,.mal,.mad2)) nav{display:none}
+body:has(.lgv>:is(.bv,.btg,.bc,.bs,.bm2,.boq,.bth,.quyk,.mal,.mad2)) header{grid-column:2;grid-row:1;border-radius:14px;padding:4px 8px;margin-bottom:8px}
+@media(max-width:600px){body:has(.lgv>:is(.bv,.btg,.bc,.bs,.bm2,.boq,.bth,.quyk,.mal,.mad2)) [data-act=tim]{display:none}}
+.lgv>:is(.bv,.btg,.bc,.bs,.bm2,.boq,.bth,.quyk,.mal){--h:calc(100dvh - 16px - env(safe-area-inset-bottom));grid-column:1;grid-row:1/span 30;align-self:start;max-width:none!important;margin:0 0 calc(-1*var(--h))}
 .lgv>:is(.bv,.bc,.bs){width:var(--h)!important}.lgv>.btg{width:calc(var(--h)*.9)!important}.lgv>.bm2{width:min(var(--h),54vw)!important}
-.lgv:has(>:is(.bv,.btg,.bc,.bs,.bm2))>:not(:is(.bv,.btg,.bc,.bs,.bm2)){grid-column:2;margin-bottom:8px!important}
+.lgv:has(>:is(.bv,.btg,.bc,.bs,.bm2,.boq,.bth,.quyk,.mal,.mad2))>:not(:is(.bv,.btg,.bc,.bs,.bm2,.boq,.bth,.quyk,.mal)){grid-column:2;margin-bottom:8px!important}
+body:has(.lgv>:is(.bv,.btg,.bc,.bs,.bm2,.boq,.bth,.quyk,.mal,.mad2)) :is(.hrow,h1){max-width:none;font-size:18px}.lgv>.boq{width:62vw!important;height:min(var(--h),330px)}.lgv>.boq>.oq{min-height:0}.lgv>.bth{width:58vw!important}.lgv>.bth>button{height:min(var(--h),calc(var(--n)*26px + 92px))}
+.lgv>.quyk{width:54vw}.lgv>.mal{width:46vw;max-height:var(--h);overflow-y:auto;align-content:start}.lgv>.mahn{display:flex;gap:8px}.lgv>.mahn>.btn{flex:1}.lgv>.mad2>.modd{width:50px;height:50px}.lgv>.quyc.mah>button{min-height:54px;min-width:0}
+@media(max-width:700px){body:has(.lgv>:is(.bv,.btg,.bc,.bs,.bm2,.boq,.bth,.quyk,.mal,.mad2)) header :is([data-act=tim],[data-act=settings]){display:none}.lgv .lgtin{font-size:15px;line-height:1.3}.lgv .lgd .btn{padding:0 8px;font-size:14px}.lgv .lgh{flex-wrap:wrap;column-gap:8px}.lgv .lgh .g{flex:1 0 0}.lgv .mal li{gap:2px;padding:4px 6px}.lgv .mal .mac{padding:2px 4px}.lgv .mal .mas{min-width:20px}.lgv .mad{gap:4px;font-size:15px}.lgv .quy span{width:40px;height:40px}.lgv .quy svg{width:38px;height:38px}.lgv>.quyc{gap:6px}.lgv>.quyc>button{min-width:0;min-height:60px}.lgv>.quyc.mah>button>svg{width:28px;height:28px}}
+@media(max-width:600px){body:has(.lgv>:is(.boq,.bth,.quyk,.mal,.mad2)) header{padding:2px 6px;margin-bottom:5px}.lgv:has(>:is(.boq,.bth,.quyk,.mal,.mad2))>:not(:is(.boq,.bth,.quyk,.mal)){margin-bottom:5px!important}.lgv>.quyc.mah>button{min-height:48px}.lgv>.mad2>.modd{width:46px;height:46px}.lgv .quy{gap:5px}.lgv>.quyc>button{padding:0;font-size:22px}.lgv>.quyc b{font-size:22px}.lgv>.hai .btn{font-size:15px;padding:0 4px}}
 }
+.tkn{align-self:stretch;margin:-11px 0;padding:11px 0}.nlc{color:var(--acc);font-weight:600}
