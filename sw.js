@@ -3,7 +3,7 @@
 // - BO: bộ đang dùng. CHO: bộ mới tải xong trong lúc app đang mở, dùng ở lần mở sau.
 // - Mở app: tải cả bộ, quá 4 giây hoặc lỗi thì dùng bộ đã có rồi tải tiếp ngầm.
 var BO = 'gia-dinh-bo', CHO = 'gia-dinh-bo-cho', PHU = 'gia-dinh-phu', WAIT = 4000;
-var FILES = ['./', 'config.js', 'mau.js', 'cam-nang.js', 'app.js', 'app.css', 'manifest.webmanifest', 'apple-touch-icon.png'];
+var FILES = ['./', 'config.js', 'mau.js', 'cam-nang.js', 'logic.js', 'noi-dung.js', 'app.js', 'app.css', 'manifest.webmanifest', 'apple-touch-icon.png'];
 var LINK = FILES.map(function (u) { return new URL(u, self.registration.scope).href; });
 
 function taiBo(kieu) {   // tải đủ cả bộ, thiếu một file là coi như hỏng
