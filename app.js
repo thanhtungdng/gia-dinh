@@ -2826,7 +2826,7 @@ function del(b) {
   var con = ed.t === 'kk' ? D.xn.filter(function (x) { return x.dot === ed.id; }) : [];
   if (!ed.del && ed.t === 'gp') { var I = gpIdx(), noi = [['con', I.kids], ['vợ hoặc chồng', I.vc], ['cha mẹ', I.bm]].map(function (x) { var L = x[1][ed.id] || []; return L.length ? x[0] + ' ' + L.slice(0, 4).map(function (i) { return gpTen(I.by[i]); }).join(', ') + (L.length > 4 ? ' và ' + (L.length - 4) + ' người nữa' : '') : ''; }).filter(Boolean); if (noi.length) $('er').textContent = 'Đang nối với: ' + noi.join('; ') + '. Xóa thì những người này mất đường nối qua ' + gpTen(I.by[ed.id] || ed.r) + '.'; }
   if (!ed.del) { ed.del = true; b.textContent = 'Bấm lần nữa để xóa' + (con.length ? ' cả ' + con.length + ' kết quả' : ''); if (BAN4() && !$('txH')) dlg.querySelector('.acts').insertAdjacentHTML('afterend', '<p class="hint" id="txH" role="status">Xóa rồi vẫn lấy lại được trong ' + TXN + ' ngày, ở Cài đặt > Thùng rác.</p>'); return; }
-  if (push(xoaIt(ed.t, ed.id))) { nhapXoa(); dlg.close(); } else $('er').textContent = 'Máy hết chỗ lưu tạm, chưa xóa được.';
+  if (push(xoaIt(ed.t, ed.id))) { nhapXoa(); dlg.close(); hoanMo(txId(ed.id)); } else $('er').textContent = 'Máy hết chỗ lưu tạm, chưa xóa được.';
 }
 function xoaIt(t, id) {   // xóa một dòng, đợt khám thì cả kết quả của nó. Kèm bản lúc bấm, để biết máy kia có vừa sửa không
   var H = thoHet(), tim = function (B, t, id) { return boId((B[t] || []).find(function (r) { return r.id === id; })); }, con = t === 'kk' ? D.xn.filter(function (x) { return x.dot === id; }) : [];
@@ -2983,18 +2983,26 @@ function timTu(q) {   // các cách hiểu câu tìm; mỗi cách là các từ,
   return K.map(function (x) { return timChu(x).trim().split(' ').map(function (w) { return w.replace(/^[.,:\/]+|[.,:\/]+$/g, ''); }).filter(Boolean).map(function (w) { return [w].concat(/^\d+\.\d+$/.test(w) ? w.replace('.', ',') : [], /^\d\/\d{4}$/.test(w) ? '0' + w : []); }); }).filter(function (W) { return W.length; });
 }
 var timCo = function (o, W) { return W.every(function (w) { return w.some(function (a) { return o.indexOf((/^\d{5,}$/.test(a) ? '' : ' ') + a) >= 0; }); }); };
-function timLap() {   // không lấy Tài khoản chung; thư chưa tới ngày mở chỉ lấy tiêu đề
+function timDong(t, r, t0) {   // chữ để tìm của một dòng. Không lấy Tài khoản chung; thư chưa tới ngày mở chỉ lấy tiêu đề
+  var k = t === 'gn' ? phMa(r.phan) : '', kin = k === 'thu' && thuKhoa(r, t0); if (k === 'mk' || k === 'mkk') return null;
+  var ten = kin ? r.ten || 'Thư' : tenDong(t, r), O = [];
+  (k ? PH[k] : F[t]).f.forEach(function (f) {
+    var c = f[0], v = r[c]; if (v === undefined || v === '' || (t === 'xn' && (c === 'dot' || c === 'ma')) || (kin && ['ten', 'ai', 'ngay', 'mo'].indexOf(c) < 0)) return;
+    O.push((f[2] === 'date' ? dmy(v) : f[2] === 'num' ? String(v).replace('.', ',') : f[2] === 'rel' ? names(v).map(function (x) { return x.replace(/ #[^#]*$/, ''); }).join(', ') : String(v)).normalize('NFC'));
+  });
+  return { ten: ten, loai: loaiDong(t, r), ai: t === 'tv' ? '' : r.ai || '', ng: r.ngay || r.tu || r.han || r.hen || r.het || '', a: timChu(ten) + timNoi(ten), b: timChu(ten + ' ' + loaiDong(t, r) + ' ' + O.join(' ')) + O.map(timNoi).join(''), O: O };
+}
+function timRac(du) {   // mục trong Thùng rác khớp câu tìm, tính cả kết quả xét nghiệm nằm trong đợt khám
+  if (!BAN4()) return '';
+  var t0 = today(), L = txDs().filter(function (o) { return o.L.some(function (x) { var y = timDong(x[0], x[2], t0); return y && du(y.b); }); }); if (!L.length) return '';
+  return '<h2>Trong Thùng rác</h2><div class="card">' + L.slice(0, 5).map(function (o) { return '<button class="row" data-tx="' + esc(o.r.id) + '"><span class="g"><span class="t">' + esc(txTen(o)) + '</span><br><span class="s">' + esc(hoa(txDuoi(o)) + (o.s ? ' · xóa ngày ' + dmy(o.s.ng) : '')) + '</span></span><span class="when">' + txCon(o.con) + '</span></button>'; }).join('') + '</div>' + (L.length > 5 ? '<button class="btn full" data-act="txHop">Mở Thùng rác, còn ' + (L.length - 5) + ' mục khớp</button>' : '');
+}
+function timLap() {
   if (timD === D) return;
   timD = D; timL = []; var t0 = today();
   TB.forEach(function (t) { D[t].forEach(function (r) {
-    var k = t === 'gn' ? phMa(r.phan) : '', kin = k === 'thu' && thuKhoa(r, t0); if (k === 'mk' || k === 'mkk') return;
-    if (k === 'choi' && !r.noidung && M.choi.some(function (x) { return cungTen(x.ten, r.ten); })) return;   // chỉ là dấu thích, chưa hợp của trò có sẵn, đã có ở phần dưới
-    var ten = kin ? r.ten || 'Thư' : tenDong(t, r), O = [];
-    (k ? PH[k] : F[t]).f.forEach(function (f) {
-      var c = f[0], v = r[c]; if (v === undefined || v === '' || (t === 'xn' && (c === 'dot' || c === 'ma')) || (kin && ['ten', 'ai', 'ngay', 'mo'].indexOf(c) < 0)) return;
-      O.push((f[2] === 'date' ? dmy(v) : f[2] === 'num' ? String(v).replace('.', ',') : f[2] === 'rel' ? names(v).map(function (x) { return x.replace(/ #[^#]*$/, ''); }).join(', ') : String(v)).normalize('NFC'));
-    });
-    timL.push({ nut: 'data-kqm="' + t + ':' + esc(r.id) + '"', ten: ten, loai: loaiDong(t, r), ai: t === 'tv' ? '' : r.ai || '', ng: r.ngay || r.tu || r.han || r.hen || r.het || '', a: timChu(ten) + timNoi(ten), b: timChu(ten + ' ' + loaiDong(t, r) + ' ' + O.join(' ')) + O.map(timNoi).join(''), O: O });
+    if (t === 'gn' && phMa(r.phan) === 'choi' && !r.noidung && M.choi.some(function (x) { return cungTen(x.ten, r.ten); })) return;   // chỉ là dấu thích, chưa hợp của trò có sẵn, đã có ở phần dưới
+    var x = timDong(t, r, t0); if (x) { x.nut = 'data-kqm="' + t + ':' + esc(r.id) + '"'; timL.push(x); }
   }); });
   var gom = function (x, ra) { if (typeof x === 'string') ra.push(x.normalize('NFC')); else if (Array.isArray(x)) x.forEach(function (y) { gom(y, ra); }); return ra; };
   CN.khan.concat(CN.bai, CN.dd || [], CN.kq || []).forEach(function (b) {
@@ -3025,9 +3033,10 @@ function timVe() {
     x.h = coDau && !dung(h < 3 ? x.ten.normalize('NFC') : x.O.join(' ')) ? h + 4.5 : h;
   });
   A.sort(function (a, b) { return a.h - b.h || (a.ng < b.ng ? 1 : a.ng > b.ng ? -1 : 0); });
-  K.innerHTML = A.length ? '<p class="hint" role="status">' + A.length + ' kết quả' + (A.length > 50 ? ', đang hiện 50. Gõ thêm chữ để thu hẹp' : '') + '.</p><div class="card">' + A.slice(0, 50).map(function (x) {
+  var rac = timRac(du);
+  K.innerHTML = (A.length ? '<p class="hint" role="status">' + A.length + ' kết quả' + (A.length > 50 ? ', đang hiện 50. Gõ thêm chữ để thu hẹp' : '') + '.</p><div class="card">' + A.slice(0, 50).map(function (x) {
     var tr = timTrich(x, W); return '<button class="row" ' + x.nut + '><span class="g"><span class="t">' + esc(x.ten) + '</span><br><span class="s">' + esc([hoa(x.loai), x.ai, x.ng ? dmy(x.ng) : ''].filter(Boolean).join(' · ')) + (tr ? '<br>' + esc(tr) : '') + '</span></span></button>';
-  }).join('') + '</div>' : '<p role="status">Không thấy kết quả nào.</p>';
+  }).join('') + '</div>' : '<p role="status">' + (rac ? 'Trong app không còn, nhưng có mục khớp đã bị xóa.' : 'Không thấy kết quả nào.') + '</p>') + rac;
 }
 function timMo() {
   if (!base) return;
@@ -3136,6 +3145,19 @@ function txLay(id, cach) {   // cach: ca = kèm người, đợt khám; rieng = 
   if (!push(them.concat(L))) { $('er').textContent = 'Máy hết chỗ lưu tạm, chưa lấy lại được.'; return; }
   if (cach === 'gop') { box('Đã ghép', '<div class="in"><p>' + thu(r.ngay) + ', ' + dmy(r.ngay) + ': ' + esc(L[0].d.mon) + '.</p><button class="btn full" data-act="txHop">Về thùng rác</button></div>'); return; }
   box('Đã lấy lại', '<div class="in"><p>' + esc([o].concat(cach === 'ca' ? ch.co : []).map(txTen).join('; ')) + ' đã về chỗ cũ.' + (ghi ? ' ' + esc(ghi) : '') + '</p>' + (ch.mat.length ? '<p>' + esc(ch.mat.join(', ')) + ' không còn trong danh sách Thành viên, nên ghi chép này chưa hiện đúng chỗ. Bấm thanh báo ở đầu màn hình để nối với người khác.</p>' : '') + '<button class="btn main full" data-kqm="' + t + ':' + esc(o.L[0][1]) + '">Mở mục này</button><button class="btn full" data-act="txHop">Về thùng rác</button></div>');
+}
+/* Thanh Hoàn tác hiện vài giây ngay sau khi xóa. Hết giờ thì vẫn lấy lại được trong Thùng rác */
+var hoanO = null, hoanHen = 0;
+function hoanBao(chu, id) {
+  if (!hoanO) { hoanO = document.createElement('div'); hoanO.id = 'hoan'; hoanO.setAttribute('role', 'status'); document.body.appendChild(hoanO); }
+  clearTimeout(hoanHen); hoanO.hidden = false; hoanO.innerHTML = '<span>' + esc(chu) + '</span>' + (id ? '<button data-hoan="' + esc(id) + '">Hoàn tác</button>' : ''); hoanHen = setTimeout(hoanTat, id ? 8000 : 3000);
+}
+function hoanTat() { clearTimeout(hoanHen); if (hoanO) { hoanO.hidden = true; hoanO.innerHTML = ''; } }
+function hoanMo(id) { var o = txTim(id); if (o) hoanBao('Đã xóa ' + txTen(o) + '.', id); else hoanTat(); }
+function hoanLai(id) {
+  var o = txTim(id), ch = o && txCha(o); hoanTat(); if (!o) return;
+  if (txTrung(o) || ch.co.length || ch.dot) { txLay(id); return; }   // máy kia vừa ghi dòng trùng, hoặc vừa xóa người, đợt khám chứa nó
+  if (push(txGhi(o))) hoanBao('Đã lấy lại ' + txTen(o) + '.');
 }
 function txBo(b, id) {   // xóa hẳn một mục, hoặc cả thùng rác khi không có id
   if (!b.dataset.sure) { b.dataset.sure = '1'; b.textContent = id ? 'Bấm lần nữa để xóa hẳn' : 'Bấm lần nữa để xóa hẳn tất cả'; return; }
@@ -3460,6 +3482,7 @@ document.addEventListener('click', function (e) {
   else if (x.tbk) { tbBo[x.tbk] = !tbBo[x.tbk]; tbVe(); }
   else if (x.noiten) { f = JSON.parse(x.noiten); noiTen(f[0], f[1]); }
   else if (x.boten) { ls.set('boten', JSON.stringify(ls.json('boten', []).concat(x.boten))); rebuild(); bar(); tenMo(); }
+  else if (x.hoan) hoanLai(x.hoan);
   else if (x.tx) txXem(x.tx); else if (x.txl) txLay(x.txl, x.cach); else if (x.txb) txBo(b, x.txb);
   else if (x.kqm) { f = x.kqm.indexOf(':'); moDong(x.kqm.slice(0, f), x.kqm.slice(f + 1)); }
   else if (x.kqt) {
