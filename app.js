@@ -18,10 +18,11 @@ var ls = {
 /* ---------- Giao diện: '' = theo máy, light, dark. Lưu riêng từng máy ---------- */
 var NEN0 = document.documentElement.getAttribute('data-theme');
 var nen = function () { var v = ls.get('nen'); return v === 'light' || v === 'dark' ? v : ''; };
-var datNen = function () { var v = nen() || NEN0, e = document.documentElement; if (v) e.setAttribute('data-theme', v); else e.removeAttribute('data-theme'); };
+var mauThanh = function () { var m = document.querySelector('meta[name=theme-color]'); if (m) m.content = getComputedStyle(document.documentElement).backgroundColor; };   // thanh trạng thái cùng màu đầu trang
+var datNen = function () { var v = nen() || NEN0, e = document.documentElement; if (v) e.setAttribute('data-theme', v); else e.removeAttribute('data-theme'); mauThanh(); };
 var TENNEN = { '': 'Theo máy', light: 'Sáng', dark: 'Tối' };
 var nenMo = function () { var o = $('nenDs'); o.hidden = !o.hidden; document.querySelector('[data-act=nenMo]').setAttribute('aria-expanded', !o.hidden); };
-datNen();
+datNen(); matchMedia('(prefers-color-scheme: dark)').addEventListener('change', mauThanh);
 
 /* ---------- Ngày ---------- */
 var z2 = function (n) { return (n < 10 ? '0' : '') + n; };
