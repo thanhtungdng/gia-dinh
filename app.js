@@ -89,7 +89,7 @@ var F = {
     ['noi', 'Nơi tiêm, số lô', 'text'], ['phanung', 'Phản ứng sau tiêm', 'area'], ['phong', 'Phòng bệnh', 'text'], ['ghichu', 'Ghi chú', 'area']] },
   be: { ten: 'đợt ốm, lần khám', f: [['ai', 'Của ai', 'who', 1], ['ten', 'Bệnh hoặc lý do khám', 'text', 1], ['loai', 'Đây là', 'pick', 0, ['Đợt ốm', 'Lần khám']], ['tu', 'Từ ngày', 'date', 1, 'past'], ['den', 'Đến ngày (để trống nếu đang bệnh)', 'date', 0, 'past'], ['sot', 'Sốt cao nhất (°C)', 'num', 0, [34, 43]], ['chandoan', 'Chẩn đoán của bác sĩ', 'area'], ['noi', 'Nơi khám', 'text'], ['thuoc', 'Thuốc đã dùng', 'area'], ['ghichu', 'Ghi chú', 'area']] },
   kn: { ten: 'mốc kỹ năng', f: [['ai', 'Của ai', 'who', 1], ['ten', 'Kỹ năng', 'area', 1], ['thang', 'Mốc tháng tuổi', 'num', 1, [0, 216]], ['ngay', 'Ngày đạt', 'date', 0, 'past']] },
-  kh: { ten: 'việc, kế hoạch', f: [['ten', 'Việc cần làm', 'text', 1], ['loai', 'Loại', 'pick', 0, ['Việc nhà', 'Học tập', 'Du lịch', 'Sức khỏe', 'Mua sắm', 'Khác']], ['ai', 'Người phụ trách', 'whos'], ['han', 'Hạn', 'date'], ['trangthai', 'Trạng thái', 'pick', 1, ['Chưa làm', 'Đang làm', 'Xong']], ['ghichu', 'Ghi chú', 'area']] },
+  kh: { ten: 'việc, kế hoạch', f: [['ten', 'Việc cần làm', 'text', 1], ['loai', 'Loại', 'pick', 0, ['Việc nhà', 'Học tập', 'Du lịch', 'Sức khỏe', 'Mua sắm', 'Khác']], ['ai', 'Người phụ trách', 'whos'], ['han', 'Hạn', 'date'], ['gio', 'Giờ nhắc (để trống thì nhắc 7:00 sáng)', 'time'], ['trangthai', 'Trạng thái', 'pick', 1, ['Chưa làm', 'Đang làm', 'Xong']], ['ghichu', 'Ghi chú', 'area']] },
   gp: { ten: 'người trong Cội nguồn', f: [['ten', 'Họ tên', 'text'], ['tg', 'Tên thường gọi (ví dụ Bi)', 'text'], ['goi', 'Cách gọi trong nhà (ví dụ Cô Hai)', 'text'], ['gioi', 'Giới tính', 'pick', 0, ['Nam', 'Nữ']], ['bm', 'Cha mẹ', 'rel'], ['vc', 'Vợ/chồng', 'rel'], ['thu', 'Con thứ mấy', 'num', 0, [1, 30]],
     ['sinh', 'Năm sinh', 'text'], ['mat', 'Năm mất (không rõ thì ghi “Đã mất”)', 'text'], ['gio', 'Ngày giỗ âm lịch (ngày/tháng)', 'lunar'], ['antang', 'Nơi an táng', 'text'], ['ai', 'Là thành viên nào trong app', 'who'], ['ghichu', 'Ghi chú', 'area'],
     ['dt', 'Điện thoại', 'tel'], ['noio', 'Nơi ở', 'text'], ['nghe', 'Nghề nghiệp', 'text'], ['chuyen', 'Tiểu sử, kỷ niệm, lời dặn', 'area'], ['moc', 'Các mốc đời, mỗi dòng một mốc, ví dụ 1990: Cưới', 'area'],
@@ -297,15 +297,15 @@ function sync() {
 var lichNet = false, lichLan = 0, lichHen = 0, LICHCHO = [4, 10, 20, 40];   // đứt giữa chừng thì gửi lại sau từng ấy giây: phần script đã ghi không mất, lượt sau ghi tiếp
 function lichDung() { clearTimeout(lichHen); lichHen = 0; lichLan = 0; }
 var lichApi = function () { var u = String(C.lichUrl || '').trim(); return EXEC.test(u) ? u : ''; };
-function lichDs(t) {   // mọi mốc trong 12 tháng tới: [khóa, ngày, tên]. Khám, tiêm chỉ ghi tên ngắn
-  var co = {}, ra = [], cuoi = addM(t, 12), them = function (k, d, ten) { k = (k + ':' + d).slice(-200); ten = String(ten || '').trim(); if (ten && !co[k] && /^\d{4}-\d\d-\d\d$/.test(d)) { co[k] = 1; ra.push([k, d, ten]); } };
+function lichDs(t) {   // mọi mốc trong 12 tháng tới: [khóa, ngày, tên], việc có giờ thêm giờ. Khám, tiêm chỉ ghi tên ngắn
+  var co = {}, ra = [], cuoi = addM(t, 12), them = function (k, d, ten, gio) { k = (k + ':' + d).slice(-200); ten = String(ten || '').trim(); if (ten && !co[k] && /^\d{4}-\d\d-\d\d$/.test(d)) { co[k] = 1; ra.push(gio ? [k, d, ten, gio] : [k, d, ten]); } };
   occ(t, cuoi).forEach(function (o) {
     var id = o.t + ':' + o.r.id;
     if (o.t === 'ti') them('ti:' + o.r.ai, o.d, 'Tiêm chủng: ' + o.r.ai);
     else if (o.cho) { if (!daCb(o.r, o.cho)) them(id + ':cb', o.d, o.ten); }
     else if (o.t === 'sk' && o.r.loai === 'Lịch khám') them(id, o.d, 'Lịch khám' + (o.r.ai ? ': ' + o.r.ai : ''));
-    else if (o.t === 'kh' && o.r.loai === 'Sức khỏe') them(id, o.d, 'Việc sức khỏe' + (o.r.ai ? ': ' + o.r.ai : ''));
-    else if (o.t === 'tv' || o.t === 'sk' || o.t === 'gp' || o.t === 'kh') them(id, o.d, o.ten);
+    else if (o.t === 'kh' && o.r.loai === 'Sức khỏe') them(id, o.d, 'Việc sức khỏe' + (o.r.ai ? ': ' + o.r.ai : ''), gioV(o.r));
+    else if (o.t === 'tv' || o.t === 'sk' || o.t === 'gp' || o.t === 'kh') them(id, o.d, o.ten, o.t === 'kh' ? gioV(o.r) : '');
   });
   D.dk.forEach(function (r) { var h = dkHen(r); if (h && h >= t && h <= cuoi) them('dk:' + r.id, h, 'Lịch khám: ' + r.ai); });
   return ra;
@@ -320,7 +320,7 @@ function lichGui(ep) {   // chỉ gọi khi vừa có dữ liệu mới từ She
     .then(function (r) { if (!r.ok) throw new Error('Google trả lỗi ' + r.status); return r.json(); })
     .then(function (r) {
       if (!r.ok) { tt({ loi: loiChu(r.error), ma: r.auth }); lai = /đang bận/.test(r.error || ''); return; }
-      lichLan = 0; if (r.con) { tt({ con: r.con }); tiep = true; return; }
+      ls.set('lichban', String(r.version || 1)); lichLan = 0; if (r.con) { tt({ con: r.con }); tiep = true; return; }
       if (ph === phien && ls.get('lichma') === ma) ls.set('lichdau', dau); tt({ so: r.so });
     })
     .catch(function (e) {
@@ -342,7 +342,7 @@ function lichChu() {   // [ngắn cho Cài đặt, câu đầy đủ, có lỗi]
 function lichVe() { var a = $('lichT'), b = $('lichC'), x = lichChu(); if (a) a.textContent = x[0]; if (b) { b.textContent = x[1]; b.className = x[2] ? 'er' : ''; } }
 function lichMo(m) {
   var on = ls.get('lichma'), x = lichChu();
-  box('Nhắc qua lịch', on ? '<div class="in"><p id="lichC" class="' + (x[2] ? 'er' : '') + '" role="status">' + esc(x[1]) + '</p><p>Google Calendar nhắc lúc 20:00 hôm trước và 7:00 đúng ngày: sinh nhật, giỗ, rằm, mùng một, sự kiện, tiêm, khám, việc có hạn.</p><p class="hint">Sửa trong app thì lịch đổi theo. Sửa trong Google Calendar không về app.</p><button class="btn full" data-act="lichGui">Cập nhật ngay</button><button class="btn del full" data-act="lichTat">Tắt trên máy này</button><p class="hint">Tắt thì máy này thôi gửi. Mốc đã có trong lịch vẫn nhắc.</p></div>'
+  box('Nhắc qua lịch', on ? '<div class="in"><p id="lichC" class="' + (x[2] ? 'er' : '') + '" role="status">' + esc(x[1]) + '</p><p>Google Calendar nhắc lúc 20:00 hôm trước và 7:00 đúng ngày: sinh nhật, giỗ, rằm, mùng một, sự kiện, tiêm, khám, việc có hạn. Việc có đặt giờ thì nhắc lúc 20:00 hôm trước và đúng giờ đó.</p><p class="hint">Sửa trong app thì lịch đổi theo. Sửa trong Google Calendar không về app.</p><button class="btn full" data-act="lichGui">Cập nhật ngay</button><button class="btn del full" data-act="lichTat">Tắt trên máy này</button><p class="hint">Tắt thì máy này thôi gửi. Mốc đã có trong lịch vẫn nhắc.</p></div>'
     : '<form novalidate id="lichF"><p>App ghi các mốc của gia đình vào lịch Google “Gia đình” để điện thoại nhắc lúc 20:00 hôm trước và 7:00 đúng ngày.</p><label for="l_ma">Mã lịch của điện thoại này</label><input id="l_ma" autocapitalize="off" autocomplete="off" spellcheck="false"><p class="er" id="er">' + esc(m || '') + '</p><button class="btn main full">Bật</button></form>');
 }
 function lichBat() {
@@ -427,6 +427,10 @@ function amThang(r, a, b) {
   }
   return out;
 }
+/* Giờ nhắc của một việc, dạng 07:30. Không có hoặc ghi sai thì rỗng */
+var gioV = function (r) { var g = /^(\d{1,2}):(\d{2})(?::\d{2})?$/.exec(String(r.gio || '').trim()); return g && r.han && Number(g[1]) < 24 && Number(g[2]) < 60 ? z2(Number(g[1])) + ':' + g[2] : ''; };
+var hanG = function (r) { return (r.han || '9') + gioV(r); };   // để xếp thứ tự: cùng ngày thì việc không có giờ đứng trước
+var byG = function (a, b) { var x = hanG(a), y = hanG(b); return x < y ? -1 : x > y ? 1 : 0; };
 /* Mọi ngày xảy ra trong khoảng [a, b] */
 function occ(a, b) {
   var out = [], ya = pt(a)[0], yb = pt(b)[0], add = function (d, o) { if (d >= a && d <= b) out.push(Object.assign({ d: d }, o)); };
@@ -444,7 +448,7 @@ function occ(a, b) {
     else add(r.ngay, o);
   });
   D.ti.forEach(function (r) { if (r.hen && (r.trangthai === 'Chưa tiêm' || r.trangthai === 'Hoãn')) add(r.hen, { t: 'ti', r: r, ten: tenMui(r), s: 'Tiêm chủng · ' + r.ai }); });
-  D.kh.forEach(function (r) { if (r.han && r.trangthai !== 'Xong') add(r.han, { t: 'kh', r: r, ten: r.ten, s: [r.trangthai === 'Đang làm' ? 'Việc đang làm' : 'Việc cần làm', r.loai, r.ai].filter(Boolean).join(' · ') }); });
+  D.kh.slice().sort(byG).forEach(function (r) { if (r.han && r.trangthai !== 'Xong') add(r.han, { t: 'kh', r: r, ten: r.ten, s: [gioV(r), r.trangthai === 'Đang làm' ? 'Việc đang làm' : 'Việc cần làm', r.loai, r.ai].filter(Boolean).join(' · ') }); });
   D.dk.forEach(function (r) { var h = dkHen(r); if (h) add(h, { t: 'dk', r: r, ten: dkTen(r) + ': ' + r.ai, s: ['Khám định kỳ', r.noi].filter(Boolean).join(' · ') }); });
   D.vn.forEach(function (r) { var h = vnHan(r); if (h) add(h, { t: 'vn', r: r, ten: r.ten, s: ['Việc nhà định kỳ', r.ai].filter(Boolean).join(' · ') }); });
   gnL('thu').forEach(function (r) { if (r.mo) add(r.mo, { t: 'gn', r: r, ten: 'Mở thư: ' + r.ten, s: 'Gửi ' + r.ai }); });
@@ -543,13 +547,13 @@ var dotDong = function (x, t) {
 };
 function nhaTiem(t) { var A = dotToi(t); return A.length ? '<h2>Đợt tiêm tới</h2><div class="card">' + A.map(function (x) { return dotDong(x, t); }).join('') + '</div>' : ''; }
 var viecSap = function (t) {   // quá hạn, đến hạn trong 30 ngày, đang làm; không có thì lấy 3 việc đầu
-  var A = D.kh.filter(function (r) { return r.trangthai !== 'Xong'; }).sort(by('han')), m = fromDn(dn(t) + 30);
+  var A = D.kh.filter(function (r) { return r.trangthai !== 'Xong'; }).sort(byG), m = fromDn(dn(t) + 30);
   var L = A.filter(function (r) { return r.han ? r.han <= m : r.trangthai === 'Đang làm'; }); return { A: A, L: (L.length ? L : A.slice(0, 3)).slice(0, 5) };
 };
-var viecDong = function (r, t) { return '<div class="viec">' + tick('kh', r, false, r.ten, [r.trangthai === 'Đang làm' ? 'Đang làm' : '', r.loai, r.ai].filter(Boolean).join(' · '), r.han ? conNg(r.han, t) : '') + '</div>'; };
+var viecDong = function (r, t) { return '<div class="viec">' + tick('kh', r, false, r.ten, [gioV(r), r.trangthai === 'Đang làm' ? 'Đang làm' : '', r.loai, r.ai].filter(Boolean).join(' · '), r.han ? conNg(r.han, t) : '') + '</div>'; };
 function nhaViec(t) {
   var v = viecSap(t);
-  return '<h2>Việc cần làm' + (v.A.length ? '<button data-tab="cal">Tất cả việc</button>' : '<button data-new="kh">Thêm việc</button>') + '</h2>' + card(v.L.map(function (r) { return { han: r.han || '9', h: viecDong(r, t) }; }).concat(amViec(t).map(function (o) { return { han: o.han, h: viecRam(o, t) }; }), vnToi(t).map(function (r) { return { han: vnHan(r), h: vnDong(r, t, true) }; }), gtToi(t).map(function (r) {
+  return '<h2>Việc cần làm' + (v.A.length ? '<button data-tab="cal">Tất cả việc</button>' : '<button data-new="kh">Thêm việc</button>') + '</h2>' + card(v.L.map(function (r) { return { han: hanG(r), h: viecDong(r, t) }; }).concat(amViec(t).map(function (o) { return { han: o.han, h: viecRam(o, t) }; }), vnToi(t).map(function (r) { return { han: vnHan(r), h: vnDong(r, t, true) }; }), gtToi(t).map(function (r) {
     return { han: r.het, h: gtDong(r, t) };
   }), D.dk.filter(function (r) { var h = dkHen(r); return h && dn(h) - dn(t) <= 30 && mem1(r.ai); }).map(function (r) {
     var h = dkHen(r); return { han: h, h: skDong(r.ai, 'data-open="dk:' + esc(r.id) + '"', dkTen(r) + ': ' + r.ai, (h < t ? 'Đã tới hạn ' : 'Đến hạn ') + dmy(h) + (r.noi ? ' · ' + r.noi : ''), conNg(h, t)) };
@@ -600,8 +604,8 @@ function vCal() {
   if (S.day) { var q = toLunar(S.day); h += '<h2>' + thu(S.day) + ', ' + dmy(S.day) + '<button data-act="allmonth">Cả tháng</button></h2><p class="hint">Âm lịch ' + q.d + '/' + q.m + (q.leap ? ' nhuận' : '') + '</p>'; } 
   var late = function (o) { return o.t === 'kh' && o.d < t; };
   if (S.day) return h + card(R.map(evRow), 'Ngày này chưa có gì.') + nut();
-  var viec = function (r) { return tick('kh', r, r.trangthai === 'Xong', r.ten, [r.trangthai === 'Đang làm' ? 'Đang làm' : '', r.loai, r.ai, r.ghichu].filter(Boolean).join(' · '), r.han ? (r.trangthai !== 'Xong' && r.han < t ? '<span class="late">' + rel(r.han) + '</span>' : dmy(r.han)) : ''); };
-  var A = D.kh.filter(function (r) { return r.trangthai !== 'Xong'; }).sort(by('han')), qua = A.filter(function (r) { return r.han && r.han < t; });
+  var viec = function (r) { return tick('kh', r, r.trangthai === 'Xong', r.ten, [gioV(r), r.trangthai === 'Đang làm' ? 'Đang làm' : '', r.loai, r.ai, r.ghichu].filter(Boolean).join(' · '), r.han ? (r.trangthai !== 'Xong' && r.han < t ? '<span class="late">' + rel(r.han) + '</span>' : dmy(r.han)) : ''); };
+  var A = D.kh.filter(function (r) { return r.trangthai !== 'Xong'; }).sort(byG), qua = A.filter(function (r) { return r.han && r.han < t; });
   if (qua.length) h += '<h2>Việc quá hạn</h2>' + card(qua.map(viec));
   h += '<h2>Trong tháng</h2>';
   /* Tháng đang diễn ra thì hiện từ hôm nay, các ngày đã qua gom vào một dòng ở đầu, bấm để mở */
@@ -864,6 +868,7 @@ var COT = { be: ['Lịch sử bệnh', { loai: ['Loại', 's'] }],
   gp: ['Gia phả', { dt: ['Điện thoại', 's'], noio: ['Nơi ở', 's'], nghe: ['Nghề nghiệp', 's'], chuyen: ['Chuyện gia đình', 's'], moc: ['Các mốc đời', 's'], gionoi: ['Nơi làm giỗ', 's'], gioai: ['Ai lo giỗ', 's'], giomon: ['Món cúng', 's'] }] };
 /* Ai sửa, lúc nào: mọi bảng đều có cột này */
 [['cs', 'Chỉ số'], ['ti', 'Tiêm chủng'], ['kn', 'Kỹ năng'], ['kh', 'Kế hoạch']].forEach(function (x) { COT[x[0]] = [x[1], {}]; });
+COT.kh[1].gio = ['Giờ nhắc', 's'];
 Object.keys(COT).forEach(function (t) { COT[t][1].sua = ['Sửa lần cuối', 's']; });
 var NHOM = { thich: ['Sở thích, món ăn', ['sothich', 'monthich', 'monky']], sinh: ['Thai kỳ và lúc sinh', ['dusinh', 'giosinh', 'noisinh', 'cachsinh', 'sausinh', 'tomtat', 'thaime']], gio: ['Ngày giỗ', ['mat', 'gio', 'gionoi', 'gioai', 'giomon', 'antang']], lienlac: ['Liên lạc', ['dt', 'noio']], chuyen: ['Chuyện gia đình', ['nghe', 'chuyen', 'moc']] };
 var TRANG = { xh: ['Xưng hô', 'Hai người gọi nhau là gì', 'noi', '#ffd9cf'], gio: ['Sổ giỗ', 'Ngày giỗ cả năm', 'nen', '#fbe7b5'], ll: ['Liên lạc', 'Số điện thoại, nơi ở', 'goi', '#cfe9dc'], tg: ['Dòng thời gian họ', 'Sinh, cưới, mất, chuyển nhà', 'gio', '#d6e4f8'] };
@@ -2677,6 +2682,7 @@ function form(t, r, pre, nhom) {
   }).join('');
   box(t === 'gc' && v.bai ? 'Ghi chú của nhà mình' : nhom ? NHOM[nhom][0] + ': ' + gpTen(r) : (isNew ? 'Thêm ' : 'Sửa ') + (t === 'gn' ? PH[phMa(v.phan)] : F[t]).ten, '<form novalidate>' + (t === 'tv' && !nhom ? '<div id="hinhF"></div>' : '') + h + '<p class="er" id="er" role="alert"></p><div class="acts">' + (isNew || nhom ? '' : '<button type="button" class="btn del" data-act="del">Xóa</button>') + '<button class="btn main">Lưu</button></div>' + suaDong(r) + '</form>');
   if ((t === 'sk' || t === 'kh') && ls.get('lichma')) $('f_ten').insertAdjacentHTML('afterend', '<p class="hint">Tên này hiện trong Google Calendar, đừng ghi chi tiết sức khỏe. ' + (t === 'kh' ? 'Chọn loại Sức khỏe thì lịch chỉ ghi “Việc sức khỏe”.' : 'Chọn loại Lịch khám thì lịch chỉ ghi “Lịch khám”.') + '</p>');
+  if (t === 'kh' && ls.get('lichma') && Number(ls.get('lichban') || 1) < 2) $('f_gio').insertAdjacentHTML('afterend', '<p class="hint">Script lịch chưa cập nhật nên việc có giờ vẫn nhắc lúc 7:00 sáng.</p>');
   chipsUI(); if (t === 'tv' && !nhom) hinhUI();
   ed.mo = [t, r, pre, nhom]; ed.el = dlg.querySelector('form'); ed.nk = t === 'gn' && phMa(v.phan) === 'mk' ? '' : t + ':' + (r ? r.id + (nhom ? ':' + nhom : '') : 'moi:' + [v.phan, v.ai, v.dot, v.bai, v.bm, v.vc, t === 'tu' ? v.ngay : ''].map(function (x) { return x || ''; }).join('|'));
   if (t === 'gp') { dlg.querySelector('form').insertAdjacentHTML('beforeend', '<datalist id="gpDL">' + D.gp.filter(function (p) { return p.id !== ed.id && (p.ten || p.goi || p.tg); }).map(function (p) { return '<option value="' + esc(gpRef(p)) + '">'; }).join('') + '</datalist>'); relUI('bm'); relUI('vc'); }
@@ -2777,6 +2783,8 @@ function save() {
   if ((t === 'dc' || t === 'ma' || t === 'vn') && D[t].some(function (x) { return x.id !== ed.id && boDau(x.ten).trim() === boDau(d.ten).trim() && (t !== 'dc' || !x.xong || ed.r); })) return bad('Đã có ' + d.ten + ' trong danh sách.', 'ten');
   if (t === 'dc' && !ed.r) { var cu = timTen(D.dc, d.ten); if (cu) ed.id = cu.id; d.xong = ''; }
   if (t === 'tu') { var tr = tuNg(d.ngay); if (tr && tr.id !== ed.id) return bad('Ngày này đã có thực đơn, hãy sửa ở ngày đó.', 'ngay'); }
+  if (t === 'kh' && $('f_gio').validity.badInput) return bad('Giờ nhắc chưa đủ giờ và phút.', 'gio');
+  if (t === 'kh' && d.gio && !d.han) return bad('Chọn ngày hạn thì mới đặt được giờ nhắc.', 'han');
   if (t === 'be' && d.den && d.den < d.tu) return bad('Đến ngày phải sau từ ngày.', 'den');
   if (t === 'td' && d.nhiet === '' && !d.thuoc && d.non === '' && d.di === '' && !d.ghichu) return bad('Cần điền ít nhất một ô: nhiệt độ, thuốc, nôn, đi ngoài hoặc ghi chú.', 'nhiet');
   if (t === 'dk' && !d.hen && !(d.gan && d.cach)) return bad('Cần ngày hẹn, hoặc lần khám gần nhất kèm số tháng.', d.gan ? 'cach' : 'gan');
@@ -3554,7 +3562,7 @@ function demo() {
   add('be', { ai: 'Bin', ten: 'Ho, sổ mũi', tu: at(-2), den: '', sot: 38.4, thuoc: 'Hạ sốt, nước muối sinh lý' });
   add('be', { ai: 'Bin', ten: 'Đau tai', tu: at(-95), den: at(-88), sot: 39, chandoan: 'Viêm tai giữa', noi: 'Phòng khám nhi' });
   add('be', { ai: 'Mẹ Lan', ten: 'Khám sức khỏe định kỳ', tu: at(-120), den: at(-120), chandoan: 'Bình thường' });
-  add('kh', { ten: 'Đặt vé về quê dịp Tết', loai: 'Du lịch', ai: 'Ba Nam', han: at(5), trangthai: 'Đang làm' });
+  add('kh', { ten: 'Đặt vé về quê dịp Tết', loai: 'Du lịch', ai: 'Ba Nam', han: at(5), gio: '15:30', trangthai: 'Đang làm' });
   add('kh', { ten: 'Đăng ký lớp bơi cho Bin', loai: 'Học tập', ai: 'Mẹ Lan', han: at(20), trangthai: 'Chưa làm' });
   add('hb', { ai: 'Na', ten: 'Bé hay trớ sau khi bú có cần khám không?', hen: at(6), bs: 'BS. Hoa, Phòng khám Nhi' });
   add('hb', { ai: 'Bin', ten: 'Khi nào nên khám răng lần đầu?', ngay: at(-40), bs: 'BS. Hoa', traloi: 'Khám mỗi 6 tháng, chải răng 2 lần một ngày.' });
