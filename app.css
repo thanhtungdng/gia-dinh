@@ -11,6 +11,9 @@ button,input,select,textarea{font:inherit;color:inherit}
 button{cursor:pointer}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 header{background:var(--top);color:var(--tink);padding:calc(6px + env(safe-area-inset-top)) 16px 6px}
+/* iOS 26 trở lên làm mờ mép trên của app cài ra màn hình chính, trừ khi có phần tử cố định, rộng hết màn, cao hơn 10px, có màu nền ở sát mép.
+   Dải này chỉ khai báo màu cho thanh trạng thái: clip text nên không vẽ gì, không che nội dung, không nhận chạm. */
+#vien{position:fixed;top:0;left:0;right:0;height:12px;z-index:4;pointer-events:none;background-color:var(--top);-webkit-background-clip:text;background-clip:text}
 header>*{max-width:568px;margin-inline:auto}
 .hrow{display:flex;justify-content:space-between;align-items:center;gap:12px}
 h1{font-size:22px;line-height:1.2;margin:0;letter-spacing:-.3px}h1.dai{font-size:19px}
