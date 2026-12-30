@@ -122,6 +122,7 @@ var IC = {
   binh: '<path d="M10 2h4v3h-4zM8 5h8v3H8zM8 8l-1 3v9a1 1 0 0 0 1 1h8a1 1 0 0 0 1-1v-9l-1-3M7 13h4M7 17h4"/>', hoi: '<path d="M4 4h16a1 1 0 0 1 1 1v11a1 1 0 0 1-1 1h-8l-5 4v-4H4a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1z"/><path d="M9.500 8.500a2.500 2.500 0 1 1 3.500 2.300q-1 .5-1 1.700M12 14.500h.01"/>', vien: '<path d="M4 21V6a1 1 0 0 1 1-1h14a1 1 0 0 1 1 1v15M2 21h20M12 8v5M9.500 10.500h5M10 21v-4h4v4"/>',
   hoc: '<circle cx="9" cy="6" r="3.500"/><path d="M4 21v-4a5 5 0 0 1 5-5h1"/><circle cx="17" cy="15" r="2.500"/><path d="M13 15h-2M17 9V7M21.500 11l1-1M17 21v2"/>', nhiet: '<path d="M10 14V5a2.500 2.500 0 0 1 5 0v9a4.500 4.500 0 1 1-5 0zM12.500 9v8M18 6h3M18 10h3"/>', lua: '<path d="M12 2c1 4 6 6 6 12a6 6 0 0 1-12 0c0-2 1-4 2.500-5 0 2 1 3 2 3C12 9 11 5 12 2z"/>',
   dau2: '<circle cx="11" cy="13" r="8"/><path d="M8 16.500q3-2.500 6 0M8 11h.01M14 11h.01M17 3l1.500 3L22 6.500l-3 2"/>', nuoc: '<path d="M12 3c3 4.500 6 7.500 6 11.500a6 6 0 0 1-12 0C6 10.500 9 7.500 12 3z"/>', doc: '<path d="M9 3h6M10 3v5L5 18a2 2 0 0 0 2 3h10a2 2 0 0 0 2-3L14 8V3M7.500 14h9"/>', dien: '<path d="M13 2L5 14h6l-1 8 8-12h-6z"/>',
+  bangt: '<rect x="3" y="4" width="18" height="12.500" rx="2"/><path d="M8 20.500l1.500-4M16 20.500l-1.500-4M7 12l2.500-4 2.500 4zM15 8.500h2.500v2.500H15z"/>',
   logic: '<path d="M9 4h6v3.500a2 2 0 1 0 0 4V15h-3.500a2 2 0 1 1-4 0H4V9h3.500a2 2 0 1 0 1.500-3.300z"/><path d="M15 15v5H4v-5M15 9h5v11h-5"/>', capd: '<rect x="3" y="6" width="10" height="13" rx="2"/><path d="M10 3h8a3 3 0 0 1 3 3v10M8 10.500l.8 1.700 1.700.8-1.700.8L8 15.500l-.8-1.700L5.500 13l1.700-.8z"/>', quyd: '<circle cx="5.500" cy="12" r="2.800"/><rect x="10" y="9.200" width="5.600" height="5.600" rx="1"/><path d="M19 10.500a1.500 1.500 0 1 1 2 1.400q-.700.300-.700 1.100M20.300 15.500h.01"/>', carod: '<path d="M8.500 3v18M15.500 3v18M3 8.500h18M3 15.500h18"/>', sudod: '<rect x="3.500" y="3.500" width="17" height="17" rx="2"/><path d="M12 3.500v17M3.500 12h17M7.500 6.700v2M16.200 15l-1 3h2.300M16.700 16.500v2.500"/>', vuad: '<path d="M8 17c0-4 2-5.500 4-8-1 0-3 1.500-4.500 1.500S5.500 8.500 7 7s3-3.500 6-4l.500 2C17 6 18.500 11 17.500 17zM6.500 20.500h12"/>', tuongd: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="6"/><path d="M12 8.500v7M9.500 11h5"/>', thapd: '<path d="M12 3.500v4M8.500 7.500h7v4h-7zM5.500 11.500h13v4h-13zM3 15.500h18v4H3z"/>', oaqd: '<rect x="2.500" y="6" width="19" height="12" rx="6"/><path d="M7.500 6v12M16.500 6v12M7.500 12h9M12 6v12"/>', mad: '<rect x="4" y="10.500" width="16" height="10" rx="2"/><path d="M8 10.500V7a4 4 0 0 1 8 0v3.500M8.500 15.500h.01M12 15.500h.01M15.500 15.500h.01"/>',
   gaub: '<circle cx="12" cy="13" r="7.500"/><circle cx="5.500" cy="6" r="2.500"/><circle cx="18.500" cy="6" r="2.500"/><path d="M9.500 11.500h.01M14.500 11.500h.01M10 15.500q2 1.800 4 0"/>', noi2: '<path d="M5 10h14v7a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3zM2.500 12.500H5M19 12.500h2.500M4 7.500h16M12 7.500V5"/>',
   canh: '<path d="M12 3L2 20h20zM12 10v4M12 17h.01"/>', bat: '<path d="M3 12h18a9 9 0 0 1-18 0zM8 8q-1-2 0-4M12 8q-1-2 0-4M16 8q-1-2 0-4"/>', trang: '<path d="M20 14A8.500 8.500 0 1 1 10 4a7 7 0 0 0 10 10z"/>', but: '<path d="M4 20l1-5L16 4l4 4L9 19z"/>', sach: '<path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2zM4 20a2 2 0 0 0 2 1h13v-3"/>',
@@ -1742,6 +1743,7 @@ var ICH = {
   ct: { ten: 'Sổ công thức', ic: 'noi2', mau: '#fbe7b5', ve: function () { return vCt(); } },
   choi: { ten: 'Chơi gì với con', ic: 'gaub', mau: '#ffd3cc', ve: function (t) { return vChoi(t); } },
   tr: { ten: 'Truyện, hát ru', ic: 'sach', mau: '#cdeae6', ve: function () { return vTr(); } },
+  bt: { ten: 'Bài tập bảng trắng', ic: 'bangt', mau: '#d6e4f8', ve: function (t) { return vBt(t); } },
   logic: { ten: 'Trò chơi logic', ic: 'logic', mau: '#d9e7b8', ve: function (t) { return vLogic(t); } },
   doi: { ten: 'Đổi ngày âm dương', ic: 'trang', mau: '#d6e4f8', ve: function (t) { return vDoi(t); } },
   giay: { ten: 'Giấy tờ, bảo hành', ic: 'the', mau: '#e8dcf5', n: function (t) { return gtToi(t).length; }, ve: function (t) { return vGiay(t); } },
@@ -1969,7 +1971,7 @@ function vCtMon(r) {
 /* Đang đọc truyện, nấu ăn hoặc chơi cờ thì giữ màn hình sáng, nếu trình duyệt có hỗ trợ. 15 phút không chạm thì thôi, chạm lại thì giữ tiếp */
 var khoaSang = null, xinSang = false;
 function giuSang() {
-  var can = S.tab === 'ich' && ((S.ich === 'tr' && !!S.tr) || (S.ich === 'ct' && !!S.ct) || (S.ich === 'logic' && !!S.lgk)) && document.visibilityState === 'visible' && Date.now() - lanCham < 9e5;
+  var can = S.tab === 'ich' && ((S.ich === 'tr' && !!S.tr) || (S.ich === 'ct' && !!S.ct) || (S.ich === 'logic' && !!S.lgk) || S.ich === 'bt') && document.visibilityState === 'visible' && Date.now() - lanCham < 9e5;
   if (!can) { if (khoaSang) { khoaSang.release().catch(function () {}); khoaSang = null; } return; }
   if (khoaSang || xinSang || !navigator.wakeLock) return; xinSang = true;
   navigator.wakeLock.request('screen').then(function (k) { xinSang = false; khoaSang = k; k.addEventListener('release', function () { if (khoaSang === k) khoaSang = null; }); giuSang(); }).catch(function () { xinSang = false; });
@@ -2402,6 +2404,171 @@ function lgLui() {   // nút quay lại; trả true nếu đã xử lý
   if (S.lgk) { S.lgk = ''; S.lgA = null; S.lgtin = ''; S.lgo = undefined; S.lgP = null; render(); scrollTo(0, 0); return true; }
   if (S.lg) { S.lg = ''; render(); scrollTo(0, S.lgY || 0); return true; } return false;
 }
+
+/* ---------- Bài tập bảng trắng: đề sinh ở bai-tap.js. Mọi nút đi qua data-bt="lệnh:giá trị" ----------
+   Mỗi bé mỗi ngày một dòng gn, cột gia ghi các bài: loại.bậc.lượt.kết quả, cách nhau dấu cách. Kết quả: d tự làm, g cần gợi ý, c chưa được, k không thích.
+   Chưa ai chấm hay đổi bài thì chưa có dòng nào, hai máy vẫn ra cùng một đề vì tính từ id của bé và ngày.
+   Cài đặt của mỗi bé là một dòng gn riêng. S.btM = phần đang xem, S.btN = 1 khi xem bài ngày mai, S.btK = bài đang mở trong Kho bài */
+var BT = window.BAITAP, BTKQ = { d: 'Tự làm được', g: 'Cần gợi ý', c: 'Chưa được', k: 'Không thích' }, btLoai = function (k) { return BT.DS.find(function (x) { return x.k === k; }); };
+PH.bt = { luu: 'Bài tập bảng trắng', ten: 'buổi bài tập', f: [['dip', 'Buổi này con thế nào (ví dụ con mệt, thích bài cá sấu)', 'text']] };
+PH.btc = { luu: 'Cài đặt bài tập', ten: 'cài đặt bài tập', f: [['noidung', 'Cài đặt', 'text']] };
+var btBe = function (t) { return D.tv.filter(function (p) { return p.sinh && p.sinh <= t && months(p.sinh, t) >= 30 && months(p.sinh, t) < 96; }); };
+var btAi = function () { var K = btBe(today()); return K.find(function (p) { return p.ten === S.btA; }) || K[0]; };
+var btDoc = function (s) { return String(s || '').split(/\s+/).map(function (x) { var m = /^([a-z]+)\.([1-4])\.(\d{1,3})\.([dgck]?)$/.exec(x); return m && btLoai(m[1]) ? [m[1], Number(m[2]), Number(m[3]), m[4]] : null; }).filter(Boolean); };
+var btViet = function (L) { return L.map(function (x) { return x.join('.'); }).join(' '); };
+var btChuKq = function (L) { return L.filter(function (x) { return x[3]; }).map(function (x) { return btLoai(x[0]).ten + ' (bậc ' + x[1] + '): ' + BTKQ[x[3]].toLowerCase(); }).join('\n'); };
+function btBuoi(p) {   // các buổi đã ghi, cũ trước. Hai máy lỡ tạo hai dòng cho một ngày thì gộp, bài nào đã chấm thì giữ
+  var N = {}, L = []; gnL('bt').forEach(function (r) {
+    if (r.ai !== p.ten || !r.ngay) return; var b = btDoc(r.gia), o = N[r.ngay]; if (!b.length) return; if (!o) { L.push(N[r.ngay] = { ngay: r.ngay, bai: b, r: r }); return; }
+    b.forEach(function (x) { var y = o.bai.find(function (z) { return z[0] === x[0]; }); if (y) { if (x[3] && !y[3]) { y[1] = x[1]; y[2] = x[2]; y[3] = x[3]; } } else if (x[3]) o.bai.push(x); });
+  }); return L.sort(function (a, b) { return a.ngay < b.ngay ? -1 : 1; });
+}
+function btCd(p) {   // so = số bài mỗi buổi, cap = mỗi hình có mấy miếng, ko = hình nhà không có, dat = bậc tự đặt
+  var r = gnL('btc').find(function (x) { return x.ai === p.ten; }), c = { so: 4, cap: 6, ko: [], dat: {}, r: r };
+  String(r && r.noidung || '').split(';').forEach(function (x) { var i = x.indexOf('='), k = x.slice(0, i).trim(), v = x.slice(i + 1).trim(); if (k === 'so' && /^[345]$/.test(v)) c.so = Number(v); if (k === 'cap' && /^\d{1,2}$/.test(v)) c.cap = Number(v);
+    if (k === 'ko') c.ko = v.split(' ').filter(function (e) { return BT.HINH.some(function (h) { return h[1] === e; }); }); if (k === 'dat') v.split(' ').forEach(function (y) { var m = /^([a-z]+):([1-4]):(\d{4}-\d\d-\d\d)$/.exec(y); if (m && btLoai(m[1])) c.dat[m[1]] = [Number(m[2]), m[3]]; }); });
+  return c;
+}
+var btCdGhi = function (p, c) { var d = { noidung: 'so=' + c.so + ';cap=' + c.cap + ';ko=' + c.ko.join(' ') + ';dat=' + Object.keys(c.dat).map(function (k) { return k + ':' + c.dat[k].join(':'); }).join(' ') }; return c.r ? { t: 'gn', id: c.r.id, d: d } : { t: 'gn', id: rid(), n: 1, d: Object.assign({ phan: PH.btc.luu, ai: p.ten, ten: 'Cài đặt bài tập của ' + p.ten }, d) }; };
+function btNgay(p, ng) {   // bài của một ngày. Bậc chỉ tính từ các buổi trước, nên chấm xong đề hôm đó không đổi
+  var A = btBuoi(p), o = A.find(function (x) { return x.ngay === ng; }), c = btCd(p); return { ngay: ng, r: o && o.r, bai: o ? o.bai : BT.ngay(c.so, dn(ng), A.filter(function (x) { return x.ngay < ng; }), c.dat), cd: c };
+}
+var btHat = function (p, ng, x) { return p.id + '|' + ng + '|' + x[2]; }, btDe = function (p, ng, x, c) { return BT.de(x[0], x[1], btHat(p, ng, x), c); };
+var btGhi = function (p, N, them) { var d = { gia: btViet(N.bai), noidung: btChuKq(N.bai) }; return push([N.r ? { t: 'gn', id: N.r.id, d: d } : { t: 'gn', id: rid(), n: 1, d: Object.assign({ phan: PH.bt.luu, ai: p.ten, ngay: N.ngay, ten: 'Buổi ' + dmy(N.ngay) }, d) }].concat(them || [])); };
+var btNut = function (lenh, chu, cls, khoa) { return '<button class="btn ' + (cls || '') + '" data-bt="' + esc(lenh) + '"' + (khoa ? ' disabled' : '') + '>' + chu + '</button>'; }, btLink = function (lenh, chu) { return '<button class="link" data-bt="' + esc(lenh) + '">' + chu + '</button>'; };
+var btSeg = function (ten, L, v, cls) { return '<div class="seg two ' + (cls || '') + '" role="group" aria-label="' + ten + '">' + L.map(function (x) { return '<button data-bt="' + esc(x[0]) + '" class="' + (x[0] === v ? 'on' : '') + '" aria-pressed="' + (x[0] === v) + '">' + esc(x[1]) + '</button>'; }).join('') + '</div>'; };
+var btBac = function (b) { return '<span class="btb" role="img" aria-label="Bậc ' + b + ' trên 4">' + [1, 2, 3, 4].map(function (i) { return '<i' + (i <= b ? ' class="on"' : '') + '></i>'; }).join('') + '</span>'; };
+function btCan(L, c) {   // miếng cần lấy cho một hay nhiều đề
+  var n = {}, s = []; L.forEach(function (d) { d.can.forEach(function (x) { n[x[0]] = (n[x[0]] || 0) + x[1]; }); s = s.concat(d.so); });
+  var H = Object.keys(n), z = {}; s.forEach(function (x) { z[x] = (z[x] || 0) + 1; }); s = Object.keys(z).map(function (k) { return k + (z[k] > 1 ? ' (' + z[k] + ' miếng)' : ''); });
+  var du = H.reduce(function (t, e) { return t + (c.ko.indexOf(e) >= 0 ? n[e] : c.cap ? Math.max(0, n[e] - c.cap) : 0); }, 0);
+  return H.length || s.length ? '<div class="btcan">' + H.map(function (e) { return '<span>' + e + ' ' + n[e] + '</span>'; }).join('') + (s.length ? '<span>Số ' + s.join(', ') + '</span>' : '') + '</div>' + (du ? '<p class="s">Nhà mình thiếu ' + du + ' miếng, vẽ tay phần đó.</p>' : '') : '';
+}
+var btBang = function (d) { return '<div class="bang">' + d.de + d.khoVe + '</div>'; };
+function btThan(d, x, khoa, c) {   // phần chung của thẻ bài: đề, lời nói, miếng cần lấy, gợi ý, đáp án
+  var mo = S.btO || {}, can = btCan([d], c), l = btLoai(x[0]);
+  return btBang(d) + '<p class="btnoi">“' + esc(d.noi) + '”</p>' + (can ? '<div class="lb">Cần lấy</div>' + can : '') +
+    '<div class="hai">' + ['g:Gợi ý', 'd:Đáp án'].map(function (y) { var k = khoa + y.charAt(0), on = !!mo[k]; return '<button class="btn" data-bt="mo:' + k + '" aria-expanded="' + on + '">' + (on ? 'Ẩn ' + y.slice(2).toLowerCase() : y.slice(2)) + '</button>'; }).join('') + '</div>' +
+    (mo[khoa + 'g'] ? '<div class="luuy"><b>Khi con bí</b>' + esc(d.goi) + '<b class="btx">Con làm được rồi thì hỏi thêm</b>' + esc(l.hoi) + '</div>' : '') + (mo[khoa + 'd'] ? '<div class="bang dap">' + d.dap + '</div>' : '');
+}
+function vBt(t) {
+  var K = btBe(t); if (!K.length) return '<div class="card pad">Mục này ra bài cho bé từ 2 tuổi rưỡi tới dưới 8 tuổi. Thêm con vào Thành viên và ghi ngày sinh là dùng được.</div>';
+  var p = btAi(), m = S.btM || 'nay';
+  return (K.length > 1 ? btSeg('Bài của ai', K.map(function (x) { return ['ai:' + x.ten, x.ten + ' · ' + age(x.sinh)]; }), 'ai:' + p.ten) : '') + btSeg('Phần', [['tab:nay', 'Hôm nay'], ['tab:lo', 'Lộ trình'], ['tab:kho', 'Kho bài'], ['tab:cd', 'Cài đặt']], 'tab:' + m) + { nay: btVNay, lo: btVLo, kho: btVKho, cd: btVCd }[m](p, t);
+}
+function btVNay(p, t) {
+  var mai = !!S.btN, ng = mai ? fromDn(dn(t) + 1) : t, N = btNgay(p, ng), L = N.bai.map(function (x) { return btDe(p, ng, x, N.cd); }), cham = N.bai.filter(function (x) { return x[3]; }).length, A = btBuoi(p), xong = !mai && cham === N.bai.length;
+  return btSeg('Ngày', [['ngay:0', 'Hôm nay'], ['ngay:1', 'Ngày mai']], 'ngay:' + (mai ? 1 : 0)) +
+    '<div class="card pad btdau"><b>' + thu(ng) + ', ' + dmy(ng).slice(0, 5) + '</b><p class="s">' + N.bai.length + ' bài' + (mai ? '. Xem trước để chuẩn bị. Đề có thể đổi sau khi chấm bài hôm nay.' : cham ? ', đã chấm ' + cham : '. Con mệt thì dừng, không cần làm hết.') + '</p><details' + (S.btCan ? ' open' : '') + ' class="btct"><summary data-bt="can">Nam châm cho cả buổi</summary>' + (btCan(L, N.cd) || '<p class="s">Buổi này chỉ cần bút.</p>') + '</details>' + btNut('giay:nay', 'Xem bản A4 để in', 'full') + '</div>' +
+    N.bai.map(function (x, i) {
+      var l = btLoai(x[0]), bay = BT.bacCua(x[0], A, N.cd.dat).bac;
+      return '<section class="card pad btc" aria-label="Bài ' + (i + 1) + '"><div class="btt"><span class="lgso">' + (i + 1) + '</span><span class="g"><b>' + l.ten + '</b><span class="s">' + (i === 0 ? 'Khởi động · ' : '') + l.bac[x[1] - 1] + '</span></span>' + btBac(x[1]) + '</div>' + btThan(L[i], x, i, N.cd) +
+        (mai ? '' : '<div class="lb">Con làm thế nào?</div><div class="btkq" role="group" aria-label="Kết quả bài ' + (i + 1) + '">' + Object.keys(BTKQ).map(function (k) { return '<button data-bt="cham:' + i + ':' + k + '" class="' + (x[3] === k ? 'on' : '') + '" aria-pressed="' + (x[3] === k) + '">' + BTKQ[k] + '</button>'; }).join('') + '</div>' +
+          (x[3] && bay !== BT.bacCua(x[0], A.filter(function (y) { return y.ngay < ng; }), N.cd.dat).bac ? '<p class="s" role="status">Lần tới dạng này ra ở bậc ' + bay + ': ' + l.bac[bay - 1].toLowerCase() + '.</p>' : '')) +
+        '<div class="cphu">' + btLink('doi:' + i, 'Đề khác') + (x[1] > 1 ? btLink('bac:' + i + ':-1', 'Dễ hơn') : '') + (x[1] < 4 ? btLink('bac:' + i + ':1', 'Khó hơn') : '') + btLink('dang:' + i, 'Dạng khác') + '</div></section>';
+    }).join('') + (mai ? '' : '<div class="card pad"><b>' + (xong ? 'Xong buổi hôm nay' : 'Ghi chú buổi học') + '</b><p class="s">' + (N.r && N.r.dip ? esc(N.r.dip) : 'Con thích bài nào, kẹt ở đâu, lúc đó con có mệt không.') + '</p>' + btNut('ghichu', N.r && N.r.dip ? 'Sửa ghi chú' : 'Ghi chú', 'full') + '</div>');
+}
+function btVLo(p, t) {
+  var A = btBuoi(p), c = btCd(p), tu = fromDn(dn(t) - 27), B = A.filter(function (x) { return x.ngay >= tu && x.bai.some(function (y) { return y[3]; }); }), T = B.reduce(function (o, x) { return o.concat(x.bai.filter(function (y) { return y[3]; })); }, []), tl = T.filter(function (y) { return y[3] === 'd'; }).length;
+  return '<div class="card pad nums"><div><b>' + B.length + '</b><span>buổi trong 4 tuần</span></div><div><b>' + T.length + '</b><span>bài đã chấm</span></div><div><b>' + tl + '</b><span>bài tự làm được</span></div></div>' +
+    Object.keys(BT.NHOM).map(function (g) { return '<h2>' + BT.NHOM[g] + '</h2><div class="card">' + BT.DS.filter(function (x) { return x.nhom === g; }).map(function (l) { var v = BT.bacCua(l.k, A, c.dat), cu = ''; A.forEach(function (n) { n.bai.forEach(function (y) { if (y[0] === l.k && y[3]) cu = BTKQ[y[3]].toLowerCase() + ' ' + dmy(n.ngay).slice(0, 5); }); });
+      return '<button class="row" data-bt="xem:' + l.k + ':' + v.bac + '"><span class="g"><span class="t">' + l.ten + '</span><br><span class="s">' + l.ren + '</span><br><span class="s">' + (cu ? 'Gần nhất: ' + cu + (v.d && v.bac < 4 ? '. Tự làm liền ' + v.d + '/3 lần' : '') : 'Chưa làm') + '</span></span>' + btBac(v.bac) + '</button>'; }).join('') + '</div>'; }).join('') +
+    '<p class="hint">Tự làm được 3 lần liền thì lên một bậc, 2 lần liền chưa được thì xuống một bậc. “Cần gợi ý” thì giữ nguyên. Đây là quy tắc của app để chọn đề vừa sức, không phải thước đo phát triển.</p>' +
+    '<h2>Các buổi đã học</h2>' + card(A.slice().reverse().filter(function (x) { return x.bai.some(function (y) { return y[3]; }) || x.r.dip; }).slice(0, S.all ? 400 : 8).map(function (x) { return '<button class="row" data-open="gn:' + esc(x.r.id) + '"><span class="g"><span class="t">' + thu(x.ngay) + ', ' + dmy(x.ngay).slice(0, 5) + '</span><br><span class="s">' + (esc(btChuKq(x.bai)).replace(/\n/g, '<br>') || 'Chưa chấm bài nào') + (x.r.dip ? '<br>Ghi chú: ' + esc(x.r.dip) : '') + '</span></span></button>'; }), 'Chưa có buổi nào. Chấm một bài ở phần Hôm nay là có dòng đầu tiên.') +
+    (A.length > 8 ? '<button class="btn full" data-act="all">' + (S.all ? 'Thu gọn' : 'Xem tất cả') + '</button>' : '');
+}
+function btKho(p) { var c = btCd(p), k = S.btK = S.btK || { k: 'sudo', b: BT.bacCua('sudo', btBuoi(p), c.dat).bac, h: 0 }; return { k: k, x: [k.k, k.b, k.h, ''], c: c, hat: 'kho|' + today() + '|' + k.h }; }
+function btVKho(p) {
+  var o = btKho(p), l = btLoai(o.k.k), d = BT.de(l.k, o.k.b, o.hat, o.c), bay = BT.bacCua(l.k, btBuoi(p), o.c.dat).bac;
+  return Object.keys(BT.NHOM).map(function (g) { return '<div class="lb">' + BT.NHOM[g] + '</div><div class="chips btch" role="group" aria-label="' + BT.NHOM[g] + '">' + BT.DS.filter(function (x) { return x.nhom === g; }).map(function (x) { return '<button data-bt="xem:' + x.k + '" class="' + (x === l ? 'on' : '') + '" aria-pressed="' + (x === l) + '">' + x.ten + '</button>'; }).join('') + '</div>'; }).join('') +
+    '<section class="card pad btc" id="btK"><div class="btt"><span class="g"><b>' + l.ten + '</b><span class="s">Rèn: ' + l.ren.charAt(0).toLowerCase() + l.ren.slice(1) + '</span></span></div>' + btSeg('Bậc', [1, 2, 3, 4].map(function (b) { return ['kb:' + b, 'Bậc ' + b]; }), 'kb:' + o.k.b) + '<p class="s btm">' + l.bac[o.k.b - 1] + (bay === o.k.b ? '. Đây là bậc hiện nay của ' + esc(p.ten) : '') + '.</p>' + btThan(d, o.x, 'k', o.c) +
+    '<div class="hai btn2">' + btNut('kde', 'Đề khác', 'main') + btNut('kthem', S.btT === l.k ? 'Đã thêm' : 'Thêm vào hôm nay', '', S.btT === l.k) + '</div>' + btNut('giay:kho', 'In 4 đề cùng dạng', 'full') + '<div class="cphu">' + (bay === o.k.b ? '' : btLink('dat', 'Chọn bậc ' + o.k.b + ' cho ' + esc(p.ten))) + '</div></section>';
+}
+function btVCd(p) {
+  var c = btCd(p), li = function (a, b) { return '<li><b>' + a + '</b> ' + b + '</li>'; }, ng = function (u, x) { return '<a href="' + u + '" target="_blank" rel="noopener">' + x + '</a>'; };
+  return '<div class="card pad"><div class="lb btl0">Số bài mỗi buổi</div>' + btSeg('Số bài mỗi buổi', [['so:3', '3 bài'], ['so:4', '4 bài'], ['so:5', '5 bài']], 'so:' + c.so) + '<div class="lb">Mỗi hình nam châm có khoảng mấy miếng</div>' + btSeg('Số miếng', [['cap:4', '4'], ['cap:6', '6'], ['cap:8', '8'], ['cap:0', 'Vẽ tay được']], 'cap:' + c.cap) +
+    '<div class="lb">Nhà mình có những hình nào</div><div class="chips" role="group" aria-label="Hình nam châm">' + BT.HINH.map(function (h) { var co = c.ko.indexOf(h[1]) < 0; return '<button data-bt="hinh:' + h[1] + '" class="' + (co ? 'on' : '') + '" aria-pressed="' + co + '">' + h[1] + ' ' + h[0] + '</button>'; }).join('') + '</div><p class="hint">Bỏ chọn hình không có. App ưu tiên ra đề đủ miếng, thiếu thì báo để vẽ thêm. Buổi hôm nay chưa chấm sẽ đổi theo.</p></div>' +
+    '<h2>Cách dùng mỗi ngày</h2><div class="card pad btcach"><ol>' + li('Vẽ trước khi gọi con.', 'Mở “Hôm nay”, vẽ khung và gắn nam châm theo hình. Xem “Ngày mai” nếu muốn chuẩn bị từ tối.') + li('Đọc câu trong ngoặc kép rồi chờ.', 'Để con tự thử, đếm thầm tới mười trước khi giúp.') + li('Giúp từng nấc.', 'Hỏi một câu, rồi chỉ vào chỗ cần nhìn, cuối cùng mới làm mẫu một ô. Đừng làm hộ cả bài.') + li('Hỏi “vì sao con nghĩ vậy”.', 'Con nêu được lý do hợp lý thì tính là đúng, dù khác đáp án.') + li('Dừng khi con chán.', 'Bấm “Không thích” thì dạng đó nghỉ khoảng hai tuần.') + li('Chấm ngay sau khi xong.', 'App dùng kết quả này để chọn bậc cho lần sau, hai điện thoại cùng thấy.') + '</ol></div>' +
+    '<h2>Vì sao chọn như vậy</h2><div class="card pad btcach"><ul>' +
+    li('Làm bằng tay.', 'Tổng hợp 29 nghiên cứu cho thấy luyện không gian với đồ vật thật giúp môn toán nhiều hơn luyện không có đồ vật. ' + ng('https://www.nature.com/articles/s41539-022-00128-9', 'Hawes và cộng sự, 2022')) +
+    li('Chơi có người lớn dẫn.', 'Với toán đầu đời, chơi có hướng dẫn cho kết quả tốt hơn dạy trực tiếp ở mức nhỏ. ' + ng('https://pmc.ncbi.nlm.nih.gov/articles/PMC9545698', 'Skene và cộng sự, 2022')) +
+    li('Khó dần, lặp lại.', 'Kỹ năng nhớ và tự kiểm soát chỉ tiến bộ khi được luyện nhiều lần và tăng dần độ khó. Tổng quan này xét trẻ từ 4 tuổi. ' + ng('https://hceconomics.uchicago.edu/research/published-research/interventions-shown-aid-executive-function-development-children-4-12', 'Diamond và Lee, 2011')) +
+    li('Suy luận loại trừ.', 'Trẻ 3 đến 5 tuổi bắt đầu làm được trong thí nghiệm, nhưng nghiên cứu lặp lại cho thấy tới 5 tuổi mới vững. Vì thế bậc 3, 4 của “Ai ở nhà nào” khó với bé 3 tuổi. ' + ng('https://www.sciencedirect.com/science/article/abs/pii/S0010027716301263', 'Mody và Carey, 2016') + ' · ' + ng('https://www.sciencedirect.com/science/article/abs/pii/S0010027720303267', 'Nghiên cứu lặp lại, 2020')) +
+    li('Theo bậc và theo dõi.', 'Hướng dẫn dạy toán cho trẻ 3 đến 6 tuổi của Bộ Giáo dục Mỹ khuyên dạy số theo trình tự (bằng chứng mức vừa) và chọn bài theo mức con đang có (bằng chứng mức thấp). ' + ng('https://ies.ed.gov/ncee/wwc/practiceguide/18', 'WWC')) +
+    '</ul><p class="s">Thứ tự các bậc, ngưỡng lên xuống và bậc bắt đầu là do app tự đặt, chưa có nghiên cứu nào kiểm chứng đúng bộ bài này.</p></div>';
+}
+
+/* Bản A4: mỗi tờ 4 bài, kích thước cố định 794 x 1123. Trên máy tính thì in, trên điện thoại thì đổi thành ảnh để gửi hoặc in từ bảng chia sẻ */
+function btGiay(kieu) {
+  var p = btAi(), t = today(), c = btCd(p), L, ten, ng = S.btN ? fromDn(dn(t) + 1) : t;
+  if (kieu === 'kho') { var o = btKho(p), l = btLoai(o.k.k), co = {}; L = []; for (var i = 0; L.length < 4 && i < 30; i++) { var d = BT.de(l.k, o.k.b, 'kho|' + t + '|' + (o.k.h + i), c); if (co[d.de] && i < 26) continue; co[d.de] = 1; L.push([l.ten, d]); } ten = l.ten + ', bậc ' + o.k.b; }
+  else { var N = btNgay(p, ng); L = N.bai.map(function (x) { return [btLoai(x[0]).ten, btDe(p, ng, x, c)]; }); ten = 'Bài tập ngày ' + dmy(ng); }
+  S.btP = { L: L, ten: ten, ai: p.ten, dap: 0 };
+  var may = matchMedia('(pointer:fine)').matches; box('Bản A4', '<div class="in btin"><div class="hai">' + btNut('indap', 'Kèm đáp án') + (may ? btNut('in', 'In hoặc lưu PDF', 'main') : btNut('gui', 'Gửi hoặc in', 'main')) + '</div><p class="hint" id="btTin" role="status">' + (may ? '' : 'Bấm “Gửi hoặc in”, rồi chọn In hoặc Lưu ảnh trong bảng chia sẻ.') + '</p><div id="btTo"></div></div>'); btGiayVe();
+}
+function btTo() {   // HTML của các tờ
+  var P = S.btP, h = '', to = function (L, dap, k) { return '<div class="to4' + (L.length < 3 ? ' it' : '') + '"><div class="to4d"><b>' + esc(P.ten) + (dap ? ' · Đáp án' : '') + '</b><span>' + (dap ? 'Dành cho ba mẹ' : 'Tên: ' + esc(P.ai)) + '</span></div><div class="to4l">' + L.map(function (x, i) { return '<div class="to4b"><b>' + (k + i + 1) + '. ' + esc(x[0]) + '</b>' + (dap ? '' : '<p>' + esc(x[1].noi) + '</p>') + '<div class="bang">' + (dap ? x[1].dap : x[1].de + x[1].khoVe) + '</div></div>'; }).join('') + '</div></div>'; };
+  for (var d = 0; d <= P.dap; d++) for (var i = 0; i < P.L.length; i += 4) h += to(P.L.slice(i, i + 4), d, i); return h;
+}
+function btVua(o) {   // chữ to nhất mà vẫn vừa khung; đo từng phần tử vì hàng canh giữa có thể tràn về bên trái
+  o.querySelectorAll('.to4b').forEach(function (b) {
+    var g = b.querySelector('.bang'), z = g.querySelector('svg,div') ? 30 : 20, tran = function () { var k = b.getBoundingClientRect(); return b.scrollHeight > b.clientHeight + 1 || Array.from(g.querySelectorAll('*')).some(function (e) { var r = e.getBoundingClientRect(); return r.width && (r.left < k.left + 2 || r.right > k.right - 2 || r.bottom > k.bottom - 2); }); };
+    g.style.fontSize = z + 'px'; while (z > 8 && tran()) { z -= .5; g.style.fontSize = z + 'px'; }
+  });
+}
+function btGiayVe() { var o = $('btTo'); if (!o) return; o.innerHTML = '<div class="btto">' + btTo() + '</div>'; var x = o.firstChild; btVua(x); var k = Math.min(1, o.clientWidth / 794); x.style.transform = 'scale(' + k + ')'; o.style.height = x.offsetHeight * k + 'px'; }
+function btChup(to) {   // vẽ một tờ ra canvas: nền, viền, chữ, hình SVG theo đúng vị trí trên màn hình
+  var Z = 2, cv = document.createElement('canvas'), g = cv.getContext('2d'), goc = to.getBoundingClientRect(), cho = []; cv.width = 794 * Z; cv.height = 1123 * Z; g.scale(Z, Z); g.fillStyle = '#fff'; g.fillRect(0, 0, 794, 1123);
+  var tron = function (x, y, w, h, r) { r = Math.min(r, w / 2, h / 2); g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); };
+  var di = function (e) {
+    var s = getComputedStyle(e), b = e.getBoundingClientRect(), x = b.left - goc.left, y = b.top - goc.top, w = b.width, h = b.height; if (!w || !h || s.visibility === 'hidden') return;
+    if (e.tagName.toLowerCase() === 'svg') { var c = e.cloneNode(true); c.removeAttribute('class'); c.setAttribute('xmlns', 'http://www.w3.org/2000/svg'); c.setAttribute('width', w * Z); c.setAttribute('height', h * Z); cho.push(new Promise(function (ok) { var i = new Image(); i.onload = function () { g.save(); if (e.classList.contains('w-lat')) { g.translate(2 * x + w, 0); g.scale(-1, 1); } g.drawImage(i, x, y, w, h); g.restore(); ok(); }; i.onerror = ok; i.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(new XMLSerializer().serializeToString(c)); })); return; }
+    var r = /%/.test(s.borderTopLeftRadius) ? 999 : parseFloat(s.borderTopLeftRadius) || 0, v = ['Top', 'Right', 'Bottom', 'Left'].map(function (k) { return s['border' + k + 'Style'] === 'none' ? 0 : parseFloat(s['border' + k + 'Width']); });
+    if (!/, 0\)$|^transparent$/.test(s.backgroundColor)) { g.fillStyle = s.backgroundColor; tron(x, y, w, h, r); g.fill(); }
+    g.strokeStyle = s.borderTopColor; g.setLineDash(s.borderTopStyle === 'dashed' ? [4, 3] : []);
+    if (v[0] && v.every(function (q) { return q === v[0]; })) { g.lineWidth = v[0]; tron(x + v[0] / 2, y + v[0] / 2, w - v[0], h - v[0], r); g.stroke(); }
+    else [[0, x, y, x + w, y], [1, x + w, y, x + w, y + h], [2, x, y + h, x + w, y + h], [3, x, y, x, y + h]].forEach(function (q) { var d = v[q[0]] / 2; if (!d) return; g.strokeStyle = s['border' + ['Top', 'Right', 'Bottom', 'Left'][q[0]] + 'Color']; g.lineWidth = d * 2; var a = q[0] === 1 ? -d : q[0] === 3 ? d : 0, b2 = q[0] === 0 ? d : q[0] === 2 ? -d : 0; g.beginPath(); g.moveTo(q[1] + a, q[2] + b2); g.lineTo(q[3] + a, q[4] + b2); g.stroke(); });
+    g.setLineDash([]);
+    e.childNodes.forEach(function (n) {
+      if (n.nodeType === 1) di(n); if (n.nodeType !== 3 || !n.data.trim()) return;
+      g.font = s.fontWeight + ' ' + s.fontSize + ' ' + s.fontFamily; g.fillStyle = s.color; g.textBaseline = 'alphabetic';
+      var R = document.createRange(), dong = [], i = 0; Array.from(n.data).forEach(function (ch) { R.setStart(n, i); R.setEnd(n, i += ch.length); var q = R.getClientRects(), k = q[q.length - 1], l = dong[dong.length - 1]; if (!k || (!k.width && !/\S/.test(ch))) return; if (l && Math.abs(l.y - k.top) < 3) l.s += ch; else dong.push({ s: ch, x: k.left, y: k.top, h: k.height }); });
+      dong.forEach(function (l) { var m = g.measureText(l.s), a = m.fontBoundingBoxAscent || parseFloat(s.fontSize) * .95, d = m.fontBoundingBoxDescent || parseFloat(s.fontSize) * .25; g.fillText(l.s, l.x - goc.left, l.y - goc.top + (l.h - a - d) / 2 + a); });
+    });
+    if (e.tagName === 'S') { g.strokeStyle = s.color; g.lineWidth = 1.500; g.beginPath(); g.moveTo(x, y + h / 2); g.lineTo(x + w, y + h / 2); g.stroke(); }
+    if (e.classList.contains('w-bot')) cho.push(Promise.resolve().then(function () { g.strokeStyle = '#e23d3d'; g.lineWidth = 2.500; g.beginPath(); g.moveTo(x + w * .1, y + h * .9); g.lineTo(x + w * .9, y + h * .1); g.stroke(); }));
+  };
+  di(to); return Promise.all(cho).then(function () { return new Promise(function (ok) { cv.toBlob(ok, 'image/jpeg', .92); }); });
+}
+function btGui(b) {
+  var o = document.createElement('div'), tin = function (s) { if ($('btTin')) $('btTin').textContent = s; }; if (S.btF) { btChia(S.btF, tin); return; }
+  o.className = 'btto btan'; o.innerHTML = btTo(); dlg.appendChild(o); btVua(o); b.disabled = true; tin('Đang tạo ảnh…');
+  Promise.all(Array.from(o.children, btChup)).then(function (B) { if (!B.every(Boolean)) throw 0; S.btF = B.map(function (x, i) { return new File([x], 'bai-tap-' + (i + 1) + '.jpg', { type: 'image/jpeg' }); }); btChia(S.btF, tin); }).catch(function () { tin('Chưa tạo được ảnh. Chụp màn hình tờ bên dưới để dùng tạm.'); }).then(function () { o.remove(); b.disabled = false; });
+}
+function btChia(A, tin) {
+  if (navigator.canShare && navigator.canShare({ files: A })) navigator.share({ files: A }).then(function () { tin(''); }, function (e) { if (e.name === 'AbortError') tin(''); else if (e.name === 'NotAllowedError') tin('Ảnh đã xong. Bấm “Gửi hoặc in” lần nữa.'); else tin('Máy không mở được bảng chia sẻ.'); });
+  else { A.forEach(function (f) { var a = document.createElement('a'), u = URL.createObjectURL(f); a.href = u; a.download = f.name; a.click(); setTimeout(function () { URL.revokeObjectURL(u); }, 6e4); }); tin('Đã tải ảnh về máy.'); }
+}
+
+var BTB = {   // các nút. a = phần sau dấu hai chấm
+  ai: function (a) { S.btA = a; S.btK = null; S.btO = {}; render(); }, tab: function (a) { S.btM = a; S.btO = {}; S.all = false; render(); scrollTo(0, 0); }, ngay: function (a) { S.btN = a === '1'; S.btO = {}; render(); },
+  can: function () { S.btCan = !S.btCan; }, mo: function (a) { S.btO = S.btO || {}; S.btO[a] = !S.btO[a]; render(); },
+  xem: function (a) { a = a.split(':'); var p = btAi(), tu = S.btM !== 'kho'; S.btK = { k: a[0], b: Number(a[1]) || BT.bacCua(a[0], btBuoi(p), btCd(p).dat).bac, h: 0 }; S.btM = 'kho'; S.btO = {}; S.btT = ''; render(); $('btK').scrollIntoView({ block: 'start', behavior: tu ? 'auto' : 'smooth' }); },
+  kb: function (a) { S.btK.b = Number(a); S.btK.h = 0; S.btO = {}; S.btT = ''; render(); }, kde: function () { S.btK.h = (S.btK.h + 1) % 999; S.btO = {}; render(); },
+  dat: function () { var p = btAi(), c = btCd(p); c.dat[S.btK.k] = [S.btK.b, today()]; push([btCdGhi(p, c)]); },
+  kthem: function () { var p = btAi(), N = btNgay(p, today()), i = N.bai.findIndex(function (x) { return x[0] === S.btK.k; }), x = [S.btK.k, S.btK.b, S.btK.h, '']; if (i >= 0) N.bai[i] = x; else N.bai.push(x); S.btT = S.btK.k; btGhi(p, N); },
+  so: function (a) { var p = btAi(), c = btCd(p); c.so = Number(a); push([btCdGhi(p, c)]); }, cap: function (a) { var p = btAi(), c = btCd(p); c.cap = Number(a); push([btCdGhi(p, c)]); },
+  hinh: function (a) { var p = btAi(), c = btCd(p), i = c.ko.indexOf(a); if (i >= 0) c.ko.splice(i, 1); else if (c.ko.length < BT.HINH.length - 4) c.ko.push(a); push([btCdGhi(p, c)]); },
+  cham: function (a) { a = a.split(':'); var p = btAi(), N = btNgay(p, today()), x = N.bai[a[0]]; x[3] = x[3] === a[1] ? '' : a[1]; btGhi(p, N); },
+  doi: function (a) { btSua(a, function (x) { x[2] = (x[2] + 1) % 999; }); },
+  bac: function (a) { a = a.split(':'); var c, p = btAi(); btSua(a[0], function (x, N) { x[1] = Math.max(1, Math.min(4, x[1] + Number(a[1]))); x[2] = 0; c = N.cd; c.dat[x[0]] = [x[1], N.ngay]; return btCdGhi(p, c); }); },
+  dang: function (a) { btSua(a, function (x, N) { var l = btLoai(x[0]), L = BT.DS.filter(function (y) { return y.nhom === l.nhom; }), i = L.indexOf(l), y; do { i = (i + 1) % L.length; y = L[i]; } while (y !== l && N.bai.some(function (z) { return z[0] === y.k; })); x[0] = y.k; x[1] = BT.bacCua(y.k, btBuoi(btAi()), N.cd.dat).bac; x[2] = 0; }); },
+  ghichu: function () { var p = btAi(), N = btNgay(p, today()); if (!N.r) { if (!btGhi(p, N)) return; N = btNgay(p, today()); } if (N.r) form('gn', D.gn.find(function (r) { return r.id === N.r.id; })); },
+  giay: function (a) { S.btF = null; btGiay(a); }, indap: function (a, b) { S.btP.dap = S.btP.dap ? 0 : 1; S.btF = null; b.classList.toggle('lgon', !!S.btP.dap); b.setAttribute('aria-pressed', !!S.btP.dap); btGiayVe(); }, in: function () { if (C.demo) $('btTin').textContent = 'Bản chạy thử không in được. Trong app thật, nút này mở hộp thoại in.'; else window.print(); }, gui: function (a, b) { btGui(b); }
+};
+function btSua(i, f) { var p = btAi(), N = btNgay(p, S.btN ? fromDn(dn(today()) + 1) : today()), x = N.bai[i]; x[3] = ''; var them = f(x, N); S.btO = {}; btGhi(p, N, them ? [them] : []); }
+function btBam(b) { var x = b.dataset.bt, i = x.indexOf(':'); BTB[i < 0 ? x : x.slice(0, i)](i < 0 ? '' : x.slice(i + 1), b); }
+addEventListener('resize', function () { if ($('btTo')) btGiayVe(); });
 
 /* Nút riêng của tab */
 var ICHA = {
@@ -2949,6 +3116,7 @@ function moDong(t, id) {
   else if (t === 'gp' && BAN3()) { sang('gp'); S.gpp = id; }
   else if (k === 'mk') { sang('gd'); S.gd = 'mk'; }
   else if (k === 'tr') { sang('ich'); S.ich = 'tr'; S.tr = id; }
+  else if (k === 'bt' || k === 'btc') { sang('ich'); S.ich = 'bt'; S.btA = r.ai; S.btM = k === 'bt' ? 'lo' : 'cd'; }
   else if (t === 'ma' && r.cach) { sang('ich'); S.ich = 'ct'; S.ct = id; }
   else if (t === 'gc') { sang('health'); S.bai = r.bai || 'gc:' + id; }
   else { form(t, r); return; }
@@ -2992,7 +3160,7 @@ function timTu(q) {   // các cách hiểu câu tìm; mỗi cách là các từ,
 }
 var timCo = function (o, W) { return W.every(function (w) { return w.some(function (a) { return o.indexOf((/^\d{5,}$/.test(a) ? '' : ' ') + a) >= 0; }); }); };
 function timDong(t, r, t0) {   // chữ để tìm của một dòng. Không lấy Tài khoản chung; thư chưa tới ngày mở chỉ lấy tiêu đề
-  var k = t === 'gn' ? phMa(r.phan) : '', kin = k === 'thu' && thuKhoa(r, t0); if (k === 'mk' || k === 'mkk') return null;
+  var k = t === 'gn' ? phMa(r.phan) : '', kin = k === 'thu' && thuKhoa(r, t0); if (k === 'mk' || k === 'mkk' || k === 'btc') return null;
   var ten = kin ? r.ten || 'Thư' : tenDong(t, r), O = [];
   (k ? PH[k] : F[t]).f.forEach(function (f) {
     var c = f[0], v = r[c]; if (v === undefined || v === '' || (t === 'xn' && (c === 'dot' || c === 'ma')) || (kin && ['ten', 'ai', 'ngay', 'mo'].indexOf(c) < 0)) return;
@@ -3419,6 +3587,7 @@ document.addEventListener('click', function (e) {
   if (x.tab) { if (x.tab === S.tab || x.tab !== 'gp') { S.gpp = ''; S.gpn = ''; S.gpm = ''; S.gps = []; } S.calTu = x.tab === 'cal' && S.tab === 'ich' ? 'ich' : ''; S.ich = ''; S.lg = ''; S.lgk = ''; S.gn = ''; S.tr = ''; S.ct = ''; S.ctTu = ''; S.gd = ''; S.gdp = ''; S.gy = null; S.tab = x.tab; S.mo = false; S.ca = false; S.bai = ''; S.muc = ''; S.all = false; S.y = 0; render(); scrollTo(0, 0); }
   else if (x.ich) { S.ich = x.ich; S.lg = ''; S.lgk = ''; S.gn = ''; S.tr = ''; S.ct = ''; S.ctTu = ''; S.trL = ''; S.all = false; S.vnX = null; render(); scrollTo(0, 0); }
   else if (x.lg) lgBam(b);
+  else if (x.bt) btBam(b);
   else if (x.cai) { S.cAi = x.cai; S.cTen = ''; render(); }
   else if (x.ccho !== undefined) { S.cCho = x.ccho; S.cTen = ''; render(); }
   else if (x.cten) { S.cTen = x.cten; render(); scrollTo(0, 0); }
@@ -3587,6 +3756,7 @@ function demo() {
   Object.assign(b.ma[8], { cach: 'Phi tỏi, xào cà chua cho ra màu.\nĐổ nước, nêm me, thả cá vào khi nước sôi.\nCá chín thì cho thơm, bạc hà, tắt bếp rồi rắc rau thơm.', cua: 'Mẹ Lan' });
   add('gn', { phan: 'Trò chơi của con', ai: 'Bin', ten: 'Tìm màu', nhom: 'Thích' }); add('gn', { phan: 'Trò chơi của con', ai: 'Bin', ten: 'Xếp gối làm tàu', nhom: 'Thích', noidung: 'Xếp gối thành hàng, con làm lái tàu, ba mẹ làm khách.' });
   add('gn', { phan: 'Truyện, bài hát ru', ten: 'Bài bà nội hay ru', nhom: 'Hát ru', gia: 'Bà Nội', noidung: 'Dòng này là ví dụ.\nGhi lời bà hay hát vào đây,\nsau này các con còn nghe lại.' });
+  { var bl = [['sosanh.2.0.d', 'nguoc.1.0.g', 'sudo.1.0.d'], ['cong.2.0.d', 'quy.1.0.d', 'doan.1.0.c'], ['duong.1.0.d', 'sudo.1.0.d', 'tach.2.0.g'], ['chuyen.2.0.d', 'khac.1.0.d', 'dem.2.0.d'], ['loai.2.0.d', 'sudo.1.0.d', 'quy.1.0.d']]; bl.forEach(function (x, j) { var L = btDoc(x.join(' ')); add('gn', { phan: PH.bt.luu, ai: 'Bin', ngay: at(j * 2 - 11), ten: 'Buổi ' + dmy(at(j * 2 - 11)), gia: btViet(L), noidung: btChuKq(L), dip: j === 4 ? 'Con thích bài sudoku, đòi làm thêm.' : '' }); }); }
   add('tu', { ngay: t, mon: M.monan[0][0] + ', ' + M.monan[8][0] }); add('tu', { ngay: at(1), mon: M.monan[1][0] + ', ' + M.monan[8][0] });
   add('vn', { ten: 'Vệ sinh máy lạnh', so: 4, dv: 'Tháng', gan: addM(at(5), -4), ai: 'Ba Nam' }); add('vn', { ten: 'Đổi bình gas', so: 2, dv: 'Tháng', gan: at(-20) }); add('vn', { ten: 'Vệ sinh máy giặt', so: 3, dv: 'Tháng', gan: at(-93) });
   add('gt', { ten: 'Bảo hiểm xe máy', loai: 'Bảo hiểm', het: at(18), bao: 30, ai: 'Mẹ Lan' }); add('gt', { ten: 'Đăng kiểm ô tô', loai: 'Xe', het: at(140), bao: 30 }); add('gt', { ten: 'Tủ lạnh', loai: 'Bảo hành', het: at(400), bao: 30 });
