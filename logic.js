@@ -399,19 +399,30 @@ function sdTao(n, cap) {   // cap 1 dễ, 2 vừa, 3 khó. Đề nào cũng ch�
   return hay || sdTao(n, Math.max(1, cap - 1));
 }
 
-/* ---------- Hình tiếp theo ---------- */
-function quyTao(cap) {   // trả { day: [mã], hoi: vị trí trống, dung, chon: [mã], so: dãy số? }
-  var n = cap === 1 ? 2 : 3, H = tron([0, 1, 2, 3, 4, 5]), k, day, L, dung, hoi;
-  if (cap < 4) {
-    k = cap === 1 ? [0, 1] : cap === 2 ? chon([[0, 0, 1], [0, 1, 1], [0, 1, 2]]) : chon([[0, 0, 1, 1], [0, 1, 0, 2], [0, 1, 1, 2], [0, 1, 2, 2], [0, 0, 1, 2], [0, 1, 2, 1]]);
-    var dai = cap === 1 ? 6 : cap === 2 ? k.length * 2 + 1 + Math.floor(rnd() * 2) : 8 + Math.floor(rnd() * 2); day = []; for (var i = 0; i < dai; i++) day.push(H[k[i % k.length]]);
-    hoi = cap === 3 && rnd() < 0.6 ? k.length + Math.floor(rnd() * (dai - k.length)) : dai - 1; dung = day[hoi]; L = [dung]; H.forEach(function (x, i) { if (x !== dung && i < n) L.push(x); }); while (L.length < Math.min(4, cap + 1)) L.push(H.find(function (x) { return L.indexOf(x) < 0; }));
-    return { cap: cap, day: day, hoi: hoi, dung: dung, chon: tron(L) };
-  }
-  var a = 1 + Math.floor(rnd() * 9), b = 2 + Math.floor(rnd() * 4), kieu = chon(['cong', 'cong', 'tru', 'tang', 'xen']), vi; day = []; hoi = 5;
-  if (kieu === 'cong') { for (i = 0; i < 6; i++) day.push(a + b * i); vi = 'Mỗi số hơn số trước ' + b + '.'; } if (kieu === 'tru') { a = 6 * b + a; for (i = 0; i < 6; i++) day.push(a - b * i); vi = 'Mỗi số kém số trước ' + b + '.'; }
-  if (kieu === 'tang') { for (i = 0; i < 6; i++) { day.push(a); a += i + 1; } vi = 'Lần đầu thêm 1, rồi thêm 2, thêm 3, cứ thế tăng dần.'; } if (kieu === 'xen') { for (i = 0; i < 6; i++) { day.push(a); a += i % 2 ? 1 : b; } vi = 'Thêm ' + b + ' rồi thêm 1, lặp lại.'; }
-  dung = day[5]; L = [dung]; tron([-2, -1, 1, 2, 3]).forEach(function (x) { if (L.length < 4 && dung + x > 0) L.push(dung + x); }); return { cap: 4, day: day, hoi: hoi, dung: dung, chon: tron(L), so: true, vi: vi };
+/* ---------- Đố quy luật ----------
+   Câu: { k: kiểu, day: dãy, hoi: [các ô phải điền], dung: [đáp án theo hoi], chon: [các nút], doan: đoạn lặp, vi: lời giải thích }
+   Kiểu: thieu (ô trống ở giữa), tiep (xếp tiếp), doi (làm lại bằng hình khác: nhiều cách đúng), doan (chỉ ra đoạn lặp), tang (tháp cao dần), so (dãy số) */
+var QUYD = { AB: [0, 1], AAB: [0, 0, 1], ABB: [0, 1, 1], AABB: [0, 0, 1, 1], ABC: [0, 1, 2], ABAC: [0, 1, 0, 2], ABBC: [0, 1, 1, 2], AABC: [0, 0, 1, 2], ABCC: [0, 1, 2, 2] };
+var QUYC = [0, { thieu: ['AB'], tiep: ['AB'] }, { thieu: ['AAB', 'ABB'], tiep: ['AAB', 'ABB'] }, { thieu: ['AABB', 'ABC'], tiep: ['AABB', 'ABC'], doi: ['AB', 'ABB', 'AAB'] }, { tiep: ['ABAC', 'ABBC', 'AABC', 'ABCC'], doan: ['AAB', 'ABB', 'ABC', 'AABB', 'ABAC'], doi: ['AABB', 'ABC'] }, { tang: 1, so: 1 }];
+function quyTao(cap, cu) {
+  var C = QUYC[cap], K = Object.keys(C).filter(function (x) { return x !== cu; }), k = chon(K); if (cap === 5) return quySoTao(k);
+  var H = tron([0, 1, 2, 3, 4, 5]), d = QUYD[chon(C[k])], n = d.length, so = Math.max.apply(null, d) + 1, it = function (i) { return H[d[i % n]]; }, day = [], hoi = [], i, dai, mo;
+  if (k === 'doi') { for (i = 0; i < n * 2; i++) { day.push(it(i)); hoi.push(i); } return { k: k, day: day, hoi: hoi, doan: day.slice(0, n), chon: H.slice(so, so * 2) }; }   // hình của dãy dưới không có ở dãy trên
+  if (k === 'doan') { dai = Math.max(8, n * 2 + 1); for (i = 0; i < dai; i++) day.push(it(i)); return { k: k, day: day, hoi: [-1], dung: [day.slice(0, n)], doan: day.slice(0, n), chon: tron([day.slice(0, n - 1), day.slice(0, n), day.slice(0, n + 1)]) }; }
+  mo = k === 'thieu' ? 1 : cap === 1 ? 1 : cap === 2 ? 2 : n; dai = k === 'thieu' ? Math.max(6, n * 2 + 1) : n * 2 + mo + (cap === 1 ? 1 : 0); for (i = 0; i < dai; i++) day.push(it(i));
+  if (k === 'thieu') hoi = [n + Math.floor(rnd() * (dai - n - 1))]; else for (i = dai - mo; i < dai; i++) hoi.push(i);   // đoạn đầu luôn còn đủ để con thấy quy luật
+  var L = H.slice(0, so); if (cap > 1) L.push(H[so]); return { k: k, day: day, hoi: hoi, dung: hoi.map(function (x) { return day[x]; }), doan: day.slice(0, n), chon: tron(L) };
+}
+function quyDung(q, dat, x) {   // dat: các ô đã điền. Kiểu doi: cùng vai trong dãy trên thì cùng hình, khác vai thì khác hình
+  if (q.k === 'doi') { var i = dat.length; return dat.every(function (y, j) { return (q.day[j] === q.day[i]) === (y === x); }); }
+  var d = q.dung[dat.length]; return Array.isArray(d) ? d.join() === x.join() : d === x;
+}
+function quySoTao(k) {
+  var a = 1 + Math.floor(rnd() * 9), b = 2 + Math.floor(rnd() * 4), kieu = chon(['cong', 'cong', 'tru', 'tang', 'xen']), vi, day = [], i, n = 6, dung, L;
+  if (k === 'tang') { n = 4; b = rnd() < 0.6 ? 1 : 2; a = 1 + Math.floor(rnd() * (9 - 3 * b)); var xuong = rnd() < 0.3; for (i = 0; i < n; i++) day.push(a + b * (xuong ? n - 1 - i : i)); vi = 'Mỗi tháp ' + (xuong ? 'bớt ' : 'thêm ') + b + ' tầng.'; }
+  else if (kieu === 'cong') { for (i = 0; i < n; i++) day.push(a + b * i); vi = 'Mỗi số hơn số trước ' + b + '.'; } else if (kieu === 'tru') { a = 6 * b + a; for (i = 0; i < n; i++) day.push(a - b * i); vi = 'Mỗi số kém số trước ' + b + '.'; }
+  else if (kieu === 'tang') { for (i = 0; i < n; i++) { day.push(a); a += i + 1; } vi = 'Lần đầu thêm 1, rồi thêm 2, thêm 3, cứ thế tăng dần.'; } else { for (i = 0; i < n; i++) { day.push(a); a += i % 2 ? 1 : b; } vi = 'Thêm ' + b + ' rồi thêm 1, lặp lại.'; }
+  dung = day[n - 1]; L = [dung]; tron([-2, -1, 1, 2, 3]).forEach(function (x) { if (L.length < (k === 'tang' ? 3 : 4) && dung + x > 0 && (k !== 'tang' || dung + x < 10)) L.push(dung + x); }); return { k: k, day: day, hoi: [n - 1], dung: [dung], chon: tron(L), vi: vi };
 }
 /* ---------- Ô ăn quan ----------
    Vòng 12 ô: 0..4 là năm ô dân của bên 1 (dưới, trái sang phải), 5 ô quan phải, 6..10 ô dân của bên -1 (trên, phải sang trái), 11 ô quan trái.
@@ -459,6 +470,6 @@ function maDs(dai, mau, lap) { var L = [[]]; for (var i = 0; i < dai; i++) { var
 function maCon(k, lan) { return maDs(k.dai, k.mau, k.lap).filter(function (x) { return lan.every(function (l) { var a = maCham(x, l.thu); return k.ro ? a[2].join() === l.o.join() : a[0] === l.dung && a[1] === l.lech; }); }); }
 
 var LOGIC = { docFen: docFen, raFen: raFen, DAU: DAU, chep: chep, tu: tu, den: den, phong: phong, nuoc: nuoc, hopLe: hopLe, sinh: sinh, di: di, lui: lui, chieu: chieu, vuaO: vuaO, khoa: khoa, het: het, mayDi: mayDi, tim: tim, tenNuoc: tenNuoc,
-  sanDi: sanDi, sanGiai: sanGiai, sanTao: sanTao, caroThang: caroThang, caroMay: caroMay, sdNhom: sdNhom, sdGiai: sdGiai, sdBuoc: sdBuoc, sdDo: sdDo, sdTao: sdTao, sdUng: sdUng, quyTao: quyTao, oqMoi: oqMoi, oqChep: oqChep, oqDi: oqDi, oqNuoc: oqNuoc, oqMay: oqMay, oqHet: oqHet, thapGoi: thapGoi, maCham: maCham, maDs: maDs, maCon: maCon, tron: tron, chon: chon };
+  sanDi: sanDi, sanGiai: sanGiai, sanTao: sanTao, caroThang: caroThang, caroMay: caroMay, sdNhom: sdNhom, sdGiai: sdGiai, sdBuoc: sdBuoc, sdDo: sdDo, sdTao: sdTao, sdUng: sdUng, quyTao: quyTao, quyDung: quyDung, oqMoi: oqMoi, oqChep: oqChep, oqDi: oqDi, oqNuoc: oqNuoc, oqMay: oqMay, oqHet: oqHet, thapGoi: thapGoi, maCham: maCham, maDs: maDs, maCon: maCon, tron: tron, chon: chon };
 if (typeof module !== 'undefined' && module.exports) module.exports = LOGIC; else root.LOGIC = LOGIC;
 })(typeof window !== 'undefined' ? window : this);

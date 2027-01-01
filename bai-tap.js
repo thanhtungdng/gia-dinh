@@ -282,13 +282,17 @@ function de(loai, bac, hat, cd) {   // sinh lại tới khi đạt; ưu tiên đ
 }
 
 /* ---------- Chọn bài của ngày. L = các buổi trước đó theo thứ tự ngày: { ngay, bai: [[loai, bac, hat, kq]] }, kq: d tự làm, g cần gợi ý, c chưa được, k không thích ----------
-   Lên bậc: 3 lần liền tự làm được ở bậc đó. Xuống bậc: 2 lần liền chưa được. dat = bậc ba mẹ tự đặt { loai: [bac, ngay] } */
+   Lên bậc: 3 lần liền tự làm được ở bậc đó. Xuống bậc: 2 lần liền chưa được, tính cả khi làm đề dễ hơn. dat = bậc ba mẹ tự đặt { loai: [bac, ngay] } */
 function bacCua(k, L, dat) {
   var x = DS.find(function (d) { return d.k === k; }), b = x.dau, tu = '', d = 0, c = 0; if (dat && dat[k]) { b = dat[k][0]; tu = dat[k][1]; }
   L.forEach(function (n) { if (n.ngay < tu) return; n.bai.forEach(function (y) {
-    if (y[0] !== k || !y[3] || y[3] === 'k' || y[1] < b) return; if (y[1] > b) { b = y[1]; d = c = 0; }
+    if (y[0] !== k || !y[3] || y[3] === 'k' || (y[1] < b && y[3] !== 'c')) return; if (y[1] > b) { b = y[1]; d = c = 0; }
     if (y[3] === 'd') { d++; c = 0; if (d >= 3 && b < 4) { b++; d = 0; } } else if (y[3] === 'c') { c++; d = 0; if (c >= 2) { if (b > 1) b--; c = 0; } } else d = c = 0;
   }); }); return { bac: b, d: d, c: c };
+}
+function nheHon(k, L, dat) {   // bài đầu buổi dễ hơn một bậc, trừ khi lần gần nhất con tự làm được hoặc ba mẹ vừa tự đặt bậc. Kết quả ở bậc dễ không tính để lên bậc, nên dễ hơn mãi thì dạng đó đứng yên
+  var c = '', n = ''; L.forEach(function (x) { x.bai.forEach(function (y) { if (y[0] === k && y[3] && y[3] !== 'k') { c = y[3]; n = x.ngay; } }); });
+  return c !== 'd' && !(dat && dat[k] && dat[k][1] > n);
 }
 function ngay(so, soNgay, L, dat) {   // so: số bài mỗi buổi; soNgay: số thứ tự của ngày, để xoay vòng
   var bo14 = {}, nay = L.length ? L.slice(-14) : []; nay.forEach(function (n) { n.bai.forEach(function (y) { if (y[3]) bo14[y[0]] = y[3] === 'k'; }); });
@@ -296,7 +300,7 @@ function ngay(so, soNgay, L, dat) {   // so: số bài mỗi buổi; soNgay: s�
   return O.map(function (g, i) {
     var D = DS.filter(function (x) { return x.nhom === g; }), n = dem[g] = (dem[g] || 0) + 1, b = g === 'logic' ? soNgay * 2 + n - 1 : so === 3 ? Math.floor(soNgay / 2) : soNgay + (n - 1) * 3, x;
     for (var j = 0; j < D.length * 2; j++) { x = D[((b + j) % D.length + D.length) % D.length]; if (!dung[x.k] && (!bo14[x.k] || j >= D.length)) break; }
-    dung[x.k] = 1; var v = bacCua(x.k, L, dat).bac; return [x.k, i === 0 ? Math.max(1, v - 1) : v, 0, ''];   // bài đầu là khởi động, dễ hơn một bậc
+    dung[x.k] = 1; var v = bacCua(x.k, L, dat).bac; return [x.k, i === 0 && nheHon(x.k, L, dat) ? Math.max(1, v - 1) : v, 0, ''];
   });
 }
 root.BAITAP = { HINH: HINH, DS: DS, NHOM: NHOMDS, de: de, ngay: ngay, bacCua: bacCua, _: { sudoDem: sudoDem, quyDien: quyDien, doanGiai: doanGiai } };
