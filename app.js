@@ -1742,7 +1742,7 @@ addEventListener('resize', function () { if ($('sd')) render(); veSo(); });
 
 /* ---------- Tab Tiện ích: Lịch, Đi chợ (dc), Hôm nay ăn gì (ma, tu), Đổi ngày, Giấy tờ (gt), Ghi chú (gn) ---------- */
 var ICH = {
-  cho: { ten: 'Danh sách đi chợ', ic: 'cho', mau: '#cfe9dc', n: function () { return D.dc.filter(function (r) { return !r.xong; }).length; }, nh: 1, ve: function (t) { return vCho(t); } },
+  cho: { ten: 'Danh sách cần mua', ic: 'cho', mau: '#cfe9dc', n: function () { return D.dc.filter(function (r) { return !r.xong; }).length; }, nh: 1, ve: function (t) { return vCho(t); } },
   an: { ten: 'Ăn gì, công thức', ic: 'bat', mau: '#ffe0c2', ve: function (t) { return vAn(t); } },
   ct: { ten: 'Ăn gì, công thức', an: 1, ic: 'noi2', mau: '#fbe7b5', ve: function () { return vCt(); } },
   choi: { ten: 'Chơi gì với con', ic: 'gaub', mau: '#ffd3cc', ve: function (t) { return vChoi(t); } },
@@ -1801,14 +1801,14 @@ var anTab = function (k) { return '<div class="seg two" role="group" aria-label=
 function vAn(t) { return anTab('an') + vAnDs(t); }
 function vAnDs(t) {
   var them = '<button class="btn main full" data-new="ma">Thêm món nhà hay nấu</button>';
-  if (!D.ma.length) return '<div class="card pad">Ghi các món nhà mình hay nấu. Khi phân vân, app chọn ngẫu nhiên món gần đây chưa ăn, và cộng nguyên liệu vào danh sách đi chợ.<button class="btn full" data-act="monMau">Thêm sẵn ' + M.monan.length + ' món thông dụng</button></div>' + them;
+  if (!D.ma.length) return '<div class="card pad">Ghi các món nhà mình hay nấu. Khi phân vân, app chọn ngẫu nhiên món gần đây chưa ăn, và cộng nguyên liệu vào danh sách cần mua.<button class="btn full" data-act="monMau">Thêm sẵn ' + M.monan.length + ' món thông dụng</button></div>' + them;
   var n = tuNg(t), mon = n ? names(n.mon) : [], ten = mon.length ? mon : S.gy || [], nl = [];
   ten.forEach(function (x) { var r = timTen(D.ma, x); tachTen(r && r.nl).forEach(function (y) { if (!nl.some(function (z) { return boDau(z) === boDau(y); })) nl.push(y); }); });
   var thieu = nl.filter(function (x) { var r = timTen(D.dc, x); return !r || r.xong; });
   var cach = function (x) { var r = timTen(D.ma, x); return '<div class="anm"><b>' + esc(x) + '</b>' + (r && r.cach ? '<button class="link" data-ct="' + esc(r.id) + '" aria-label="Cách nấu ' + esc(r.ten) + '">Cách nấu</button>' : '') + '</div>'; };
-  var doi = '<button class="btn" data-tu="' + t + '">' + (mon.length ? 'Đổi món' : 'Tự chọn') + '</button>', them1 = mon.length && thieu.length ? '<button class="btn main" data-nl="' + esc(thieu.join(',')) + '" aria-label="Thêm ' + thieu.length + ' nguyên liệu vào đi chợ">Thêm vào đi chợ</button>' : '';
+  var doi = '<button class="btn" data-tu="' + t + '">' + (mon.length ? 'Đổi món' : 'Tự chọn') + '</button>', them1 = mon.length && thieu.length ? '<button class="btn main" data-nl="' + esc(thieu.join(',')) + '" aria-label="Thêm ' + thieu.length + ' nguyên liệu vào cần mua">Thêm vào cần mua</button>' : '';
   var h = '<h2>Hôm nay</h2><div class="card pad anh">' + (ten.length ? (mon.length ? '' : '<span class="s">Gợi ý</span>') + ten.map(cach).join('') + (nl.length ? '<p class="s">Nguyên liệu: ' + nl.map(function (x) { return them1 && thieu.indexOf(x) < 0 ? '<span class="nlc">' + esc(x) + '&nbsp;✓</span>' : esc(x); }).join(', ') + '</p>' : '') +
-    (them1 && thieu.length < nl.length ? '<p class="s"><span class="nlc">✓</span> đã có trong danh sách đi chợ</p>' : mon.length && nl.length && !thieu.length ? '<p class="s">Nguyên liệu đã có trong danh sách đi chợ.</p>' : '') : '<span class="s">Chưa chọn món.</span>') +
+    (them1 && thieu.length < nl.length ? '<p class="s"><span class="nlc">✓</span> đã có trong danh sách cần mua</p>' : mon.length && nl.length && !thieu.length ? '<p class="s">Nguyên liệu đã có trong danh sách cần mua.</p>' : '') : '<span class="s">Chưa chọn món.</span>') +
     '<div class="hai' + (mon.length && !them1 ? ' mot' : '') + '">' + (mon.length ? them1 + doi : S.gy && S.gy.length ? '<button class="btn main" data-act="monChon">Chọn món này</button><button class="btn" data-act="monGoi">Gợi ý khác</button>' : '<button class="btn main" data-act="monGoi">Gợi ý món</button>' + doi) + '</div></div>';
   h += '<h2>Những ngày tới</h2><div class="card">'; for (var i = 1; i < 7; i++) { var d = fromDn(dn(t) + i), r = tuNg(d), p = pt(d); h += '<button class="row" data-tu="' + d + '"><span class="day"><b>' + p[2] + '</b><span>' + ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'][new Date(p[0], p[1] - 1, p[2]).getDay()] + '</span></span><span class="g">' + (r && r.mon ? '<span class="t">' + esc(names(r.mon).join(', ')) + '</span>' : '<span class="s">Chọn món</span>') + '</span></button>'; }
   h += '</div><h2>Món nhà hay nấu</h2>'; var K = F.ma.f[1][4].concat('');
@@ -1970,7 +1970,7 @@ function vCtMon(r) {
   var nl = tachTen(r.nl), thieu = nl.filter(function (x) { var y = timTen(D.dc, x); return !y || y.xong; }), L = dongChu(r.luong), C1 = dongChu(r.cach).map(function (x) { return x.replace(/^(?:bước\s*)?\d{1,2}\s*[.):]\s+/i, ''); });
   return '<h2 class="bten">' + esc(r.ten) + '</h2><p class="hint cts">' + esc([r.loai, r.cua ? 'Học từ ' + r.cua : ''].filter(Boolean).join(' · ')) + '</p>' +
     '<h2>Nguyên liệu</h2><div class="card pad ctn">' + (L.length ? '<ul>' + L.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ul>' : nl.length ? '<ul>' + nl.map(function (x) { return '<li>' + esc(hoa(x)) + '</li>'; }).join('') + '</ul>' : '<span class="s">Chưa ghi.</span>') +
-    (nl.length ? thieu.length ? '<button class="btn full" data-nl="' + esc(thieu.join(',')) + '">Thêm ' + thieu.length + ' nguyên liệu vào đi chợ</button>' : '<p class="hint">Nguyên liệu đã có trong danh sách đi chợ.</p>' : '') + '</div>' +
+    (nl.length ? thieu.length ? '<button class="btn full" data-nl="' + esc(thieu.join(',')) + '">Thêm ' + thieu.length + ' nguyên liệu vào cần mua</button>' : '<p class="hint">Nguyên liệu đã có trong danh sách cần mua.</p>' : '') + '</div>' +
     '<h2>Cách nấu</h2>' + (C1.length ? '<ol class="card pad ctb">' + C1.map(function (x) { return '<li>' + esc(x) + '</li>'; }).join('') + '</ol>' : '<div class="card pad"><span class="s">Chưa ghi.</span></div>') +
     (r.ghichu ? '<h2>Ghi chú, lời dặn</h2><div class="card pad gnd ctg">' + esc(r.ghichu) + '</div>' : '') + '<button class="btn full" data-open="ma:' + esc(r.id) + '">Sửa công thức</button>';
 }
