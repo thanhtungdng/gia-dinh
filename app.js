@@ -125,6 +125,7 @@ var IC = {
   bangt: '<rect x="3" y="4" width="18" height="12.500" rx="2"/><path d="M8 20.500l1.500-4M16 20.500l-1.500-4M7 12l2.500-4 2.500 4zM15 8.500h2.500v2.500H15z"/>',
   rubikd: '<path d="M12 3l8 4.500v9L12 21l-8-4.500v-9zM4 7.500l8 4.500 8-4.500M12 12v9M8 5.250l8 4.500v9M16 5.250l-8 4.500v9M4 12l8 4.500 8-4.500"/>',
   logic: '<path d="M9 4h6v3.500a2 2 0 1 0 0 4V15h-3.500a2 2 0 1 1-4 0H4V9h3.500a2 2 0 1 0 1.500-3.300z"/><path d="M15 15v5H4v-5M15 9h5v11h-5"/>', capd: '<rect x="3" y="6" width="10" height="13" rx="2"/><path d="M10 3h8a3 3 0 0 1 3 3v10M8 10.500l.8 1.700 1.700.8-1.700.8L8 15.500l-.8-1.700L5.500 13l1.700-.8z"/>', quyd: '<circle cx="5.500" cy="12" r="2.800"/><rect x="10" y="9.200" width="5.600" height="5.600" rx="1"/><path d="M19 10.500a1.500 1.500 0 1 1 2 1.400q-.700.300-.700 1.100M20.300 15.500h.01"/>', carod: '<path d="M8.500 3v18M15.500 3v18M3 8.500h18M3 15.500h18"/>', sudod: '<rect x="3.500" y="3.500" width="17" height="17" rx="2"/><path d="M12 3.500v17M3.500 12h17M7.500 6.700v2M16.200 15l-1 3h2.300M16.700 16.500v2.500"/>', vuad: '<path d="M8 17c0-4 2-5.500 4-8-1 0-3 1.500-4.500 1.500S5.500 8.500 7 7s3-3.500 6-4l.500 2C17 6 18.500 11 17.500 17zM6.500 20.500h12"/>', tuongd: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="6"/><path d="M12 8.500v7M9.500 11h5"/>', thapd: '<path d="M12 3.500v4M8.500 7.500h7v4h-7zM5.500 11.500h13v4h-13zM3 15.500h18v4H3z"/>', oaqd: '<rect x="2.500" y="6" width="19" height="12" rx="6"/><path d="M7.500 6v12M16.500 6v12M7.500 12h9M12 6v12"/>', mad: '<rect x="4" y="10.500" width="16" height="10" rx="2"/><path d="M8 10.500V7a4 4 0 0 1 8 0v3.500M8.500 15.500h.01M12 15.500h.01M15.500 15.500h.01"/>',
+  mu: '<path d="M2 9.500L12 5l10 4.500L12 14z"/><path d="M6 11.500v4.500q6 4 12 0v-4.500M22 9.500V15"/>',
   gaub: '<circle cx="12" cy="13" r="7.500"/><circle cx="5.500" cy="6" r="2.500"/><circle cx="18.500" cy="6" r="2.500"/><path d="M9.500 11.500h.01M14.500 11.500h.01M10 15.500q2 1.800 4 0"/>', noi2: '<path d="M5 10h14v7a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3zM2.500 12.500H5M19 12.500h2.500M4 7.500h16M12 7.500V5"/>',
   canh: '<path d="M12 3L2 20h20zM12 10v4M12 17h.01"/>', bat: '<path d="M3 12h18a9 9 0 0 1-18 0zM8 8q-1-2 0-4M12 8q-1-2 0-4M16 8q-1-2 0-4"/>', trang: '<path d="M20 14A8.500 8.500 0 1 1 10 4a7 7 0 0 0 10 10z"/>', but: '<path d="M4 20l1-5L16 4l4 4L9 19z"/>', sach: '<path d="M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2zM4 20a2 2 0 0 0 2 1h13v-3"/>',
   home: '<path d="M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/>', cal: '<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 2v5M16 2v5"/>',
@@ -1746,14 +1747,24 @@ var ICH = {
   cho: { ten: 'Danh sách cần mua', ic: 'cho', mau: '#cfe9dc', n: function () { return D.dc.filter(function (r) { return !r.xong; }).length; }, nh: 1, ve: function (t) { return vCho(t); } },
   an: { ten: 'Ăn gì, công thức', ic: 'bat', mau: '#ffe0c2', ve: function (t) { return vAn(t); } },
   ct: { ten: 'Ăn gì, công thức', an: 1, ic: 'noi2', mau: '#fbe7b5', ve: function () { return vCt(); } },
-  choi: { ten: 'Chơi gì với con', ic: 'gaub', mau: '#ffd3cc', ve: function (t) { return vChoi(t); } },
-  tr: { ten: 'Truyện, hát ru', ic: 'sach', mau: '#cdeae6', ve: function () { return vTr(); } },
-  bt: { ten: 'Bài tập bảng trắng', ic: 'bangt', mau: '#d6e4f8', ve: function (t) { return vBt(t); } },
+  gduc: { ten: 'Giáo dục', ic: 'mu', mau: '#ffd3cc', ve: function (t) { return vGduc(t); } },
+  choi: { ten: 'Chơi gì với con', cha: 'gduc', an: 1, ic: 'gaub', mau: '#ffd3cc', ve: function (t) { return vChoi(t); } },
+  tr: { ten: 'Truyện, hát ru', cha: 'gduc', an: 1, ic: 'sach', mau: '#cdeae6', ve: function () { return vTr(); } },
+  bt: { ten: 'Bài tập bảng trắng', cha: 'gduc', an: 1, ic: 'bangt', mau: '#d6e4f8', ve: function (t) { return vBt(t); } },
   logic: { ten: 'Trò chơi logic', ic: 'logic', mau: '#d9e7b8', ve: function (t) { return vLogic(t); } },
   doi: { ten: 'Đổi ngày âm dương', ic: 'trang', mau: '#d6e4f8', ve: function (t) { return vDoi(t); } },
   giay: { ten: 'Giấy tờ, bảo hành', ic: 'the', mau: '#e8dcf5', n: function (t) { return gtToi(t).length; }, ve: function (t) { return vGiay(t); } },
   ghi: { ten: 'Ghi chú chung', ic: 'but', mau: '#f8d5e2', ve: function (t) { return S.gn ? PH[S.gn].ve(t) : vGhi(); } }
 };
+/* Giáo dục: các mục học và chơi của hai bé. Mục nào có cha: 'gduc' trong ICH thì nằm ở đây, mỗi dòng ghi luôn việc hôm nay */
+var GDUC = {
+  choi: function (t) { return choiBe(t).map(function (p) { var B = choiDs(p, t).filter(function (x) { return !(x.r && x.r.nhom === 'Chưa hợp'); }); return B.length ? p.ten + ': ' + B[(dn(t) % B.length + B.length) % B.length].ten : ''; }).filter(Boolean).join(' · ') || 'Gợi ý trò chơi cho bé dưới 7 tuổi'; },
+  tr: function () { var A = trDs(), n = function (l) { return A.filter(function (x) { return x.nhom === l; }).length; }; return ['Hát ru', 'Đồng dao', 'Truyện'].map(function (l) { return l + ' ' + n(l); }).join(' · '); },
+  bt: function (t) { return btBe(t).map(function (p) { var N = btNgay(p, t), x = N.bai.filter(function (y) { return y[3]; }).length; return p.ten + ': ' + (x === N.bai.length ? 'xong ' + x + ' bài hôm nay' : x ? 'đã làm ' + x + '/' + N.bai.length + ' bài' : N.bai.length + ' bài hôm nay'); }).join(' · ') || 'Cho bé từ 2 tuổi rưỡi tới dưới 8 tuổi'; }
+};
+function vGduc(t) {
+  return Object.keys(ICH).filter(function (k) { return ICH[k].cha === 'gduc'; }).map(function (k) { var o = ICH[k]; return '<button class="card lichto" data-ich="' + k + '"><i style="background:' + o.mau + '">' + ic(o.ic) + '</i><span class="g"><b>' + o.ten + '</b><span class="s">' + esc(GDUC[k](t)) + '</span></span>' + ic('right') + '</button>'; }).join('');
+}
 function vIch() {
   var t = today(); if (S.ich) return S.ich === 'doi' || S.ich === 'logic' || BAN4() ? ICH[S.ich].ve(t) : CAN4;
   var m = nhaMoc(t)[0];
@@ -2649,7 +2660,7 @@ addEventListener('resize', function () { if ($('btTo')) btGiayVe(); });
 var ICHA = {
   choiKhac: function () { var t = today(), K = choiBe(t), p = K.find(function (x) { return x.ten === S.cAi; }) || K[0], L = choiDs(p, t).filter(function (x) { return !(x.r && x.r.nhom === 'Chưa hợp') && (!S.cCho || !x.cho || x.cho === S.cCho); }), i = L.findIndex(function (x) { return x.ten === document.querySelector('#choiThe b').textContent; }); S.cTen = L[(i + 1) % L.length].ten; render(); },
   calCu: function () { S.calCu = !S.calCu; render(); },
-  ichLui: function () { if (S.ich === 'logic' && !S.gn && lgLui()) return; if (S.gn) S.gn = ''; else if (S.ich === 'tr' && S.tr) { S.tr = ''; render(); scrollTo(0, S.docY || 0); return; } else if (S.ich === 'ct' && S.ct) { S.ct = ''; if (S.ctTu) S.ich = S.ctTu; S.ctTu = ''; render(); scrollTo(0, S.docY || 0); return; } else S.ich = ''; S.all = false; render(); scrollTo(0, 0); },
+  ichLui: function () { if (S.ich === 'logic' && !S.gn && lgLui()) return; if (S.gn) S.gn = ''; else if (S.ich === 'tr' && S.tr) { S.tr = ''; render(); scrollTo(0, S.docY || 0); return; } else if (S.ich === 'ct' && S.ct) { S.ct = ''; if (S.ctTu) S.ich = S.ctTu; S.ctTu = ''; render(); scrollTo(0, S.docY || 0); return; } else S.ich = ICH[S.ich].cha || ''; S.all = false; render(); scrollTo(0, 0); },
   choThem: function () { var o = $('choTen'), L = tachTen(o.value); if (!L.length) { o.focus(); return; } o.value = ''; choGhi(L); $('choTen').focus(); },
   mangThem: function () { var o = $('mangTen'), L = tachTen(o.value); if (!L.length) { o.focus(); return; } o.value = ''; mangGhi(L); $('mangTen').focus(); },
   mangMau: function () { mangGhi(M.mang[S.mg]); },
